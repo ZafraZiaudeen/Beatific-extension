@@ -1,3 +1,69 @@
+@font-face {
+  font-family: "Canela Light";
+  src: url(./assets/Canela-Light.ttf);
+}
+
+@font-face {
+  font-family: "Quicksand Regular";
+  src: url(./assets/Quicksand-Regular.ttf);
+}
+
+@property --myColor1 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+@property --myColor2 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .gradient-border {
+    background: linear-gradient(to right, var(--myColor1), var(--myColor2));
+    transition: --myColor1 0.3s, --myColor2 0.3s;
+  }
+
+  .gradient-border:focus-within {
+    --myColor1: #ffb600;
+    --myColor2: #ca27ff;
+  }
+}
+
+@layer utilities {
+  @keyframes slide-in-top {
+    0% {
+      transform: translate(-50%, -500px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-out-top {
+    0% {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -500px);
+      opacity: 0;
+    }
+  }
+
+  .animate-slide-in {
+    animation: slide-in-top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+  }
+
+  .animate-slide-out {
+    animation: slide-out-top 0.45s cubic-bezier(0.755, 0.05, 0.855, 0.06) both;
+  }
+}
