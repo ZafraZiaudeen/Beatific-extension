@@ -8,7 +8,8 @@
     "default_title": "Open the popup"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "src/background/index.ts",
+    "type": "module"
   },
   "permissions": [
     "storage"
