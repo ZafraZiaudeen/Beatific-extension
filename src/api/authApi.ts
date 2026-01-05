@@ -1,0 +1,54 @@
+import type { LoginCredentials, LoginResponse, ApiError } from "./types";
+
+export const loginApi = async (credentials: LoginCredentials): Promise<LoginResponse> => {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw {
+      message: error.message || "Login failed",
+      status: response.status,
+    } as ApiError;
+  }
+
+  return response.json();
+};
+
+export const fetchProfileApi = async (): Promise<LoginResponse> => {
+  const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+  if (!token) {
+    throw { message: "No authentication token found" } as ApiError;
+  }
+
+  const response = await fetch("/api/user/profile", {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      if (typeof window !== "undefined") localStorage.removeItem("authToken");
+    }
+    throw {
+      message: error.message || "Failed to fetch profile",
+      status: response.status,
+    } as ApiError;
+  }
+
+  return response.json();
+};
+
+export const logoutApi = async (): Promise<void> => {
+  // await fetch("/api/auth/logout", { method: "POST" });
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("authToken");
+  }
+};

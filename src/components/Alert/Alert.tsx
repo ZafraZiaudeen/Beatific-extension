@@ -51,12 +51,10 @@ const Alert: React.FC<AlertProps> = ({ timer = 10000 }) => {
           {alertMessage.negative && !alertMessage.animated && <ErrorBell className="w-10 h-10" />}
         </div>
 
-        {/* Message */}
         <span className="flex-1 text-black font-['Quicksand'] text-base font-medium leading-normal">
           {alertMessage.message}
         </span>
 
-        {/* Close button */}
         <button
           onClick={handleClose}
           className="flex-shrink-0 w-[30px] h-[30px] rounded-full bg-black flex items-center justify-center hover:bg-gray-800 transition-colors"

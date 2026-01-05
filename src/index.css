@@ -34,6 +34,25 @@
     --myColor1: #ffb600;
     --myColor2: #ca27ff;
   }
+
+  /* Fix autocomplete styling to prevent background color issues */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    box-shadow: 0 0 0 30px white inset !important;
+    -webkit-text-fill-color: #000 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Ensure autocomplete dropdown doesn't affect input border */
+  input[type="email"]::-webkit-contacts-auto-fill-button,
+  input[type="email"]::-webkit-credentials-auto-fill-button {
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+  }
 }
 
 @layer utilities {
