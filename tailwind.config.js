@@ -5,7 +5,12 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        "canela-light": ["Canela Light", "sans-serif"],
+        "quicksand": ["Quicksand Regular", "sans-serif"],
+      },
+    },
   },
   plugins: [],
 }
