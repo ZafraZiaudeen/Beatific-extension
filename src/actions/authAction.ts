@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { loginApi, fetchProfileApi, logoutApi } from "../api/authApi";
-import type { LoginCredentials, LoginResponse, ApiError } from "@/api/types";
+import { loginApi, fetchProfileApi, logoutApi,registerApi } from "../api/authApi";
+import type { LoginCredentials, LoginResponse, ApiError,RegisterCredentials } from "@/api/types";
 
 export const loginUser = createAsyncThunk<
   LoginResponse,
@@ -18,6 +18,22 @@ export const loginUser = createAsyncThunk<
       user: data.user,
       token: data.token,
     };
+  } catch (error) {
+    return rejectWithValue(error as ApiError);
+  }
+});
+
+export const registerUser = createAsyncThunk<
+  LoginResponse,
+  RegisterCredentials,
+  { rejectValue: ApiError }
+>("auth/register", async (credentials, { rejectWithValue }) => {
+  try {
+    const data = await registerApi(credentials);
+    if (data.token && typeof window !== "undefined") {
+      localStorage.setItem("authToken", data.token);
+    }
+    return data;
   } catch (error) {
     return rejectWithValue(error as ApiError);
   }

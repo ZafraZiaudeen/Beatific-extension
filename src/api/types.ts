@@ -1,4 +1,3 @@
-
 export interface User {
   id: string;
   email: string;
@@ -8,14 +7,21 @@ export interface User {
 
 export interface AuthState {
   user: User | null;
+  token: string | null;
   loading: boolean;
   error: string | null;
   isAuthenticated: boolean;
-  token: string | null;
 }
 
 export interface LoginCredentials {
   email: string;
+  password: string;
+}
+
+export interface RegisterCredentials {
+  name: string;
+  email: string;
+  confirmCode: string;
   password: string;
 }
 

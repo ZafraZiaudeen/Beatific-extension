@@ -27,7 +27,7 @@ export function WriteName({ steps }: TypeWriterProps) {
                 .typeString("Who's the legend joi")
                 .pauseFor(200)
                 .deleteChars(4)
-                .typeString("oining us?")
+                .typeString(" joining us?")
                 .start()
                 .callFunction(completeStep);
             }}

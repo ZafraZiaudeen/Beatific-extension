@@ -1,13 +1,53 @@
+/* ============== CUSTOM FONTS ============== */
 @font-face {
-  font-family: "Canela Light";
-  src: url(./assets/Canela-Light.ttf);
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: "Quicksand Regular";
-  src: url(./assets/Quicksand-Regular.ttf);
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
 }
 
+@font-face {
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============== CSS CUSTOM PROPERTIES ============== */
 @property --myColor1 {
   syntax: "<color>";
   initial-value: transparent;
@@ -20,16 +60,18 @@
   inherits: false;
 }
 
+/* ============== TAILWIND BASE ============== */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ============== COMPONENTS ============== */
 @layer components {
   .gradient-border {
     --myColor1: #cccccc;
     --myColor2: #999999;
     background: linear-gradient(to right, var(--myColor1), var(--myColor2));
-    transition: --myColor1 0.3s, --myColor2 0.3s;
+    transition: background 0.3s ease;
   }
 
   .gradient-border:focus-within {
@@ -47,15 +89,16 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 
-  /* Ensure autocomplete dropdown doesn't affect input border */
   input[type="email"]::-webkit-contacts-auto-fill-button,
   input[type="email"]::-webkit-credentials-auto-fill-button {
     visibility: hidden;
     pointer-events: none;
     position: absolute;
+    right: 0;
   }
 }
 
+/* ============== UTILITIES ============== */
 @layer utilities {
   @keyframes slide-in-top {
     0% {

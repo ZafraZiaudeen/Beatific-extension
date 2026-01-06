@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        "canela-light": ["Canela Light", "sans-serif"],
+        "canela-light": ["Canela Light", "serif"],
         "quicksand": ["Quicksand Regular", "sans-serif"],
       },
     },

@@ -1,14 +1,21 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { loginUser, logoutUser, fetchUserProfile } from "@/actions/authAction";
+
+import {
+  loginUser,
+  registerUser,
+  fetchUserProfile,
+  logoutUser,
+} from "@/actions/authAction";
+
 import type { AuthState, LoginResponse } from "../types";
 
 const initialState: AuthState = {
   user: null,
+  token: null,
   loading: false,
   error: null,
   isAuthenticated: false,
-  token: null,
 };
 
 const authSlice = createSlice({
@@ -20,10 +27,11 @@ const authSlice = createSlice({
     },
     clearAuth: (state) => {
       state.user = null;
+      state.token = null;
       state.isAuthenticated = false;
       state.error = null;
       state.loading = false;
-      state.token = null;
+
       if (typeof window !== "undefined") {
         localStorage.removeItem("authToken");
       }
@@ -48,6 +56,31 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
       });
 
+    if (registerUser) {
+     builder
+      .addCase(registerUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(registerUser.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.isAuthenticated = true;
+        state.error = null;
+        
+        // Store JWT token in localStorage
+        if (action.payload.token && typeof window !== "undefined") {
+          localStorage.setItem("authToken", action.payload.token);
+        }
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload?.message || "Registration failed";
+        state.isAuthenticated = false;
+      });
+    }
+
     builder
       .addCase(fetchUserProfile.pending, (state) => {
         state.loading = true;
@@ -64,6 +97,7 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload?.message || "Failed to load profile";
         state.isAuthenticated = false;
+        state.token = null;
       });
 
     builder
@@ -73,16 +107,16 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.loading = false;
         state.user = null;
-        state.isAuthenticated = false;
         state.token = null;
+        state.isAuthenticated = false;
         state.error = null;
       })
       .addCase(logoutUser.rejected, (state) => {
         state.loading = false;
         state.user = null;
-        state.isAuthenticated = false;
         state.token = null;
-        state.error = "Logout failed locally";
+        state.isAuthenticated = false;
+        state.error = "Logout failed, but session cleared locally";
       });
   },
 });

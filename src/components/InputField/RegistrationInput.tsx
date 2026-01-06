@@ -69,8 +69,19 @@ const RegistrationInputField: React.FC<RegistrationInputFieldProps> = ({
                         const prev = e.currentTarget.parentElement?.children[index - 1] as HTMLInputElement;
                         prev?.focus();
                       }
+                      if (e.key === "ArrowLeft" && index > 0) {
+                        e.preventDefault();
+                        const prev = e.currentTarget.parentElement?.children[index - 1] as HTMLInputElement;
+                        prev?.focus();
+                      }
+                      if (e.key === "ArrowRight" && index < 5) {
+                        e.preventDefault();
+                        const next = e.currentTarget.parentElement?.children[index + 1] as HTMLInputElement;
+                        next?.focus();
+                      }
                       onKeyDown?.(e);
                     }}
+                    onFocus={(e) => e.target.select()}
                   />
                 ))}
               </div>
