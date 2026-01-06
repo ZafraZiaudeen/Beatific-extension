@@ -1,0 +1,77 @@
+export const validateEmail = (email: string): string | undefined => {
+    if (!email.trim()) {
+        return 'Email is required';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        return 'Please enter a valid email address';
+    }
+
+    return undefined;
+};
+
+export const validatePassword = (password: string): string | undefined => {
+    if (!password.trim()) {
+        return 'Password is required';
+    }
+
+    if (password.length < 6) {
+        return 'Password must be at least 6 characters long';
+    }
+
+    return undefined;
+};
+
+export const validateRequired = (value: string, fieldName: string = 'This field'): string | undefined => {
+    if (!value.trim()) {
+        return `${fieldName} is required`;
+    }
+
+    return undefined;
+};
+
+export const validateLength = (
+    value: string,
+    min?: number,
+    max?: number,
+    fieldName: string = 'This field'
+): string | undefined => {
+    if (min !== undefined && value.length < min) {
+        return `${fieldName} must be at least ${min} characters`;
+    }
+
+    if (max !== undefined && value.length > max) {
+        return `${fieldName} must be no more than ${max} characters`;
+    }
+
+    return undefined;
+};
+
+export const validateConfirmCode = (code: string): string | undefined => {
+    if (!code.trim()) {
+        return 'Confirmation code is required';
+    }
+
+    if (code.length !== 6) {
+        return 'Confirmation code must be 6 digits';
+    }
+
+    if (!/^\d+$/.test(code)) {
+        return 'Confirmation code must contain only numbers';
+    }
+
+    return undefined;
+};
+
+export const validateName = (name: string): string | undefined => {
+    if (!name.trim()) {
+        return 'Name is required';
+    }
+
+    if (name.trim().length < 2) {
+        return 'Name must be at least 2 characters';
+    }
+
+    return undefined;
+};

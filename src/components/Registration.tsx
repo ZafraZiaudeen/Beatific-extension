@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { registerUser } from "@/actions/authAction";
 import { clearError } from "@/api/slices/authSlice";
-import { validateEmail } from "@/utils/validation";
+import { resetForm } from "@/api/slices/formSlice";
+import { validateEmail, validatePassword, validateName, validateConfirmCode } from "@/utils/formValidation";
 import {
   WriteName,
   WriteEmail,
@@ -14,7 +15,7 @@ import {
 
 import ArrowButton from "@/components/Button/ArrowButton";
 import BackButton from "@/components/Button/BackButton";
-import RegistrationInputField from "@/components/InputField/RegistrationInput";
+import FormRegistrationInput from "@/components/InputField/FormRegistrationInput";
 
 import smile from "../assets/images/520464@2x.png";
 import smallSmile from "../assets/images/smallsmiley.png";
@@ -29,49 +30,26 @@ interface RegistrationProps {
   onLoginClick?: () => void;
 }
 
-const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) => {
+const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } }) => {
   const { showAlert } = useAlert();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  
+
   const { loading, error, isAuthenticated } = useAppSelector((state) => state.auth);
-  
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const confirmCodeRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
 
-  const [step, setStep] = useState<"1" | "2" | "3" | "4">(() => {
-    const saved = localStorage.getItem("registrationForm");
-    if (saved) {
-      const data = JSON.parse(saved);
-      return data.step || "1";
-    }
-    return "1";
-  });
+  // Get form values from Redux
+  const name = useAppSelector((state) => state.form.forms.registration?.name);
+  const email = useAppSelector((state) => state.form.forms.registration?.email);
+  const confirmCode = useAppSelector((state) => state.form.forms.registration?.confirmCode);
+  const password = useAppSelector((state) => state.form.forms.registration?.password);
 
-  const [formData, setFormData] = useState(() => {
-    const saved = localStorage.getItem("registrationForm");
-    if (saved) {
-      const data = JSON.parse(saved);
-      return {
-        name: data.name || "",
-        email: data.email || "",
-        confirmCode: data.confirmCode || "",
-        password: data.password || "",
-      };
-    }
-    return {
-      name: "",
-      email: "",
-      confirmCode: "",
-      password: "",
-    };
-  });
-
+  const [step, setStep] = useState<"1" | "2" | "3" | "4">("1");
   const [passwordVisible, setPasswordVisible] = useState(false);
 
-  const { name, email, confirmCode, password } = formData;
+  const nameValue = typeof name === 'string' ? name : '';
+  const emailValue = typeof email === 'string' ? email : '';
+  const confirmCodeValue = typeof confirmCode === 'string' ? confirmCode : '';
+  const passwordValue = typeof password === 'string' ? password : '';
 
   const steps = {
     stepOne: step >= "2",
@@ -86,11 +64,11 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
   useEffect(() => {
     if (isAuthenticated) {
-      localStorage.removeItem("registrationForm");
+      dispatch(resetForm('registration'));
       showAlert("Registration successful! Welcome to Beatific! 🎉", false, false);
       // navigate("/dashboard");
     }
-  }, [isAuthenticated, showAlert, navigate]);
+  }, [isAuthenticated, showAlert, navigate, dispatch]);
 
   useEffect(() => {
     if (error) {
@@ -99,27 +77,10 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
     }
   }, [error, showAlert, dispatch]);
 
-  useEffect(() => {
-    if (!name && !email && !confirmCode && !password) return;
-    localStorage.setItem(
-      "registrationForm",
-      JSON.stringify({ ...formData, step })
-    );
-  }, [formData, step, name, email, confirmCode, password]);
 
-  useEffect(() => {
-    if (step === "1") nameRef.current?.focus();
-    else if (step === "2") emailRef.current?.focus();
-    else if (step === "3") confirmCodeRef.current?.focus();
-    else if (step === "4") passwordRef.current?.focus();
-  }, [step]);
-
-  const updateFormData = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
 
   const handleLoginRedirect = () => {
-    localStorage.removeItem("registrationForm");
+    dispatch(resetForm('registration'));
     dispatch(clearError());
     onLoginClick?.();
     navigate("/sign-in");
@@ -131,8 +92,9 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
   };
 
   const handleNameNext = () => {
-    if (!name.trim()) {
-      showAlert("Please enter your name", true, true);
+    const error = validateName(nameValue);
+    if (error) {
+      showAlert(error, true, true);
       return;
     }
     setStep("2");
@@ -140,12 +102,9 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
   const handleEmailNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      showAlert("Email is required", true, true);
-      return;
-    }
-    if (!validateEmail(email)) {
-      showAlert("Please enter a valid email address", true, true);
+    const error = validateEmail(emailValue);
+    if (error) {
+      showAlert(error, true, true);
       return;
     }
     setStep("3");
@@ -153,41 +112,30 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
   const handleConfirmCodeNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!confirmCode.trim()) {
-      showAlert("Please enter the confirmation code", true, true);
-      return;
-    }
-    if (confirmCode.length !== 6) {
-      showAlert("Confirmation code must be 6 digits", true, true);
+    const error = validateConfirmCode(confirmCodeValue);
+    if (error) {
+      showAlert(error, true, true);
       return;
     }
     setStep("4");
   };
 
   const handlePasswordSubmit = async () => {
-    if (!password.trim()) {
-      showAlert("Password is required", true, true);
-      return;
-    }
-    if (password.length < 6) {
-      showAlert("Password must be at least 6 characters long", true, true);
+    const error = validatePassword(passwordValue);
+    if (error) {
+      showAlert(error, true, true);
       return;
     }
 
     try {
       await dispatch(registerUser({
-        name: name.trim(),
-        email: email.trim(),
-        confirmCode: confirmCode.trim(),
-        password: password.trim(),
+        name: nameValue.trim(),
+        email: emailValue.trim(),
+        confirmCode: confirmCodeValue.trim(),
+        password: passwordValue.trim(),
       })).unwrap();
-      
-      setFormData({
-        name: "",
-        email: "",
-        confirmCode: "",
-        password: "",
-      });
+
+      dispatch(resetForm('registration'));
       setStep("1");
     } catch (err) {
       console.error("Registration failed:", err);
@@ -225,30 +173,30 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
         </div>
 
         <div className="hidden md:flex items-center gap-4">
-          <RegistrationInputField
+          <FormRegistrationInput
+            form="registration"
+            name="name"
             iconSrc={smallSmile}
             iconAlt="smile icon"
             iconSizeClass="w-[24px] h-[24px]"
             placeholder="Name"
-            value={name}
-            onChange={(e) => updateFormData("name", e.target.value)}
+            validate={validateName}
             onKeyDown={(e) => e.code === "Enter" && handleNameNext()}
-            inputRef={nameRef}
             autoComplete="off"
           />
           <ArrowButton onClick={handleNameNext} disabled={loading} />
         </div>
 
         <div className="md:hidden w-full flex flex-col items-center gap-4">
-          <RegistrationInputField
+          <FormRegistrationInput
+            form="registration"
+            name="name"
             iconSrc={smallSmile}
             iconAlt="smile icon"
             iconSizeClass="w-[24px] h-[24px]"
             placeholder="Name"
-            value={name}
-            onChange={(e) => updateFormData("name", e.target.value)}
+            validate={validateName}
             onKeyDown={(e) => e.code === "Enter" && handleNameNext()}
-            inputRef={nameRef}
             autoComplete="off"
           />
           <ArrowButton onClick={handleNameNext} disabled={loading} isMobile />
@@ -272,26 +220,26 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
         <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
           <BackButton onClick={() => setStep("1")} />
-          <RegistrationInputField
+          <FormRegistrationInput
+            form="registration"
+            name="email"
             iconSrc={mail}
             iconAlt="mail icon"
             iconSizeClass="w-[15.16px] h-[11.38px]"
             placeholder="email"
             type="email"
-            value={email}
-            onChange={(e) => updateFormData("email", e.target.value)}
-            onKeyDown={(e) => e.code === "Enter" && handleEmailNext(e)}
-            inputRef={emailRef}
+            validate={validateEmail}
+            onKeyDown={(e) => e.code === "Enter" && handleEmailNext(e as unknown as React.FormEvent)}
             autoComplete="email"
           />
-          <ArrowButton 
-            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)} 
-            disabled={loading} 
+          <ArrowButton
+            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)}
+            disabled={loading}
           />
-          <ArrowButton 
-            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)} 
-            disabled={loading} 
-            isMobile 
+          <ArrowButton
+            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)}
+            disabled={loading}
+            isMobile
           />
         </div>
 
@@ -308,26 +256,21 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
         <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
           <BackButton onClick={() => setStep("2")} />
-          <RegistrationInputField
+          <FormRegistrationInput
+            form="registration"
+            name="confirmCode"
             isCodeField
-            codeValue={confirmCode}
-            onCodeChange={(value) => updateFormData("confirmCode", value)}
+            validate={validateConfirmCode}
             onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleConfirmCodeNext(e as unknown as React.FormEvent)}
-            codeRef={confirmCodeRef}
-            iconSrc=""
-            iconAlt=""
-            placeholder=""
-            value=""
-            onChange={() => {}}
           />
-          <ArrowButton 
-            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)} 
-            disabled={loading} 
+          <ArrowButton
+            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)}
+            disabled={loading}
           />
-          <ArrowButton 
-            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)} 
-            disabled={loading} 
-            isMobile 
+          <ArrowButton
+            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)}
+            disabled={loading}
+            isMobile
           />
         </div>
 
@@ -358,30 +301,30 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
 
         <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
           <BackButton onClick={() => setStep("3")} />
-          <RegistrationInputField
+          <FormRegistrationInput
+            form="registration"
+            name="password"
             iconSrc={lock}
             iconAlt="lock icon"
             iconSizeClass="w-[13.36px] h-[17.76px]"
             placeholder="password"
             type={passwordVisible ? "text" : "password"}
-            value={password}
-            onChange={(e) => updateFormData("password", e.target.value)}
+            validate={validatePassword}
             onKeyDown={(e) => e.code === "Enter" && handlePasswordSubmit()}
-            inputRef={passwordRef}
             autoComplete="current-password"
             rightContent={eyeIcon}
             onRightClick={togglePasswordVisibility}
           />
-          <ArrowButton 
-            onClick={handlePasswordSubmit} 
-            disabled={!password || loading} 
-            loading={loading} 
+          <ArrowButton
+            onClick={handlePasswordSubmit}
+            disabled={!password || loading}
+            loading={loading}
           />
-          <ArrowButton 
-            onClick={handlePasswordSubmit} 
-            disabled={!password || loading} 
-            loading={loading} 
-            isMobile 
+          <ArrowButton
+            onClick={handlePasswordSubmit}
+            disabled={!password || loading}
+            loading={loading}
+            isMobile
           />
         </div>
 
@@ -413,7 +356,7 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) 
             className="font-quicksand text-xl md:text-2xl mb-3 text-center tracking-normal text-white max-md:px-4"
             style={{ textShadow: "0px 4px 10px rgba(0, 0, 0, 0.5)" }}
           >
-            Hi Amazing{name ? `, ${name.split(" ")[0]}!` : ""}{" "}
+            Hi Amazing{nameValue ? `, ${nameValue.split(" ")[0]}!` : ""}{" "}
           </h1>
 
           <form className="w-full flex flex-col items-center">{formContent}</form>

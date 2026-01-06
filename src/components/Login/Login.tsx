@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { useAlert } from "@/contexts/AlertContext";
-import { validateEmail } from "@/utils/validation";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { loginUser } from "@/actions/authAction";
 import { clearError } from "@/api/slices/authSlice";
-import InputField from "@/components/InputField/InputField";
+import { resetForm } from "@/api/slices/formSlice";
+import { validateEmail, validatePassword } from "@/utils/formValidation";
+import FormInputField from "@/components/InputField/FormInputField";
 
 import smile from "../../assets/images/520464@2x.png";
 import mail from "../../assets/images/482947.svg";
@@ -18,47 +18,55 @@ interface LoginProps {
 }
 
 const Login: React.FC<LoginProps> = ({
-  onForgotPasswordClick = () => {},
+  onForgotPasswordClick = () => { },
 }) => {
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.auth);
-  
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+
+  // Get form values from Redux
+  const email = useAppSelector((state) => state.form.forms.login?.email);
+  const password = useAppSelector((state) => state.form.forms.login?.password);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-    if (!email.trim()) {
+
+    const emailValue = typeof email === 'string' ? email : '';
+    const passwordValue = typeof password === 'string' ? password : '';
+
+    if (!emailValue.trim()) {
       showAlert("Email is required", true, true);
       return;
     }
-    
-    if (!validateEmail(email)) {
-      showAlert("Please enter a valid email address", true, true);
+
+    const emailError = validateEmail(emailValue);
+    if (emailError) {
+      showAlert(emailError, true, true);
       return;
     }
-    
-    if (!password.trim()) {
+
+    if (!passwordValue.trim()) {
       showAlert("Password is required", true, true);
       return;
     }
-    
-    if (password.length < 6) {
-      showAlert("Password must be at least 6 characters long", true, true);
+
+    const passwordError = validatePassword(passwordValue);
+    if (passwordError) {
+      showAlert(passwordError, true, true);
       return;
     }
-    
+
     dispatch(clearError());
-    
+
     try {
-      const resultAction = await dispatch(loginUser({ email, password }));
-      
+      const resultAction = await dispatch(loginUser({ email: emailValue, password: passwordValue }));
+
       if (loginUser.fulfilled.match(resultAction)) {
         showAlert(`Login successful! Welcome back, ${resultAction.payload.user.email} 🎉`, false, false);
         console.log("Login successful:", resultAction.payload);
-        
+
+        dispatch(resetForm('login'));
+
         // navigate("/dashboard");
       } else if (loginUser.rejected.match(resultAction)) {
         const errorMessage = resultAction.payload?.message || "Login failed. Please try again.";
@@ -72,7 +80,7 @@ const Login: React.FC<LoginProps> = ({
   };
 
   return (
-    <main 
+    <main
       className="fixed w-full h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
       style={{
         backgroundImage: `url(${veniceBackground})`,
@@ -91,45 +99,45 @@ const Login: React.FC<LoginProps> = ({
             />
           </div>
 
-          <h1 
+          <h1
             className="font-quicksand text-2xl mb-[16.5px] mt-[24.5px] text-center tracking-normal text-white"
             style={{ textShadow: "0px 4px 10px rgba(0, 0, 0, 0.5)" }}
           >
             Hi Amazing!
           </h1>
 
-          <h2 
+          <h2
             className="font-canela-light text-8xl leading-[80px] m-0 text-center font-light text-white"
             style={{ textShadow: "0px 4px 10px rgba(0, 0, 0, 0.5)" }}
           >
             Login
           </h2>
 
-          <form 
-            className="relative flex gap-6 items-center justify-center min-h-[80px] mt-[42px] mb-[42px] max-md:flex-col max-md:gap-4 max-md:items-center max-md:mt-8 max-md:mb-8" 
+          <form
+            className="relative flex gap-6 items-center justify-center min-h-[80px] mt-[42px] mb-[42px] max-md:flex-col max-md:gap-4 max-md:items-center max-md:mt-8 max-md:mb-8"
             onSubmit={handleSubmit}
           >
-            <InputField
+            <FormInputField
+              form="login"
+              name="email"
               type="email"
               icon={mail}
               iconAlt="mail icon"
               iconClassName="w-[15.16px] h-[11.38px]"
               placeholder="email"
-              value={email}
-              onChange={setEmail}
-              name="email"
+              validate={validateEmail}
               id="email"
             />
 
-            <InputField
+            <FormInputField
+              form="login"
+              name="password"
               type="password"
               icon={lock}
               iconAlt="lock icon"
               iconClassName="w-[13.36px] h-[17.76px]"
               placeholder="password"
-              value={password}
-              onChange={setPassword}
-              name="password"
+              validate={validatePassword}
               id="password"
             />
 
