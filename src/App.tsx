@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { AlertProvider } from "@/contexts/AlertContext"
 import Alert from "@/components/Alert/Alert"
 import LoginPage from "@/pages/login.page"
+import RegistrationPage from "@/pages/registration.page"
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <Alert />
         <Routes>
           <Route path="/sign-in" element={<LoginPage />} />
+          <Route path="/sign-up" element={<RegistrationPage />} />
         </Routes>
       </BrowserRouter>
     </AlertProvider>

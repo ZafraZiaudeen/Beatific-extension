@@ -1,0 +1,55 @@
+.typewriter-container {
+  font-family: 'Canela Light', serif;
+  letter-spacing: 3px;
+  line-height: 80px;
+  font-size: 80px;
+  min-height: 80px;
+  font-weight: 200;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+  width: 100%;
+}
+
+.typewriter-container span {
+  color: white;
+}
+
+.typewriter-container #txt-type {
+  color: white;
+  display: inline-block;
+}
+
+/* Ensure typewriter text is visible */
+.typewriter-container .Typewriter {
+  color: white;
+  display: inline-block;
+}
+
+.typewriter-container .Typewriter__wrapper {
+  color: white;
+  display: inline-block;
+}
+
+.typewriter-container .Typewriter__cursor {
+  color: white;
+}
+
+/* cursor styling */
+.txtType > .txt {
+  border-right: 0.05em solid white;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .typewriter-container {
+    font-size: 36px;
+    line-height: 42px;
+    letter-spacing: 1.5px;
+    min-height: 42px;
+  }
+}
