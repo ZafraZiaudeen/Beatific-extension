@@ -6,7 +6,7 @@ import { loginUser } from "@/actions/authAction";
 import { clearError } from "@/api/slices/authSlice";
 import InputField from "@/components/InputField/InputField";
 
-import smile from "../../assets/images/smile.png";
+import smile from "../../assets/images/520464@2x.png";
 import mail from "../../assets/images/482947.svg";
 import lock from "../../assets/images/2886699.svg";
 import arrowBtnSignUp from "../../assets/images/arrowBtnLoginTransparent.svg";
@@ -179,7 +179,7 @@ const Login: React.FC<LoginProps> = ({
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button
             onClick={() => {
-              window.location.href = "";
+              window.location.href = "/sign-up";
             }}
             className="w-[89px] h-[30px] rounded-full flex justify-center items-center transition-colors duration-300 ease-in-out hover:bg-[#55b72e] hover:cursor-pointer flex-shrink-0"
             style={{

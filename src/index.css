@@ -26,6 +26,8 @@
 
 @layer components {
   .gradient-border {
+    --myColor1: #cccccc;
+    --myColor2: #999999;
     background: linear-gradient(to right, var(--myColor1), var(--myColor2));
     transition: --myColor1 0.3s, --myColor2 0.3s;
   }
@@ -35,7 +37,6 @@
     --myColor2: #ca27ff;
   }
 
-  /* Fix autocomplete styling to prevent background color issues */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
