@@ -611,7 +611,7 @@ const Settings: React.FC<SettingsProps> = ({
                 </div>
               </div>
 
-              =              <div className="w-[361px] relative">
+              <div className="w-[361px] relative">
                 <div className="h-[428px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                   <p className="text-[19px] font-normal mt-[13px] ml-8 text-left text-black">
                     Profile{" "}

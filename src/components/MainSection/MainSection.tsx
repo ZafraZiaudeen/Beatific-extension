@@ -319,36 +319,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         backgroundImage: 'url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)'
       }}
     >
-      {/* Audio elements - commented out until sound section is implemented */}
-      {/* <audio
-        src="https://beatific-relaxing-sounds.s3.amazonaws.com/thunder2.mp3"
-        autoPlay
-        controls
-        loop
-        className="opacity-0"
-      />
-      <audio
-        src="https://beatific-relaxing-sounds.s3.amazonaws.com/rain.mp3"
-        autoPlay
-        controls
-        loop
-        className="opacity-0"
-      />
-      <audio
-        src="https://beatific-relaxing-sounds.s3.amazonaws.com/birds.mp3"
-        autoPlay
-        controls
-        loop
-        className="opacity-0"
-      />
-      <audio
-        src="https://beatific-relaxing-sounds.s3.amazonaws.com/wind.mp3"
-        autoPlay
-        controls
-        loop
-        className="opacity-0"
-      /> */}
-
       {/* Gamification */}
       {gamification && (
         <Gamification
