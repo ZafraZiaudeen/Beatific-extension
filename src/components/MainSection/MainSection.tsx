@@ -50,7 +50,6 @@ const MainSection: React.FC<MainSectionProps> = ({
   fetchQuestion,
 }) => {
   // State
-  const [answerToDailyQuestion, setAnswerToDailyQuestion] = useState("");
   const [plannerVisible, setPlannerVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [chatVisible, setChatVisible] = useState(false);
@@ -216,15 +215,10 @@ const MainSection: React.FC<MainSectionProps> = ({
     localStorage.setItem("showQuoteOrBible", whatToDisplay);
   };
 
-  const answerForDailyQuestion = (value: string) => {
-    if (!value || value === "undefined") return;
-    setAnswerToDailyQuestion(value);
-  };
-
   // Close handlers
   const closeIfOutside = (e: MouseEvent) => {
     const target = e.target as HTMLElement;
-    
+
     if (
       target.classList.contains("deleteIcon") ||
       target.classList.contains("addIcon") ||
@@ -346,7 +340,7 @@ const MainSection: React.FC<MainSectionProps> = ({
   }, [plannerToggles]);
 
   return (
-    <div 
+    <div
       className="w-full h-screen max-h-screen max-w-screen fixed flex bg-cover bg-center bg-no-repeat"
       style={{
         backgroundImage: 'url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)'
@@ -396,15 +390,15 @@ const MainSection: React.FC<MainSectionProps> = ({
       />
 
       {/* Relax Sounds */}
-      <RelaxSounds 
-        buttonFaded={faded} 
+      <RelaxSounds
+        buttonFaded={faded}
         isOpen={relaxSoundsVisible}
         onToggle={toggleRelaxSounds}
       />
 
       {/* Chat */}
-      <Chat 
-        chatRef={chatRef} 
+      <Chat
+        chatRef={chatRef}
         buttonFaded={faded}
         isOpen={chatVisible}
         onToggle={toggleChat}
@@ -412,18 +406,7 @@ const MainSection: React.FC<MainSectionProps> = ({
 
       {/* Mid Section - Main Content */}
       <div className="w-[1267px] h-screen min-h-screen flex flex-col justify-around items-center">
-        {displayQuestion && (
-          <DailyQuestion
-            today={today}
-            todayParsed={todayParsed}
-            tomorrowDate={tomorrowDate}
-            tomorrowDateParsed={tomorrowDateParsed}
-            dailyQuestion={dailyQuestion}
-            answerForDailyQuestion={answerForDailyQuestion}
-            answerToDailyQuestion={answerToDailyQuestion}
-            setDailyQuestion={setDailyQuestion}
-          />
-        )}
+        {displayQuestion && <DailyQuestion />}
         {quoteOrBible && (
           <QuoteOrBible quoteOrBible={quoteOrBible} user={user} today={today} />
         )}
@@ -438,8 +421,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         />
         <Plan
           dailyQuestion={dailyQuestion}
-          answerForDailyQuestion={answerForDailyQuestion}
-          answerToDailyQuestion={answerToDailyQuestion}
           user={user}
           yyyy={yyyy}
           mm={mm}
@@ -490,9 +471,8 @@ const MainSection: React.FC<MainSectionProps> = ({
       {/* Progress Bar / Loading Screen */}
       {progressBarVisible && (
         <div
-          className={`fixed top-0 left-0 w-full h-full bg-white/75 backdrop-blur-md z-[999999] flex flex-col text-black gap-2.5 justify-center items-center ${
-            hide ? "opacity-0 transition-opacity duration-300" : ""
-          }`}
+          className={`fixed top-0 left-0 w-full h-full bg-white/75 backdrop-blur-md z-[999999] flex flex-col text-black gap-2.5 justify-center items-center ${hide ? "opacity-0 transition-opacity duration-300" : ""
+            }`}
         >
           <Lottie
             animationData={spacemanAnimation}

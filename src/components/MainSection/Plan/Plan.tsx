@@ -2,8 +2,6 @@ import React from "react";
 
 interface PlanProps {
   dailyQuestion?: any;
-  answerForDailyQuestion: (value: string) => void;
-  answerToDailyQuestion: string;
   user: any;
   yyyy?: number;
   mm?: string;

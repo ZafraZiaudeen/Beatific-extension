@@ -1,20 +1,39 @@
 import React from "react";
+import { useDailyQuestion } from "@/hooks/useDailyQuestion";
+import Greeting from "@/components/DailyQuestion/Greeting";
+import QuestionLabel from "@/components/DailyQuestion/QuestionLabel";
+import AnswerInput from "@/components/DailyQuestion/AnswerInput";
 
-interface DailyQuestionProps {
-  today?: string;
-  todayParsed?: string;
-  tomorrowDate?: string;
-  tomorrowDateParsed?: string;
-  dailyQuestion?: any;
-  answerForDailyQuestion: (value: string) => void;
-  answerToDailyQuestion: string;
-  setDailyQuestion?: (question: any) => void;
-}
+const DailyQuestion: React.FC = () => {
+  const {
+    question,
+    answer,
+    fadedOut,
+    isFocused,
+    userName,
+    updateAnswer,
+    setFocus,
+  } = useDailyQuestion();
 
-const DailyQuestion: React.FC<DailyQuestionProps> = () => {
   return (
-    <div className="text-center">
-      {/* Daily question component to be implemented */}
+    <div
+      className="absolute inset-0 flex items-center justify-center transition-opacity duration-[3s]"
+      style={{ opacity: fadedOut ? 0.04 : 1 }}
+    >
+      <div className="flex flex-col items-center">
+        <Greeting userName={userName} />
+
+        <form className="flex flex-col items-center mt-[21.5px] gap-[46.5px]">
+          <QuestionLabel question={question} />
+
+          <AnswerInput
+            answer={answer}
+            isFocused={isFocused}
+            onAnswerChange={updateAnswer}
+            onFocusChange={setFocus}
+          />
+        </form>
+      </div>
     </div>
   );
 };

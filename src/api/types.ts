@@ -72,3 +72,16 @@ export interface UpdateProfileResponse {
 export interface UpdatePasswordResponse {
   message: string;
 }
+
+export interface DailyQuestionResponse {
+  id?: string;
+  question: string;
+  date?: string;
+  category?: string;
+}
+
+export interface DailyAnswerData {
+  answer: string;
+  questionId?: string;
+  date?: string;
+}
