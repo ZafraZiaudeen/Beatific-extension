@@ -34,3 +34,41 @@ export interface ApiError {
   message: string;
   status?: number;
 }
+
+export interface UpdateProfileCredentials {
+  name?: string;
+  dateOfBirth?: {
+    day: string;
+    month: string;
+    year: string;
+  };
+}
+
+export interface UpdatePasswordCredentials {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface SettingsPreferences {
+  quoteOrBible?: string;
+  displayQuestion?: boolean;
+  displayWeather?: boolean;
+  displayTime?: boolean;
+  displayCalories?: boolean;
+  twentyFourHours?: boolean;
+  gamification?: boolean;
+  autoPushToTomorrow?: boolean;
+  plannerCover?: boolean;
+  coverColor?: string;
+  springIndex?: number;
+  plannerToggles?: Record<string, { text: string; value: boolean }>;
+}
+
+export interface UpdateProfileResponse {
+  user: User;
+  message: string;
+}
+
+export interface UpdatePasswordResponse {
+  message: string;
+}

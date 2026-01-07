@@ -2,6 +2,13 @@ import React, { useState, useEffect, useRef } from "react";
 import ToggleSwitch from "./ToggleSwitch";
 import { coverColors, monthNames } from "@/constants";
 import { springs } from "@/constants/springs";
+import { useAppDispatch, useAppSelector } from "@/api/hooks";
+import { setFieldValue, resetForm } from "@/api/slices/formSlice";
+import { logoutUser } from "@/actions/authAction";
+import { updateUserProfile, updateUserPassword } from "@/actions/settingsAction";
+import { validatePassword,validateSettingEmail } from "@/utils/formValidation";
+import SettingsInputField from "@/components/InputField/SettingsInputField";
+import SettingsPasswordField from "@/components/InputField/SettingsPasswordField";
 
 import screw from "@/assets/images/screw.svg";
 import settingsInactive from "@/assets/images/toggleInactive.svg";
@@ -9,8 +16,6 @@ import settingsActive from "@/assets/images/togglesActive.svg";
 import smile from "@/assets/images/smile.png";
 import coloredSmile from "@/assets/images/coloredSmile.svg";
 import downArrow from "@/assets/images/downArrow.svg";
-import eyeOpen from "@/assets/images/eyeOpen.svg";
-import eyeClosed from "@/assets/images/eyeClosed.svg";
 import defaultCloseIcon from "@/assets/images/defaultClose.svg";
 import checkMark from "@/assets/images/checkMark.svg";
 
@@ -74,27 +79,31 @@ const Settings: React.FC<SettingsProps> = ({
   gamification,
   autoPushToTomorrow,
 }) => {
+  const dispatch = useAppDispatch();
+  const { loading: authLoading } = useAppSelector((state) => state.auth);
+
+  // Get form values from Redux
+  const name = useAppSelector((state) => state.form.forms.settings?.name);
+  const nameValue = typeof name === 'string' ? name : '';
+  const newPassword = useAppSelector((state) => state.form.forms.settings?.newPassword);
+  const newPasswordValue = typeof newPassword === 'string' ? newPassword : '';
+  const currentPassword = useAppSelector((state) => state.form.forms.settings?.currentPassword);
+  const currentPasswordValue = typeof currentPassword === 'string' ? currentPassword : '';
+
   const [tab, setTab] = useState<"settings" | "profile">("settings");
-  const [name, setName] = useState(user?.name || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [password1, setPassword1] = useState("");
-  const [password2, setPassword2] = useState("");
   const [dob, setDob] = useState<{ day: string; month: string; year: string }>({
     day: "",
     month: "",
     year: "",
   });
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const [plannerSettingsOpen, setPlannerSettingsOpen] = useState(false);
   const [coverSettingsOpen, setCoverSettingsOpen] = useState(false);
   const [coverColor, setCoverColor] = useState<string>(coverColors[0]);
   const [springIndex, setSpringIndex] = useState<number>(0);
   const [faded, setFaded] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const mainSettingsContainer = useRef<HTMLDivElement>(null);
-  const password1Ref = useRef<HTMLInputElement>(null);
-  const password2Ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setFaded(true);
@@ -117,10 +126,20 @@ const Settings: React.FC<SettingsProps> = ({
   }, [visible]);
 
   useEffect(() => {
-    if (!user) return;
-    setEmail(user.email || "");
-    setName(user.name || "");
-  }, [user]);
+    // Initialize Redux form with dummy test data
+    dispatch(setFieldValue({ form: 'settings', name: 'name', value: 'test' }));
+    dispatch(setFieldValue({ form: 'settings', name: 'email', value: 'test@gmail.com' }));
+
+    // If user data is available, use it instead
+    if (user) {
+      if (user.email) {
+        dispatch(setFieldValue({ form: 'settings', name: 'email', value: user.email }));
+      }
+      if (user.name) {
+        dispatch(setFieldValue({ form: 'settings', name: 'name', value: user.name }));
+      }
+    }
+  }, [user, dispatch]);
 
   const handleVerseToggle = () => {
     displayQuoteOrBible("bible");
@@ -142,12 +161,84 @@ const Settings: React.FC<SettingsProps> = ({
     localStorage.setItem("showQuoteOrBible", "quote");
   };
 
-  const handleSave = () => {
-    console.log("Save clicked", { name, password1, password2, dob });
+  const handleSave = async () => {
+    setSaving(true);
+
+    try {
+      // Validate and update password if new password is provided
+      if (newPasswordValue) {
+        // Only require current password if new password is entered
+        if (!currentPasswordValue) {
+          alert("Current password is required to set a new password");
+          setSaving(false);
+          return;
+        }
+
+        const passwordError = validatePassword(newPasswordValue);
+        if (passwordError) {
+          alert(passwordError);
+          setSaving(false);
+          return;
+        }
+
+        const resultAction = await dispatch(
+          updateUserPassword({
+            currentPassword: currentPasswordValue,
+            newPassword: newPasswordValue,
+          })
+        );
+
+        if (updateUserPassword.rejected.match(resultAction)) {
+          alert(resultAction.payload?.message || "Failed to update password");
+          setSaving(false);
+          return;
+        }
+
+        // Clear password fields after successful update
+        dispatch(setFieldValue({ form: 'settings', name: 'newPassword', value: '' }));
+        dispatch(setFieldValue({ form: 'settings', name: 'currentPassword', value: '' }));
+      }
+
+      // Update profile if name or DOB changed
+      if (nameValue !== user?.name || dob.day || dob.month || dob.year) {
+        const profileData: any = {};
+
+        if (nameValue && nameValue !== user?.name) {
+          profileData.name = nameValue;
+        }
+
+        if (dob.day && dob.month && dob.year) {
+          profileData.dateOfBirth = dob;
+        }
+
+        if (Object.keys(profileData).length > 0) {
+          const resultAction = await dispatch(updateUserProfile(profileData));
+
+          if (updateUserProfile.rejected.match(resultAction)) {
+            alert(resultAction.payload?.message || "Failed to update profile");
+            setSaving(false);
+            return;
+          }
+        }
+      }
+
+      alert("Settings saved successfully! 🎉");
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("An error occurred while saving settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleLogout = () => {
-    console.log("Logout clicked");
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser());
+      dispatch(resetForm('settings'));
+      // Redirect will be handled by the parent component or router
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
 
   const handleColorChange = (color: string) => {
@@ -292,14 +383,14 @@ const Settings: React.FC<SettingsProps> = ({
                                       onClick={() => handleColorChange(color)}
                                     >
                                       {coverColor.toLowerCase() === color.toLowerCase() && (
-                                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 p-[0px] bg-white rounded-full flex justify-center">
-                                           <img
-                                             src={checkMark}
-                                             alt="selected"
-                                             className="w-18 h-4"
-                                           />
-                                         </div>
-                                       )}
+                                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 p-[0px] bg-white rounded-full flex justify-center">
+                                          <img
+                                            src={checkMark}
+                                            alt="selected"
+                                            className="w-18 h-4"
+                                          />
+                                        </div>
+                                      )}
                                     </button>
                                   ))}
                                 </div>
@@ -321,10 +412,10 @@ const Settings: React.FC<SettingsProps> = ({
                                       {springIndex === index && (
                                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 p-[0px] bg-white rounded-full flex justify-center z-10">
                                           <img
-                                             src={checkMark}
-                                             alt="selected"
-                                             className="w-18 h-4"
-                                           />
+                                            src={checkMark}
+                                            alt="selected"
+                                            className="w-18 h-4"
+                                          />
                                         </div>
                                       )}
                                       <img
@@ -520,7 +611,7 @@ const Settings: React.FC<SettingsProps> = ({
                 </div>
               </div>
 
-=              <div className="w-[361px] relative">
+              =              <div className="w-[361px] relative">
                 <div className="h-[428px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                   <p className="text-[19px] font-normal mt-[13px] ml-8 text-left text-black">
                     Profile{" "}
@@ -531,25 +622,20 @@ const Settings: React.FC<SettingsProps> = ({
 
                   <div className="w-[361px] flex flex-col items-center pb-[30px]">
                     <div className="w-full mt-[15px]">
-                      <div className="w-full flex items-center py-1 px-[30px]">
-                        <div className="h-[7px] w-[7px] min-w-[7px] rounded-full bg-[#e765ff]"></div>
-                        <input
-                          type="email"
-                          value={email}
-                          disabled
-                          className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full pl-[15px] text-[12px] text-[#9d9797] cursor-not-allowed"
-                        />
-                      </div>
+                      <SettingsInputField
+                        form="settings"
+                        name="name"
+                        type="text"
+                        dotColor="#ffd93b"
+                      />
 
-                      <div className="w-full flex items-center py-1 px-[30px]">
-                        <div className="h-[7px] w-[7px] min-w-[7px] rounded-full bg-[#ffd93b]"></div>
-                        <input
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full pl-[15px] text-[12px] text-[#9d9797] focus:text-black focus:outline-[#c62ef8]"
-                        />
-                      </div>
+                      <SettingsInputField
+                        form="settings"
+                        name="email"
+                        type="email"
+                        validate={validateSettingEmail}
+                        dotColor="#e765ff"
+                      />
 
                       <div className="w-full flex items-center py-1 px-[30px] text-xs">
                         <div className="h-[7px] w-[7px] min-w-[7px] rounded-full bg-[#e765ff]"></div>
@@ -605,55 +691,21 @@ const Settings: React.FC<SettingsProps> = ({
                         Update Password
                       </h3>
 
-                      <div className="w-full flex items-center py-1 px-[30px]">
-                        <div className="h-[7px] w-[7px] min-w-[7px] rounded-full bg-[#65d6ff]"></div>
-                        <div className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full flex items-center">
-                          <input
-                            ref={password1Ref}
-                            type={passwordVisible ? "text" : "password"}
-                            placeholder="New Password"
-                            value={password1}
-                            onChange={(e) => setPassword1(e.target.value)}
-                            className="w-[270px] h-[26px] rounded-full border-none pl-[15px] text-[12px] focus:outline-[#c62ef8]"
-                          />
-                          <button
-                            onClick={() => setPasswordVisible(!passwordVisible)}
-                            className="mr-[17px] mt-[4.75px]"
-                          >
-                            <img
-                              src={passwordVisible ? eyeOpen : eyeClosed}
-                              alt="toggle password"
-                              className="w-[18px] h-[18px]"
-                            />
-                          </button>
-                        </div>
-                      </div>
+                      <SettingsPasswordField
+                        form="settings"
+                        name="newPassword"
+                        placeholder="New Password"
+                        validate={validatePassword}
+                        dotColor="#65d6ff"
+                      />
 
-                      <div className="w-full flex items-center py-1 px-[30px]">
-                        <div className="h-[7px] w-[7px] min-w-[7px] rounded-full bg-[#65d6ff]"></div>
-                        <div className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full flex items-center">
-                          <input
-                            ref={password2Ref}
-                            type={confirmPasswordVisible ? "text" : "password"}
-                            placeholder="Current Password"
-                            value={password2}
-                            onChange={(e) => setPassword2(e.target.value)}
-                            className="w-[270px] h-[26px] rounded-full border-none pl-[15px] text-[12px] focus:outline-[#c62ef8]"
-                          />
-                          <button
-                            onClick={() =>
-                              setConfirmPasswordVisible(!confirmPasswordVisible)
-                            }
-                            className="mr-[17px] mt-[4.75px]"
-                          >
-                            <img
-                              src={confirmPasswordVisible ? eyeOpen : eyeClosed}
-                              alt="toggle password"
-                              className="w-[18px] h-[18px]"
-                            />
-                          </button>
-                        </div>
-                      </div>
+                      <SettingsPasswordField
+                        form="settings"
+                        name="currentPassword"
+                        placeholder="Current Password"
+                        validate={validatePassword}
+                        dotColor="#65d6ff"
+                      />
 
                       <div className="w-full h-px bg-[#fde5e5] mt-[21px]"></div>
 
@@ -665,9 +717,10 @@ const Settings: React.FC<SettingsProps> = ({
                     <div className="w-full flex justify-center">
                       <button
                         onClick={handleSave}
-                        className="tracking-[5px] text-[13px] font-bold font-quicksand w-[264px] h-[28px] rounded-full text-white bg-gradient-to-r from-[#cc29f8] to-[#479ce7] mt-4"
+                        disabled={saving || authLoading}
+                        className="tracking-[5px] text-[13px] font-bold font-quicksand w-[264px] h-[28px] rounded-full text-white bg-gradient-to-r from-[#cc29f8] to-[#479ce7] mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        SAVE
+                        {saving ? "SAVING..." : "SAVE"}
                       </button>
                     </div>
 
