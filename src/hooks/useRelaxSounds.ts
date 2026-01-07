@@ -17,7 +17,7 @@ import type { SoundType } from "@/constants/relaxSoundsConstants";
 
 export const useRelaxSounds = () => {
     const dispatch = useAppDispatch();
-    const { popupOpen, volumes } = useAppSelector((state) => state.relaxSounds);
+    const { volumes } = useAppSelector((state) => state.relaxSounds);
 
     // Initialize volumes from localStorage on mount
     useEffect(() => {
@@ -46,14 +46,6 @@ export const useRelaxSounds = () => {
         }
     };
 
-    const handleTogglePopup = () => {
-        dispatch(togglePopup());
-    };
-
-    const handleSetPopupOpen = (open: boolean) => {
-        dispatch(setPopupOpen(open));
-    };
-
     const handleMuteAll = () => {
         dispatch(muteAll());
     };
@@ -63,11 +55,8 @@ export const useRelaxSounds = () => {
     };
 
     return {
-        popupOpen,
         volumes,
         adjustVolume,
-        handleTogglePopup,
-        handleSetPopupOpen,
         handleMuteAll,
         handleVolumeUpAll,
     };

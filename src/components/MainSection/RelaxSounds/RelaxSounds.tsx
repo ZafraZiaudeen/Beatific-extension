@@ -17,15 +17,14 @@ import {
 
 interface RelaxSoundsProps {
   buttonFaded: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
 }
 
-const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded }) => {
+const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded, isOpen, onToggle }) => {
   const {
-    popupOpen,
     volumes,
     adjustVolume,
-    handleTogglePopup,
-    handleSetPopupOpen,
     handleMuteAll,
     handleVolumeUpAll,
   } = useRelaxSounds();
@@ -54,25 +53,12 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded }) => {
     masterVolume: volumes.master,
   });
 
-  const handleClickOutside = (event: MouseEvent) => {
-    const target = event.target as HTMLElement;
-    if (target.id === "doNotClose") return;
-
-    if (
-      containerRef.current &&
-      !containerRef.current.contains(target) &&
-      popupOpen
-    ) {
-      handleSetPopupOpen(false);
-    }
-  };
-
   useEffect(() => {
-    document.addEventListener("click", handleClickOutside);
-    return () => {
-      document.removeEventListener("click", handleClickOutside);
-    };
-  }, [popupOpen]);
+    if (!isOpen && popupRef.current) {
+      popupRef.current.classList.remove("animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]");
+      popupRef.current.classList.add("animate-[scale-out-bl_0.2s_cubic-bezier(0.55,0.085,0.68,0.53)_both]");
+    }
+  }, [isOpen]);
 
   return (
     <>
@@ -103,19 +89,19 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded }) => {
 
       <div
         ref={containerRef}
-        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 ${buttonFaded ? "opacity-[0.04]" : "opacity-100"
+        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"
           }`}
         style={{ transition: "0.3s" }}
       >
         <button
-          onClick={handleTogglePopup}
-          className={`${popupOpen
+          onClick={onToggle}
+          className={`${isOpen
             ? "border-none outline-none flex justify-center items-center rounded-full transition-all duration-300 ease-in-out"
             : ""
             }`}
           id="doNotClose"
         >
-          {!popupOpen && (
+          {!isOpen && (
             <img
               id="doNotClose"
               src={musicIcon}
@@ -123,7 +109,7 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded }) => {
               className="cursor-pointer w-[19px] h-[19px]"
             />
           )}
-          {popupOpen && (
+          {isOpen && (
             <div
               className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all hover:bg-black group"
               id="doNotClose"
@@ -138,10 +124,10 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded }) => {
           )}
         </button>
 
-        {popupOpen && (
+        {isOpen && (
           <div
             ref={popupRef}
-            className="w-[361px] h-[388px] bg-[#fffafa] rounded-[20px] fixed bottom-[44px] z-[9999] overflow-hidden shadow-[0px_0px_43px_-22px_rgba(0,0,0,0.75)] animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]"
+            className="w-[361px] h-[388px] bg-[#fffafa] rounded-[20px] fixed bottom-[44px] z-[9999] overflow-hidden shadow-[0px_0px_43px_-22px_rgba(0,0,0,0.75)] animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both] max-md:left-[60px] max-md:w-[calc(100vw-70px)]"
           >
             <div className="w-full h-[58px] bg-[#fff4f4] border-b border-[#fdeaea] flex justify-start items-center px-8 mb-[23px] gap-[22px]">
               <span className="text-black text-base tracking-normal font-[Varela Round]">

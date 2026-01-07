@@ -53,6 +53,8 @@ const MainSection: React.FC<MainSectionProps> = ({
   const [answerToDailyQuestion, setAnswerToDailyQuestion] = useState("");
   const [plannerVisible, setPlannerVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [chatVisible, setChatVisible] = useState(false);
+  const [relaxSoundsVisible, setRelaxSoundsVisible] = useState(false);
   const [progressBarVisible, setProgressBarVisible] = useState(false);
   const [hide, setHide] = useState(false);
   const [faded, setFaded] = useState(false);
@@ -129,8 +131,39 @@ const MainSection: React.FC<MainSectionProps> = ({
       setTimeout(() => setSettingsVisible(false), 200);
       return;
     }
+    // Close other modals
+    setChatVisible(false);
+    setRelaxSoundsVisible(false);
     setSettingsAnimation(true);
     setSettingsVisible(true);
+  };
+
+  const toggleChat = () => {
+    if (chatVisible) {
+      setChatVisible(false);
+      return;
+    }
+    // Close other modals
+    setRelaxSoundsVisible(false);
+    if (settingsVisible) {
+      setSettingsAnimation(false);
+      setTimeout(() => setSettingsVisible(false), 200);
+    }
+    setChatVisible(true);
+  };
+
+  const toggleRelaxSounds = () => {
+    if (relaxSoundsVisible) {
+      setRelaxSoundsVisible(false);
+      return;
+    }
+    // Close other modals
+    setChatVisible(false);
+    if (settingsVisible) {
+      setSettingsAnimation(false);
+      setTimeout(() => setSettingsVisible(false), 200);
+    }
+    setRelaxSoundsVisible(true);
   };
 
   const togglePlanner = () => {
@@ -363,10 +396,19 @@ const MainSection: React.FC<MainSectionProps> = ({
       />
 
       {/* Relax Sounds */}
-      <RelaxSounds buttonFaded={faded} />
+      <RelaxSounds 
+        buttonFaded={faded} 
+        isOpen={relaxSoundsVisible}
+        onToggle={toggleRelaxSounds}
+      />
 
       {/* Chat */}
-      <Chat chatRef={chatRef} buttonFaded={faded} />
+      <Chat 
+        chatRef={chatRef} 
+        buttonFaded={faded}
+        isOpen={chatVisible}
+        onToggle={toggleChat}
+      />
 
       {/* Mid Section - Main Content */}
       <div className="w-[1267px] h-screen min-h-screen flex flex-col justify-around items-center">
