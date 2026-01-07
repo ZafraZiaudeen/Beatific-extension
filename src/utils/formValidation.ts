@@ -5,7 +5,7 @@ export const validateEmail = (email: string): string | undefined => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-        return 'Please enter a valid email address';
+        return 'Oops! Email misfire!😅 Please double-check and try once more for a valid email. 📧🔁';
     }
 
     return undefined;
