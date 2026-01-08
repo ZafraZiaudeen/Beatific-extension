@@ -34,9 +34,9 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
 
     return (
         <div
-            className="relative p-[2px]"
+            className="relative p-[2px] w-[1023px] max-md:w-[90vw] max-md:max-w-[90%]"
             style={{
-                width: isFocused ? "auto" : "1023px",
+                width: isFocused ? "auto" : undefined,
             }}
         >
             {isFocused && (
@@ -64,9 +64,8 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
                 onFocus={() => onFocusChange(true)}
                 onBlur={() => onFocusChange(false)}
                 rows={1}
-                className="border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px] max-md:!w-[90%]"
+                className="w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px]"
                 style={{
-                    width: "1023px",
                     minHeight: "49px",
                     fontSize: "16px",
                     paddingLeft: isFocused ? "30px" : "34px",

@@ -17,13 +17,13 @@ const DailyQuestion: React.FC = () => {
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center transition-opacity duration-[3s]"
+      className="absolute inset-0 flex items-center justify-center transition-opacity duration-[3s] px-4 max-md:px-2"
       style={{ opacity: fadedOut ? 0.04 : 1 }}
     >
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center w-full max-w-[1200px]">
         <Greeting userName={userName} />
 
-        <form className="flex flex-col items-center mt-[21.5px] gap-[46.5px]">
+        <form className="flex flex-col items-center mt-[21.5px] gap-[46.5px] max-md:gap-[32px] w-full">
           <QuestionLabel question={question} />
 
           <AnswerInput
