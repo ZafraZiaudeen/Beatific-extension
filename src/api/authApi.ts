@@ -2,7 +2,7 @@ import type { LoginCredentials, RegisterCredentials, LoginResponse, ApiError } f
 
 export const loginApi = async (credentials: LoginCredentials): Promise<LoginResponse> => {
   
-  if (credentials.email === "test@gmail.co" && credentials.password === "Test@123") {
+  if (credentials.email === "test@gmail.com" && credentials.password === "Test@123") {
     return {
       user: {
         id: "test-user-001",

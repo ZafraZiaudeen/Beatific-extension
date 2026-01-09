@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Lottie from "lottie-react";
 
 import Settings from "./Settings/Settings";
+import LottieErrorBoundary from "../ErrorBoundary/LottieErrorBoundary";
 import DailyQuestion from "./DailyQuestion/DailyQuestion";
-import Plan from "./Plan/Plan";
+import Plan from "./Planner/Plan.ui";  // Using UI-only version
 import WeatherTime from "./WeatherTime/WeatherTime";
 import QuoteOrBible from "./QuoteOrBible/QuoteOrBible";
 import RelaxSounds from "./RelaxSounds/RelaxSounds";
@@ -38,17 +39,13 @@ const MainSection: React.FC<MainSectionProps> = ({
   isLoggedIn,
   wantToSignUp,
   today,
-  todayParsed,
-  tomorrowDate,
-  tomorrowDateParsed,
-  yyyy,
-  mm,
-  dd,
-  dailyQuestion,
-  setDailyQuestion,
-  getImage,
-  fetchQuestion,
 }) => {
+  // Memoize animation data to prevent Lottie errors
+  const safeSpacemanAnimation = useMemo(
+    () => JSON.parse(JSON.stringify(spacemanAnimation)),
+    []
+  );
+
   // State
   const [plannerVisible, setPlannerVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -116,7 +113,7 @@ const MainSection: React.FC<MainSectionProps> = ({
   const plannerRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
   const settingsBtnRef = useRef<HTMLDivElement>(null);
-  const plannerBtnRef = useRef<HTMLDivElement>(null);
+  const plannerBtnRef = useRef<HTMLButtonElement>(null);
   const resendText = useRef<HTMLSpanElement>(null);
 
   const user = null; // Will be connected to Redux later
@@ -419,25 +416,14 @@ const MainSection: React.FC<MainSectionProps> = ({
           displayWeather={displayWeather}
           twentyFourHours={twentyFourHours}
         />
+
+      
         <Plan
-          dailyQuestion={dailyQuestion}
-          user={user}
-          yyyy={yyyy}
-          mm={mm}
-          dd={dd}
-          today={today}
-          displayQuestion={displayQuestion}
-          displayCalories={displayCalories}
-          plannerToggles={plannerToggles}
           visible={plannerVisible}
-          plannerRef={plannerRef}
-          plannerBtnRef={plannerBtnRef}
           animation={plannerAnimation}
           togglePlan={togglePlanner}
-          twentyFourHours={twentyFourHours}
           plannerCover={plannerCover}
-          getImage={getImage}
-          getDailyQuestion={fetchQuestion}
+          plannerRef={plannerRef}
         />
       </div>
 
@@ -474,10 +460,12 @@ const MainSection: React.FC<MainSectionProps> = ({
           className={`fixed top-0 left-0 w-full h-full bg-white/75 backdrop-blur-md z-[999999] flex flex-col text-black gap-2.5 justify-center items-center ${hide ? "opacity-0 transition-opacity duration-300" : ""
             }`}
         >
-          <Lottie
-            animationData={spacemanAnimation}
-            style={{ width: 100, height: "auto", marginBottom: 20 }}
-          />
+          <LottieErrorBoundary>
+            <Lottie
+              animationData={safeSpacemanAnimation}
+              style={{ width: 100, height: "auto", marginBottom: 20 }}
+            />
+          </LottieErrorBoundary>
           <span className="font-['Canela'] text-[32px] tracking-normal">
             Getting your goodness ready!
           </span>

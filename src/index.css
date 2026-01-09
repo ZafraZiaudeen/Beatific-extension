@@ -47,6 +47,22 @@
   font-display: swap;
 }
 
+/* ============== UTILITIES ============== */
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 0.3s;
+  }
+}
+
 /* ============== CSS CUSTOM PROPERTIES ============== */
 @property --myColor1 {
   syntax: "<color>";

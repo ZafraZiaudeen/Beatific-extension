@@ -140,6 +140,14 @@ export default {
             boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)",
           },
         },
+        "delay": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
+        "lineAnimation": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
+        },
       },
       animation: {
         "slide-in": "slide-in-top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) both",
@@ -155,6 +163,8 @@ export default {
         "scale-up-br": "scale-up-br 0.3s cubic-bezier(0.39, 0.575, 0.565, 1) both",
         "scale-out-br": "scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both",
         "bump": "bump 1s ease-in-out 5",
+        "delay": "delay 0.5s forwards",
+        "lineAnimation": "lineAnimation 1s ease-in-out",
       },
     },
   },
