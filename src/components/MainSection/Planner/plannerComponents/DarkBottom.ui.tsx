@@ -47,6 +47,19 @@ const SCALE_COLORS: Record<string, string> = {
   "1": "#E9E9E9",
 };
 
+const RANDOM_QUESTIONS = [
+  "What made you smile today?",
+  "What are you grateful for today?",
+  "What's one thing you learned today?",
+  "What would make today even better?",
+  "What's the best part of your day so far?",
+  "What are you looking forward to tomorrow?",
+  "What's one thing you're proud of today?",
+  "How did you make someone's day better?",
+  "What challenged you today and how did you overcome it?",
+  "What inspired you today?",
+];
+
 export default function DarkBottomUI({
   styles,
   selectedTheme,
@@ -56,7 +69,19 @@ export default function DarkBottomUI({
 }: DarkBottomUIProps) {
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
-  const dailyQuestionValue = planData.dailyQuestion || { question: "", answer: "" };
+  
+  // Initialize with a random question if none exists
+  const [dailyQuestionValue, setDailyQuestionValue] = useState(() => {
+    if (planData.dailyQuestion?.question?.trim()) {
+      return planData.dailyQuestion;
+    }
+    // Pick a random question from the array
+    const randomIndex = Math.floor(Math.random() * RANDOM_QUESTIONS.length);
+    return {
+      question: RANDOM_QUESTIONS[randomIndex],
+      answer: planData.dailyQuestion?.answer || "",
+    };
+  });
 
   const [moonColor, setMoonColor] = useState(true);
 
@@ -83,10 +108,12 @@ export default function DarkBottomUI({
   };
 
   const handleDailyQuestionChange = (e: { target: { value: string } }) => {
-    updatePlanField("dailyQuestion", {
+    const updatedQuestion = {
       question: dailyQuestionValue?.question,
       answer: e.target.value,
-    });
+    };
+    setDailyQuestionValue(updatedQuestion);
+    updatePlanField("dailyQuestion", updatedQuestion);
   };
 
   const [happinessScaleClass, setHappinessScaleClass] = useState(
@@ -126,6 +153,13 @@ export default function DarkBottomUI({
   useEffect(() => {
     setMoonColor(selectedTheme.name === "white");
   }, [selectedTheme]);
+
+  // Update dailyQuestionValue when planData changes from backend
+  useEffect(() => {
+    if (planData.dailyQuestion?.question?.trim()) {
+      setDailyQuestionValue(planData.dailyQuestion);
+    }
+  }, [planData.dailyQuestion]);
 
   const happyScaleInt = parseInt(happyScaleValue || "0", 10);
 
@@ -243,8 +277,7 @@ export default function DarkBottomUI({
         )}
       </div>
 
-      {dailyQuestionValue?.question?.trim() !== "" &&
-        plannerToggles?.todayQuestion?.value && (
+      {plannerToggles?.todayQuestion?.value && (
           <div className={dailyQuestionClass}>
             <div className={`${styles.sectionName} dailyQuestionSectionName`}>
               <button

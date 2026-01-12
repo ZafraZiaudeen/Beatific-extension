@@ -4,7 +4,6 @@ import { Tooltip } from "@mui/material";
 import anims from "../animations.module.css";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 
-// Moon placeholder component (used with opacity 0, just for spacing)
 const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) => (
   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={style}>
     <path
@@ -70,6 +69,7 @@ export default function DarkTopUI({
   const [whiteMoon, setWhiteMoon] = useState(selectedTheme.name === "black");
   const [sleepMoodInfoOpen, setSleepMoodInfoOpen] = useState(false);
   const [hoursOfSleepInfoOpen, setHoursOfSleepInfoOpen] = useState(false);
+  const [gratefulInfoOpen, setGratefulInfoOpen] = useState(false);
 
   const sleep = plannerToggles?.sleep?.value;
   const sleepMood = plannerToggles?.sleepMood?.value;
@@ -128,10 +128,42 @@ export default function DarkTopUI({
           >
             <div className={styles.sectionName}>
               <span style={{ color: selectedTheme.text }}>TODAY I'M GRATEFUL FOR</span>
-              <button
-                className={styles.questionIconButton}
-                id="doNotClose"
-              />
+              <Tooltip
+                title={
+                  <div style={{ padding: "8px 12px" }}>
+                    <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY I'M GRATEFUL FOR</div>
+                    <div style={{ fontSize: "12px" }}>List the things you are grateful for today. Practicing gratitude can improve your mood and overall well-being.</div>
+                  </div>
+                }
+                open={gratefulInfoOpen}
+                onClose={() => setGratefulInfoOpen(false)}
+                placement="top"
+                arrow
+                PopperProps={{
+                  sx: {
+                    '& .MuiTooltip-tooltip': {
+                      backgroundColor: '#000',
+                      color: '#fff',
+                      fontSize: '11px',
+                      maxWidth: '250px',
+                      borderRadius: '4px',
+                      padding: 0,
+                    },
+                    '& .MuiTooltip-arrow': {
+                      color: '#000',
+                    },
+                  },
+                }}
+              >
+                <button
+                  className={`${styles.questionIconButton} ${gratefulInfoOpen ? styles.activeIcon : ''}`}
+                  id="doNotClose"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setGratefulInfoOpen(!gratefulInfoOpen);
+                  }}
+                />
+              </Tooltip>
             </div>
             <ContentEditable
               html={(planData.excitedAbout || "").replaceAll("\n", "<br>")}

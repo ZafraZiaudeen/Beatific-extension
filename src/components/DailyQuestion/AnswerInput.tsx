@@ -35,9 +35,6 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
     return (
         <div
             className="relative p-[2px] w-[1023px] max-md:w-[90vw] max-md:max-w-[90%]"
-            style={{
-                width: isFocused ? "auto" : undefined,
-            }}
         >
             {isFocused && (
                 <div
@@ -67,17 +64,18 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
                 className="w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px]"
                 style={{
                     minHeight: "49px",
+                    height: "49px",
                     fontSize: "16px",
                     paddingLeft: isFocused ? "30px" : "34px",
-                    paddingTop: isFocused ? "8px" : "0",
-                    paddingBottom: isFocused ? "8px" : "0",
-                    paddingRight: isFocused ? "30px" : "0",
+                    paddingTop: "14px",
+                    paddingBottom: "14px",
+                    paddingRight: isFocused ? "30px" : "34px",
                     backgroundColor: isFocused ? "#fff" : "#ffffff82",
                     color: "#401466",
                     letterSpacing: "0px",
                     fontWeight: 500,
-                    alignContent: "center",
-                    fieldSizing: isFocused ? "content" : "fixed",
+                    display: "flex",
+                    alignItems: "center",
                 }}
             />
         </div>
