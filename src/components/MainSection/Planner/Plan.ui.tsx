@@ -3,6 +3,7 @@ import Lottie from "lottie-react";
 import * as animationData from "../../../assets/images/fireworks.json";
 
 import styles from "./Plan.module.css";
+import datePickerStyles from "./plannerComponents/DatePicker.module.css";
 import LottieErrorBoundary from "../../ErrorBoundary/LottieErrorBoundary";
 import anims from "./animations.module.css";
 
@@ -166,7 +167,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     e.preventDefault();
     if (window.innerWidth > 768) return;
     const datePicker = document.querySelector("#datePickerSidebar");
-    datePicker?.classList.toggle(styles.datePickerHidden);
+    datePicker?.classList.toggle(datePickerStyles.datePickerHidden);
   };
 
   // Update plan data handlers
