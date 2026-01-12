@@ -1,9 +1,10 @@
 import React, { useState, useEffect, type RefObject } from "react";
 import { Tooltip } from "@mui/material";
 import smallBlueTick from "../../../../assets/images/smallBlueTick.svg";
+import localStyles from "./WaterScale.module.css";
 
 interface WaterScaleUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: {
     waterLevel?: number | string;
@@ -16,7 +17,7 @@ interface WaterScaleUIProps {
 }
 
 export default function WaterScaleUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
@@ -24,6 +25,8 @@ export default function WaterScaleUI({
   wiggleWiggle,
   customClass,
 }: WaterScaleUIProps) {
+  // Merge external styles with local styles, local styles take precedence
+  const styles = { ...externalStyles, ...localStyles };
   const waterLevel = String(planData.waterLevel || "0");
   const [waterInfoOpen, setWaterInfoOpen] = useState(false);
   const [isShaking, setIsShaking] = useState(false);

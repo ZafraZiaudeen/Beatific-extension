@@ -1,9 +1,10 @@
 import React, { useRef, useEffect } from "react";
 import calendar from "../../../../assets/images/calendar.svg";
 import closeCalendar from "../../../../assets/images/closeCalendar.svg";
+import localStyles from "./DatePicker.module.css";
 
 interface DatePickerUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   dateState: { day: number; month: string; year: number };
   setDateState: React.Dispatch<React.SetStateAction<{ day: number; month: string; year: number }>>;
@@ -23,7 +24,7 @@ interface DatePickerUIProps {
 }
 
 export default function DatePickerUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   dateState,
   setDateState,
@@ -41,6 +42,7 @@ export default function DatePickerUI({
   setIsToday,
   plannerCover,
 }: DatePickerUIProps) {
+  const styles = { ...externalStyles, ...localStyles };
   const daysOfWeek = ["S", "M", "T", "W", "T", "F", "S"];
   const thisYear = dateState.year;
   const thisMonth = dateState.month;

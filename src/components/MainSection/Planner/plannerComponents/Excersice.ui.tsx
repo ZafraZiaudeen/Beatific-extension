@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Tooltip } from "@mui/material";
 import anims from "../animations.module.css";
-
-
+import localStyles from "./Exercise.module.css";
 
 interface ExcersiceUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: any;
   updatePlanField: (field: string, value: unknown) => void;
@@ -22,12 +21,13 @@ interface ExcersiceUIProps {
 }
 
 export default function ExcersiceUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: ExcersiceUIProps) {
+  const styles = { ...externalStyles, ...localStyles };
   const parentElem = useRef<HTMLDivElement>(null);
   const [exerciseHovered, setExerciseHovered] = useState(false);
   const [meditationHovered, setMeditationHovered] = useState(false);

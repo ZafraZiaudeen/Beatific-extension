@@ -1,0 +1,323 @@
+/* DarkTop component styles */
+
+@property --myColor1 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+@property --myColor2 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+/* Section name styles */
+.sectionName {
+  position: relative;
+  display: flex;
+  align-items: center;
+  column-gap: 13px;
+  width: fit-content;
+}
+
+.sectionName span {
+  letter-spacing: 1px;
+}
+
+.sectionName:hover .questionIconButton {
+  opacity: 1 !important;
+}
+
+.sectionName .activeIcon {
+  opacity: 1 !important;
+  background: url("../../../../assets/images/black_x.svg") !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+}
+
+.sectionName .questionIconButton {
+  opacity: 0;
+  transition: 0.3s ease-in-out;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: url("../../../../assets/images/question.svg");
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  border: none;
+  cursor: pointer;
+}
+
+.sectionName .questionIconButton:hover {
+  background: url("../../../../assets/images/questionIconHover.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 1;
+}
+
+.sectionName .sleepMoodLabel {
+  margin-right: 20px;
+}
+
+/* Card wrapper with gradient border */
+.cardWrapper {
+  padding: 1px;
+  width: 603px;
+  border-radius: 11px;
+  margin-left: 51px;
+  background: linear-gradient(to right, var(--myColor1), var(--myColor2));
+  transition: --myColor1 0.2s, --myColor2 0.2s;
+}
+
+.cardWrapper:focus-within {
+  --myColor1: #f8aa0e;
+  --myColor2: #ba38ff;
+}
+
+/* Dark top section styles */
+.darkTop {
+  background-color: #fbfbfb;
+  padding-bottom: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border-bottom: 1px solid #f1f1f1;
+  margin-bottom: 45px;
+}
+
+/* Main three todo styles for excited about section */
+.mainThreeTodo {
+  z-index: 9;
+  border: 1px solid #a0b59d;
+  padding: 15px 20px 27px 20px;
+  width: 100%;
+  min-height: 163px;
+  border-radius: 10px;
+}
+
+.mainThreeTodo:focus-within {
+  border-color: transparent !important;
+}
+
+/* Excited about input styles */
+.excitedAboutInput {
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  outline: none;
+  overflow: hidden;
+  font-family: sans-serif;
+  border-bottom: 0.5px solid #e2e2e2;
+  width: 100%;
+  height: 22px;
+  color: #4e1f77;
+  resize: vertical;
+  margin-top: 7px;
+  resize: none;
+  padding: 0;
+  min-height: 22px;
+  display: inline-block;
+  overflow-y: hidden;
+  height: auto;
+}
+
+/* Sleep section styles */
+.sleepSection {
+  padding-top: 47px;
+  width: 603px;
+  margin-left: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.moonIcon {
+  position: absolute;
+  left: -30px;
+}
+
+.sleepHours {
+  width: 323px;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 20px;
+}
+
+.regularInput {
+  max-width: 100px;
+  border: none;
+  outline: none;
+  border-bottom: 1px solid #575757 !important;
+}
+
+.sleepInputContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sleepSeperator {
+  font-size: 20px;
+  margin: 0 10px;
+  font-weight: 600;
+  color: #000;
+}
+
+.sleepEqual {
+  font-size: 20px;
+  margin: 0 15px;
+  font-weight: 600;
+  color: #000;
+}
+
+.sleepInput {
+  max-width: 20px;
+  border: none;
+  outline: none;
+  font-size: 12px;
+}
+
+.sleepTime {
+  font-size: 14px;
+  width: 70px;
+  height: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  outline: none;
+  border: none;
+  border-bottom: 0.5px solid #4a4a4a;
+  margin-left: 20px;
+  text-align: center;
+}
+
+/* Sleep mood styles */
+.sleepMood {
+  display: flex;
+  align-items: center;
+  width: 265px;
+  justify-content: space-between;
+  padding-left: 20px;
+}
+
+.sleepMood label:nth-child(1) {
+  width: 73px !important;
+  display: flex;
+  align-items: center;
+}
+
+.sleepMood label {
+  position: relative;
+  width: 30px !important;
+  height: 30px !important;
+  background-color: transparent !important;
+  border: none !important;
+  white-space: nowrap;
+}
+
+.sleepMood label img,
+.sleepMood label svg {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+}
+
+/* Hide radio buttons and checkboxes - they're controlled by labels */
+.sleepMood input[type="radio"],
+.sleepMood input[type="checkbox"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Dreams journal styles */
+.dreamsJournalBg {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.unicorn {
+  position: absolute;
+  left: -32px;
+  top: 15px;
+  font-size: 18px;
+}
+
+/* Placeholder for dreams journal input styles */
+/* .dreamsJournalInput { } */
+
+.bganimVid {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  object-fit: fill;
+  opacity: 0;
+  filter: blur(4px) brightness(1.1);
+  transition: 0.3s ease-in-out;
+}
+
+.dreamsJournalInput:focus ~ .bganimVid {
+  opacity: 1 !important;
+}
+
+.darkanimVid {
+  filter: blur(4px) brightness(1.1) invert(1);
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .cardWrapper {
+    width: 98% !important;
+    margin-left: 0 !important;
+  }
+
+  .sleepSection {
+    flex-direction: column;
+    row-gap: 30px;
+    width: 100%;
+  }
+
+  .questionIconButton {
+    display: none;
+  }
+
+  .sleepHours {
+    padding-left: 0;
+  }
+
+  .sleepMood {
+    padding-left: 30px;
+  }
+
+  .moonIcon {
+    left: 15px !important;
+  }
+
+  .sectionName {
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .bganimVid {
+    display: none !important;
+  }
+}

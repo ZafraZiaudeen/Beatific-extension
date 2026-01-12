@@ -2,9 +2,10 @@ import React, { useState, useRef } from "react";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
+import localStyles from "./MainThreeTodo.module.css";
 
 interface MainThreeTodoUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: {
     mainThreeTodo: Array<{ _id: string; text: string; checked: boolean }>;
@@ -54,7 +55,7 @@ const Trash: React.FC<{ color: string }> = ({ color }) => (
 );
 
 export default function MainThreeTodoUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
@@ -62,6 +63,8 @@ export default function MainThreeTodoUI({
   setIsFire,
   customClass,
 }: MainThreeTodoUIProps) {
+  // Merge external styles with local styles, local styles take precedence
+  const styles = { ...externalStyles, ...localStyles };
   const dragRef = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const [onHover, setOnHover] = useState(false);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ContentEditable from "react-contenteditable";
 import anims from "../animations.module.css";
-
+import localStyles from "./DarkBottom.module.css";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 import happy from "../../../../assets/images/happy.png";
 import sad from "../../../../assets/images/sad.png";
@@ -19,7 +19,7 @@ const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) =>
 );
 
 interface DarkBottomUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: any;
   updatePlanField: (field: string, value: unknown) => void;
@@ -61,12 +61,13 @@ const RANDOM_QUESTIONS = [
 ];
 
 export default function DarkBottomUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: DarkBottomUIProps) {
+  const styles = { ...externalStyles, ...localStyles };
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
   

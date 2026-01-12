@@ -3,6 +3,7 @@ import ContentEditable from "react-contenteditable";
 import { Tooltip } from "@mui/material";
 import anims from "../animations.module.css";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
+import localStyles from "./DarkTop.module.css";
 
 const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) => (
   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={style}>
@@ -14,7 +15,7 @@ const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) =>
 );
 
 interface DarkTopUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: any;
   updatePlanField: (field: string, value: unknown) => void;
@@ -58,12 +59,13 @@ function GreatSleep({ color }: { color: string }) {
 }
 
 export default function DarkTopUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: DarkTopUIProps) {
+  const styles = { ...externalStyles, ...localStyles };
   const sleepHours = planData.sleep?.hours || "";
   const sleepMoodValue = planData.sleep?.mood || "";
   const [whiteMoon, setWhiteMoon] = useState(selectedTheme.name === "black");

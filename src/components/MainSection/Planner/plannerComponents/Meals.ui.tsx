@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Tooltip } from "@mui/material";
+import localStyles from "./Meals.module.css";
 
 interface MealsUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: any;
   updatePlanField: (field: string, value: unknown) => void;
@@ -54,13 +55,14 @@ const Trash: React.FC<{ color: string }> = ({ color }) => (
 );
 
 export default function MealsUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
   goToNextElement: _goToNextElement,
 }: MealsUIProps) {
+  const styles = { ...externalStyles, ...localStyles };
   const mealsRef = useRef<HTMLDivElement>(null);
   const [onHover, setOnHover] = useState(false);
   const [breakfastInfoOpen, setBreakfastInfoOpen] = useState(false);

@@ -2,9 +2,10 @@ import React, { useState, useRef } from "react";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
+import localStyles from "./DailyTodo.module.css";
 
 interface DailyTodoUIProps {
-  styles: Record<string, string>;
+  styles?: Record<string, string>;
   selectedTheme: any;
   planData: {
     dailyToDo: Array<{ _id: string; text: string; checked: boolean }>;
@@ -57,7 +58,7 @@ const Trash: React.FC<{ color: string }> = ({ color }) => (
 );
 
 export default function DailyTodoUI({
-  styles,
+  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
@@ -65,6 +66,8 @@ export default function DailyTodoUI({
   customClass,
   plannerToggles,
 }: DailyTodoUIProps) {
+  // Merge external styles with local styles, local styles take precedence
+  const styles = { ...externalStyles, ...localStyles };
   const [onHover, setOnHover] = useState(false);
   const dragRef = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
