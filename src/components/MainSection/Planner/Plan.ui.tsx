@@ -118,7 +118,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   const [isLoop, setIsLoop] = useState(false);
   const [isDailyLoop, setIsDailyLoop] = useState(false);
   const [isFire, setIsFire] = useState(false);
-  const [wiggling] = useState(false);
 
   const plannerRef = useRef<HTMLDivElement>(null);
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
@@ -428,7 +427,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 selectedTheme={selectedTheme}
                 planData={planData}
                 updatePlanField={updatePlanField}
-                wiggling={wiggling}
                 wiggleWiggle={wiggleWiggle}
                 customClass={anims.scaleUpCenter}
               />

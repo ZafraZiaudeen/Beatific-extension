@@ -1,4 +1,4 @@
-import React, { useState, useEffect, type RefObject } from "react";
+import React, { useState, type RefObject } from "react";
 import { Tooltip } from "@mui/material";
 import smallBlueTick from "../../../../assets/images/smallBlueTick.svg";
 import localStyles from "./WaterScale.module.css";
@@ -11,7 +11,6 @@ interface WaterScaleUIProps {
     [key: string]: unknown;
   };
   updatePlanField: (field: string, value: unknown) => void;
-  wiggling: boolean;
   wiggleWiggle: RefObject<SVGSVGElement | null>;
   customClass?: string;
 }
@@ -21,7 +20,6 @@ export default function WaterScaleUI({
   selectedTheme,
   planData,
   updatePlanField,
-  wiggling,
   wiggleWiggle,
   customClass,
 }: WaterScaleUIProps) {

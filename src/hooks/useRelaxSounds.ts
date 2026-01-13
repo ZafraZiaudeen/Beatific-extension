@@ -9,8 +9,6 @@ import {
     initializeVolumes,
     muteAll,
     volumeUpAll,
-    togglePopup,
-    setPopupOpen,
 } from "@/api/slices/relaxSoundsSlice";
 import { SOUND_TYPES } from "@/constants/relaxSoundsConstants";
 import type { SoundType } from "@/constants/relaxSoundsConstants";

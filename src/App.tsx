@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { HashRouter, Routes, Route } from "react-router-dom"
 import { AlertProvider } from "@/contexts/AlertContext"
 import Alert from "@/components/Alert/Alert"
 import LoginPage from "@/pages/login.page"
@@ -8,14 +8,14 @@ import MainPage from "@/pages/main.page"
 function App() {
   return (
     <AlertProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Alert />
         <Routes>
           <Route path="/" element={<MainPage />} />
           <Route path="/sign-in" element={<LoginPage />} />
           <Route path="/sign-up" element={<RegistrationPage />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </AlertProvider>
   )
 }
