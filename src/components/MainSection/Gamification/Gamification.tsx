@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   CircularProgressbarWithChildren,
   buildStyles,
 } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 
-// SVG Icons
 import DefaultClose from "@/assets/images/defaultClose.svg?react";
 import Rake from "@/assets/images/levels/rake.svg?react";
 import Seed from "@/assets/images/levels/seed.svg?react";
@@ -14,7 +13,6 @@ import Watering from "@/assets/images/levels/water.svg?react";
 import Sun from "@/assets/images/levels/sun.svg?react";
 import Fruits from "@/assets/images/levels/fruits.svg?react";
 
-// PNG Images
 import seedPng from "@/assets/images/levels/seed.png";
 import rakePng from "@/assets/images/levels/rake.png";
 import cloudPng from "@/assets/images/levels/fertilizer.png";
@@ -22,7 +20,6 @@ import waterPng from "@/assets/images/levels/water.png";
 import sunPng from "@/assets/images/levels/sun.png";
 import fruitsPng from "@/assets/images/levels/fruits.png";
 
-// Videos
 import seedVid from "@/assets/images/levels/seed.mp4";
 import rakeVid from "@/assets/images/levels/rake.mp4";
 import cloudVid from "@/assets/images/levels/fertilizer.mp4";
@@ -30,7 +27,6 @@ import waterVid from "@/assets/images/levels/water.mp4";
 import sunVid from "@/assets/images/levels/sun.mp4";
 import fruitsVid from "@/assets/images/levels/fruits.mp4";
 
-// Other images
 import levelDone from "@/assets/images/levels/levelDone.svg";
 import tail from "@/assets/images/tail.svg";
 import treeOverlay from "@/assets/images/treeOverlay.png";
@@ -43,7 +39,7 @@ import treeLevel5 from "@/assets/images/tree/level5.png";
 interface GamificationProps {
   togglePlanner: () => void;
   plannerVisible: boolean;
-  plannerToggles: any;
+  plannerToggles: Record<string, boolean>;
 }
 
 interface DailyLevel {
@@ -57,21 +53,14 @@ interface DailyLevel {
   lineWidth: string;
 }
 
-export default function Gamification({
-  plannerVisible,
-}: GamificationProps) {
+export default function Gamification(_props: GamificationProps) {
   const total = 30;
   const difference = 16.6;
   const [points, setPoints] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [treeImage, setTreeImage] = useState(treeLevel1);
-  const [fruitsCount, setFruitsCount] = useState(0);
-  const [bottomText, setBottomText] = useState("");
-  const [lineWidth, setLineWidth] = useState("0");
-  const [currentLevel, setCurrentLevel] = useState(1);
   const [open, setOpen] = useState(false);
 
-  const dailyLevels: DailyLevel[] = [
+  const dailyLevels: DailyLevel[] = useMemo(() => [
     {
       level: 1,
       points: 0,
@@ -132,55 +121,67 @@ export default function Gamification({
       text: "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊",
       lineWidth: "90",
     },
-  ];
+  ], []);
 
-  useEffect(() => {
-    setFruitsCount(0);
-    if (progress < 25) setTreeImage(treeLevel1);
-    if (progress >= 25 && progress < 33) setTreeImage(treeLevel2);
-    if (progress >= 33 && progress < 66) setTreeImage(treeLevel3);
-    if (progress >= 66 && progress < 75) setTreeImage(treeLevel4);
-    if (progress >= 75) setTreeImage(treeLevel5);
+  const { treeImage, fruitsCount } = useMemo(() => {
+    let image = treeLevel1;
+    let fruits = 0;
+
+    if (progress < 25) image = treeLevel1;
+    else if (progress < 33) image = treeLevel2;
+    else if (progress < 66) image = treeLevel3;
+    else if (progress < 75) image = treeLevel4;
+    else image = treeLevel5;
+
     if (progress >= 85) {
-      const fruits = 4 - Math.floor((100 - progress) / 6);
-      if (fruits > 4) return setFruitsCount(4);
-      setFruitsCount(fruits);
+      const calculatedFruits = 4 - Math.floor((100 - progress) / 6);
+      fruits = calculatedFruits > 4 ? 4 : calculatedFruits;
     }
+
+    return { treeImage: image, fruitsCount: fruits };
   }, [progress]);
 
-  useEffect(() => {
+  const { bottomText, lineWidth, currentLevel } = useMemo(() => {
     if (progress === 0) {
-      setBottomText("Time to plant the seed and start growing! 🌱");
-      setCurrentLevel(1);
-      return setLineWidth("0");
+      return {
+        bottomText: "Time to plant the seed and start growing! 🌱",
+        lineWidth: "0",
+        currentLevel: 1,
+      };
     }
     if (progress >= 100) {
-      return setLineWidth("100");
+      return {
+        bottomText: "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊",
+        lineWidth: "100",
+        currentLevel: 6,
+      };
     }
     if (progress >= 85) {
-      setBottomText(
-        "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊"
-      );
-      setCurrentLevel(6);
-      return setLineWidth("90");
+      return {
+        bottomText: "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊",
+        lineWidth: "90",
+        currentLevel: 6,
+      };
     }
 
-    const currentLevel = dailyLevels.find(
-      (level) => progress < level.points + difference
+    const level = dailyLevels.find(
+      (lvl) => progress < lvl.points + difference
     );
-    if (!currentLevel) return;
-    setCurrentLevel(currentLevel.level);
-    setLineWidth(currentLevel.lineWidth);
-    setBottomText(currentLevel.text);
+    if (!level) {
+      return { bottomText: "", lineWidth: "0", currentLevel: 1 };
+    }
+    return {
+      bottomText: level.text,
+      lineWidth: level.lineWidth,
+      currentLevel: level.level,
+    };
   }, [dailyLevels, progress]);
 
   useEffect(() => {
     const handleGetPoints = () => {
-      // Mock function to get points from localStorage
-      // You can replace this with your actual points calculation logic
       const today = new Date().toISOString().split("T")[0];
       const storedPoints = localStorage.getItem(`gamification-points-${today}`);
-      const pointsToday = storedPoints ? parseInt(storedPoints) : 3; // Default to 3 for demo
+      const pointsToday = storedPoints ? parseInt(storedPoints) : 3;
       setPoints(pointsToday);
       setProgress((pointsToday / total) * 100);
     };
@@ -199,7 +200,7 @@ export default function Gamification({
     const isMobileDevice = window.innerWidth < 768;
     if (isMobileDevice) return;
     setOpen(true);
-  }, [plannerVisible, open]);
+  }, [open]);
 
 
   const handleClose = () => {
@@ -221,7 +222,6 @@ export default function Gamification({
       id="gamification"
     >
       <div className="flex justify-start items-center gap-0.5 h-auto">
-        {/* Close Button */}
         {open && (
           <div className="flex justify-center items-center absolute top-3 right-3 bg-white rounded-full transition-all duration-300 ease-in-out group">
             <button
@@ -233,7 +233,6 @@ export default function Gamification({
           </div>
         )}
 
-        {/* Today Level Display */}
         <div
           className={`
           flex items-end min-w-[60px] gap-1.5 w-auto mr-2
@@ -263,27 +262,23 @@ export default function Gamification({
           </span>
         </div>
 
-        {/* Level Icons Wrapper */}
-        <div className="w-full flex relative">
-          {/* Vertical Line */}
+        <div className="w-full flex relative items-center ml-3">
           <div
             className={`
-            w-px h-10 bg-white mt-3 ml-3
+            w-px h-10 bg-black
             ${
               open
-                ? "bg-[#707070] absolute top-[44px] z-[999] left-0 m-0"
+                ? "bg-[#707070] absolute top-[44px] z-[999] left-0 m-0 h-10"
                 : ""
             }
-            ${points >= 30 ? "mt-1" : ""}
           `}
           />
 
-          {/* Horizontal Progress Line */}
           <div
             className={`
             ${
               open
-                ? "w-full h-1.5 bg-[#dbdbdb] absolute top-[62px] left-0 opacity-100 overflow-hidden animate-lineAnimation animation-delay-300"
+                ? "w-full h-[6px] bg-[#dbdbdb] absolute top-[62px] left-0 opacity-100 overflow-hidden animate-lineAnimation animation-delay-300"
                 : "w-0 h-px opacity-0"
             }
           `}
@@ -294,8 +289,7 @@ export default function Gamification({
             />
           </div>
 
-          {/* Level Icon Container */}
-          <div className="w-full flex relative justify-start items-center ml-9">
+          <div className="w-full flex relative justify-start items-center ml-4">
             {dailyLevels.map((level, index) => {
               const completed = progress >= level.points + difference;
               const current =
@@ -323,7 +317,6 @@ export default function Gamification({
                   key={level.level}
                   id="doNotClose"
                 >
-                  {/* Index Number (only visible when open) */}
                   <span
                     className={`
                     text-[#5f5f5f] font-canela text-base text-center w-full ml-1
@@ -332,37 +325,35 @@ export default function Gamification({
                   >
                     {index + 1}
                   </span>
-
-                  {/* Progress Bar Container */}
                   <div
                     className={`
                     transition-all duration-300 ease-in-out
                     ${
                       !completed && !belowPoints
-                        ? "scale-100 w-16 max-h-16 bg-white rounded-full border border-white"
-                        : "w-0 max-h-0 scale-0"
+                        ? "scale-100 w-16 h-16 bg-white rounded-full border border-white"
+                        : "w-0 h-0 scale-0"
                     }
                     ${
                       open
-                        ? "mx-1.5 max-h-16 scale-100 !w-16 !bg-white flex justify-center items-center rounded-full"
+                        ? "mx-1.5 scale-100 !w-16 !h-16 !bg-white flex justify-center items-center rounded-full !border-0"
                         : ""
                     }
                   `}
                   >
-                    <CircularProgressbarWithChildren
-                      value={completed ? 100 : current ? currentProgress : 0}
-                      text={""}
-                      strokeWidth={10}
-                      styles={buildStyles({
-                        strokeLinecap: "butt",
-                        pathTransitionDuration: 0.5,
-                        pathColor: `#000`,
-                        trailColor: "rgba(179, 179, 179, 0.48)",
-                        backgroundColor: "#3e98c7",
-                        rotation: 0.74,
-                      })}
-                    >
-                      {/* Icon or Video */}
+                    <div className="w-full h-full">
+                      <CircularProgressbarWithChildren
+                        value={completed ? 100 : current ? currentProgress : 0}
+                        text={""}
+                        strokeWidth={10}
+                        styles={buildStyles({
+                          strokeLinecap: "butt",
+                          pathTransitionDuration: 0.5,
+                          pathColor: `#000`,
+                          trailColor: "rgba(179, 179, 179, 0.48)",
+                          backgroundColor: "#3e98c7",
+                          rotation: 0.74,
+                        })}
+                      >
                       {(!isCurrentLevel || !open) && (
                         <img
                           src={level.image}
@@ -377,24 +368,23 @@ export default function Gamification({
                           autoPlay
                           loop
                           muted
-                          className="absolute top-1/2 left-1/2 -translate-x-[9.5px] -translate-y-[9.5px] flex w-7 h-7 text-black scale-150 rounded-full"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex w-7 h-7 text-black scale-150 rounded-full"
                         >
                           <source src={level.video} type="video/mp4" />
                         </video>
                       )}
 
-                      {/* Level Done Badge */}
-                      {completed && (
-                        <img
-                          src={levelDone}
-                          alt="levelDone"
-                          className="w-5 h-5 border-[0.3px] border-white rounded-full p-px absolute -top-[9px] left-1/2 -translate-x-1/2 bg-black"
-                        />
-                      )}
-                    </CircularProgressbarWithChildren>
+                        {completed && (
+                          <img
+                            src={levelDone}
+                            alt="levelDone"
+                            className="w-5 h-5 border-[0.3px] border-white rounded-full p-px absolute -top-[9px] left-1/2 -translate-x-1/2 bg-black"
+                          />
+                        )}
+                      </CircularProgressbarWithChildren>
+                    </div>
                   </div>
 
-                  {/* Level Name Tooltip */}
                   <div
                     className={`
                     absolute text-base font-quicksand text-white text-center ml-1
@@ -421,7 +411,6 @@ export default function Gamification({
           </div>
         </div>
 
-        {/* Tree Container */}
         <div
           className={`
           min-w-[92px] h-[92px] bg-white rounded-full relative transition-all duration-300 ease-in-out
@@ -465,7 +454,6 @@ export default function Gamification({
         </div>
       </div>
 
-      {/* Bottom Text Button */}
       <button
         className={`
         transition-all duration-300 ease-in-out w-full border border-[#e0e0e0] text-black
