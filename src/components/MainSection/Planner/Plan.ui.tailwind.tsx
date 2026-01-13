@@ -2,10 +2,7 @@ import { useState, useRef, forwardRef, useMemo } from "react";
 import Lottie from "lottie-react";
 import * as animationData from "../../../assets/images/fireworks.json";
 
-import styles from "./Plan.module.css";
-import datePickerStyles from "./plannerComponents/DatePicker.module.css";
 import LottieErrorBoundary from "../../ErrorBoundary/LottieErrorBoundary";
-import anims from "./animations.module.css";
 
 import plan from "@/assets/images/plan.svg";
 import TodayIconNew from "../../../assets/images/goToTodayNew.svg?react";
@@ -18,14 +15,14 @@ import DarkModeInactive from "../../../assets/images/dark_mode_moon_inactive.svg
 import loadingCat from "../../../assets/images/cat.gif";
 import calendarIcon from "../../../assets/images/calendar.svg";
 
-import DarkTopUI from "./plannerComponents/DarkTop.ui";
-import DarkBottomUI from "./plannerComponents/DarkBottom.ui";
-import MainThreeTodoUI from "./plannerComponents/MainThreeTodo.ui";
-import DailyTodoUI from "./plannerComponents/DailyTodo.ui";
-import MealsUI from "./plannerComponents/Meals.ui";
-import WaterScaleUI from "./plannerComponents/WaterScale.ui";
-import ExcersiceUI from "./plannerComponents/Excersice.ui";
-import DatePickerUI from "./plannerComponents/DatePicker.ui";
+import DarkTopUI from "./plannerComponents/DarkTop.ui.tailwind";
+import DarkBottomUI from "./plannerComponents/DarkBottom.ui.tailwind";
+import MainThreeTodoUI from "./plannerComponents/MainThreeTodo.ui.tailwind";
+import DailyTodoUI from "./plannerComponents/DailyTodo.ui.tailwind";
+import MealsUI from "./plannerComponents/Meals.ui.tailwind";
+import WaterScaleUI from "./plannerComponents/WaterScale.ui.tailwind";
+import ExcersiceUI from "./plannerComponents/Excersice.ui.tailwind";
+import DatePickerUI from "./plannerComponents/DatePicker.ui.tailwind";
 
 import colorThemes, { type ColorTheme } from "../../../constants/themes";
 import { years, monthNames } from "../../../constants/dates";
@@ -103,13 +100,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   plannerCover = true,
   plannerRef: externalRef,
 }, _ref) => {
-  // Memoize animation data to prevent Lottie errors
   const safeAnimationData = useMemo(
     () => JSON.parse(JSON.stringify(animationData)),
     []
   );
 
-  // Local state - no Redux
   const [planData, setPlanData] = useState(INITIAL_PLAN_DATA);
   const [plannerToggles] = useState(DEFAULT_TOGGLES);
   const [selectedTheme, setSelectedTheme] = useState<ColorTheme>(colorThemes[0] as ColorTheme);
@@ -159,17 +154,18 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   };
 
   const handleToggleButton = () => {
+    setMobileCalendarOpen(false);
     togglePlan();
   };
+
+  const [mobileCalendarOpen, setMobileCalendarOpen] = useState(false);
 
   const handleMobileCalendarButton = (e: React.MouseEvent) => {
     e.preventDefault();
     if (window.innerWidth > 768) return;
-    const datePicker = document.querySelector("#datePickerSidebar");
-    datePicker?.classList.toggle(datePickerStyles.datePickerHidden);
+    setMobileCalendarOpen(!mobileCalendarOpen);
   };
 
-  // Update plan data handlers
   const updatePlanField = (field: string, value: any) => {
     setPlanData((prev) => ({ ...prev, [field]: value }));
   };
@@ -188,12 +184,9 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     setTimeout(() => setIsDailyLoop(false), 1000);
   };
 
-  // Handle date changes with loading animation
   const handleDateChange = () => {
-    // Show loading animation when date changes
     setFetchingPlanner(true);
     
-    // Simulate loading delay for the cat.gif animation
     setTimeout(() => {
       setFetchingPlanner(false);
       // Here you would typically fetch data for the new date
@@ -202,26 +195,35 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     }, 800);
   };
 
+  const styles: Record<string, string> = {};
+
   return (
     <div>
       {visible && (
         <div
-          className={`${styles.planContainer} ${animation ? styles.scaleIn : styles.scaleOut}`}
+          className={`
+            transition-all duration-300 ease-in-out z-[999]
+            w-[60rem] max-w-[60rem] min-w-[50.875rem]
+            absolute bottom-[45px] rounded-[19px]
+            ${animation ? 'animate-scale-in-br' : 'animate-scale-out-br'}
+            max-md:!p-0 max-md:!left-[5px] max-md:!right-0 max-md:!w-[calc(100%-5px)] max-md:!min-w-[calc(100%-5px)] max-md:!max-w-[calc(100%-5px)]
+            max-md:!overflow-hidden max-md:!h-[calc(100vh-10px)] max-md:!bottom-[5px] max-md:!rounded-[19px] max-md:z-[10000]
+          `}
           style={{
             color: selectedTheme.text,
             backgroundColor: "transparent",
             padding: plannerCover ? "0 0 0 48px" : 0,
             right: plannerCover ? "42px" : "-40px",
+            height: "calc(100% - 65px)",
           }}
           ref={externalRef || plannerRef}
           id="planner"
         >
-          {/* Loading Animation */}
           {fetchingPlanner && !isToday && (
-            <div className={styles.loadingAnimWrapper}>
-              <div className={styles.loadingAnim}>
+            <div className="absolute w-full h-full bg-white/50 flex justify-center items-center z-[9] backdrop-blur-sm rounded-[20px]">
+              <div className="flex scale-[0.4]">
                 <img
-                  className={`${styles.loader} ${anims.scaleUpCenter}`}
+                  className="w-[400px] -ml-[70%] animate-scale-up-center"
                   src={loadingCat}
                   alt="loading"
                 />
@@ -229,13 +231,12 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
             </div>
           )}
 
-          {/* Fireworks */}
           {(isLoop || isFire) && (
             <LottieErrorBoundary>
               <Lottie
                 animationData={safeAnimationData}
                 loop={isLoop}
-                className={styles.fireworksAnim}
+                className="w-[400px] h-[400px] absolute top-[60px] left-[112px] z-[99]"
               />
             </LottieErrorBoundary>
           )}
@@ -244,37 +245,29 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
               <Lottie
                 animationData={safeAnimationData}
                 loop={isDailyLoop}
-                className={styles.fireworksAnimDailyTodo}
+                className="w-[400px] h-[400px] absolute top-[260px] left-[112px]"
               />
             </LottieErrorBoundary>
           )}
 
-          {/* Spirals - Removed/Hidden as requested */}
-          {/* {plannerCover && (
-            <div className={styles.spiral}>
-              <Spirals />
-            </div>
-          )} */}
-
-          {/* Previous Pages */}
           {plannerCover && (
             <>
               <div
-                className={`${styles.previousPage} ${styles.prev3}`}
+                className="h-full w-8 absolute left-[1rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.previousPageThree,
                   boxShadow: "0px 0px 11px #00000015",
                 }}
               />
               <div
-                className={`${styles.previousPage} ${styles.prev2}`}
+                className="h-full w-8 absolute left-[2rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.previousPageTwo,
                   boxShadow: "0px 0px 11px #00000015",
                 }}
               />
               <div
-                className={styles.previousPage}
+                className="h-full w-8 absolute left-[3rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.background,
                   boxShadow: "0px 0px 11px #00000015",
@@ -283,79 +276,89 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
             </>
           )}
 
-          {/* Main Form */}
           <form
-            className={styles.planner}
+            id="plannerForm"
+            className={`
+              h-full pt-[14px] rounded-l-[19px] absolute left-16 top-0
+              text-xs tracking-[0] text-black text-left
+              overflow-y-auto transition-all duration-300 ease-in-out
+              planner-scrollbar-hide planner-form-width overscroll-contain
+              max-md:!w-full max-md:!max-w-full max-md:!min-w-full max-md:!h-full max-md:!left-0 max-md:!right-0 max-md:!rounded-[19px] max-md:!pb-20 max-md:!bottom-0
+            `}
             style={{
               background: selectedTheme.background,
               boxShadow: "0px 0px 11px #00000015",
-              top: "0",
-              borderRadius: "19px 0 0 19px",
-              overflowY: "scroll",
+              wordSpacing: "1px",
             }}
             ref={plannerForm}
           >
-            {/* Mobile Calendar Button */}
-            <button className={styles.mobileDateSelector} onClick={handleMobileCalendarButton}>
-              <img src={calendarIcon} alt="calendar icon" />
+            <button 
+              className={`hidden max-md:!flex justify-center items-center w-10 h-8 rounded-md border border-[#db5454] bg-white fixed top-[15%] z-[1000] font-semibold transition-all duration-300 ${mobileCalendarOpen ? 'max-md:!right-[138px]' : 'max-md:!right-0'}`}
+              onClick={handleMobileCalendarButton}
+              type="button"
+            >
+              <img src={calendarIcon} alt="calendar icon" className="w-5 h-5" />
             </button>
 
-            {/* Top Section */}
-            <div className={styles.topSection}>
+            <div className="flex pb-[14px] justify-between max-md:flex-row max-md:flex-wrap max-md:px-4">
               <div
-                className={styles.dateDisplay}
+                className="text-[10px] ml-[51px] mt-[14px] w-[180px] h-7 rounded-full flex items-center gap-6 mb-[14px] text-white tracking-[3px] relative max-md:ml-0"
                 style={{ background: selectedTheme.dateContainerFill }}
               >
-                <div className={styles.gradientDot}></div>
-                <div className={styles.dateArticle}>
-                  {dateState.month}<span>*</span>{dateState.day}<span>*</span>{dateState.year}
+                <div 
+                  className="w-[13px] h-[13px] rounded-full ml-[10px]"
+                  style={{
+                    background: "linear-gradient(0deg, hsla(21, 88%, 45%, 1) 0%, hsla(49, 76%, 64%, 1) 70%)"
+                  }}
+                />
+                <div className="uppercase flex items-center">
+                  {dateState.month}<span className="h-2 text-[#707070]">*</span>{dateState.day}<span className="h-2 text-[#707070]">*</span>{dateState.year}
                 </div>
                 {!isToday && (
                   <button
-                    className={styles.goToToday}
+                    className="w-[35px] h-7 bg-transparent text-black border border-[#d9d9d9] absolute font-quicksand -right-16 text-[10px] rounded-full flex justify-center items-center tracking-[3px] outline-none transition-all duration-300 ease-in-out hover:bg-black group"
                     onClick={handleGoToToday}
                     id="doNotClose"
                   >
-                    <div className={styles.goToTodayText}>
+                    <div className="hidden opacity-0 transition-all duration-300 group-hover:opacity-100 fixed bg-black text-white -top-4 left-[340px] p-2 w-[75px] tracking-[0] rounded-tl rounded-tr rounded-bl text-left">
                       Go to today
-                      <Tail className={styles.todayArrow} />
+                      <Tail className="transform -scale-x-100 absolute -bottom-[15px] -left-[2px] h-[15px]" />
                     </div>
                     <TodayIconNew
                       id="doNotClose"
-                      className={styles.todayIcon}
+                      className="pointer-events-none group-hover:text-white"
                       style={{ color: selectedTheme.text }}
                     />
                   </button>
                 )}
               </div>
 
-              {/* Theme Chooser */}
-              <div className={styles.colorChooser}>
+              <div className="flex items-center ml-[30px] gap-4 mr-12 max-md:mr-0 max-md:ml-0">
                 <button
-                  className={styles.colorButton}
+                  className="w-6 h-6 rounded-full border-none outline-none bg-transparent relative"
                   style={{ background: "transparent" }}
                   onClick={(e) => {
                     e.preventDefault();
                     changeTheme(colorThemes[0] as ColorTheme);
                   }}
                 >
-                  {selectedTheme.name === "white" ? <LightModeActive /> : <LightModeInactive />}
+                  {selectedTheme.name === "white" ? <LightModeActive className="pointer-events-none" /> : <LightModeInactive className="pointer-events-none" />}
                 </button>
                 <button
-                  className={styles.colorButton}
+                  className="w-6 h-6 rounded-full border-none outline-none bg-transparent relative"
                   style={{ background: "transparent" }}
                   onClick={(e) => {
                     e.preventDefault();
                     changeTheme(colorThemes[1] as ColorTheme);
                   }}
                 >
-                  {selectedTheme.name === "black" ? <DarkModeActive /> : <DarkModeInactive />}
+                  {selectedTheme.name === "black" ? <DarkModeActive className="pointer-events-none" /> : <DarkModeInactive className="pointer-events-none" />}
                 </button>
               </div>
             </div>
 
             <hr
-              className={styles.underDate}
+              className="w-full border-t-[0.5px] max-md:hidden"
               style={{
                 borderColor: selectedTheme.dateBorder,
                 marginBottom:
@@ -367,7 +370,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
               }}
             />
 
-            {/* Dark Top Section */}
             {(plannerToggles.excitedAbout.value ||
               plannerToggles.sleep.value ||
               plannerToggles.sleepMood.value ||
@@ -381,8 +383,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 />
               )}
 
-            {/* Main Three Todo & Daily Todo */}
-            <div style={{ height: "auto" }} className={styles.samji}>
+            <div className="h-auto max-md:flex max-md:flex-col max-md:justify-center max-md:items-center">
               {plannerToggles.mainThreeTodo.value && (
                 <MainThreeTodoUI
                   styles={styles}
@@ -391,7 +392,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                   updatePlanField={updatePlanField}
                   handleMainFireworks={handleMainFireworks}
                   setIsFire={setIsFire}
-                  customClass={anims.scaleUpCenter}
+                  customClass="animate-scale-up-center"
                 />
               )}
 
@@ -402,12 +403,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                   planData={planData}
                   updatePlanField={updatePlanField}
                   handleDailyFireworks={handleDailyFireworks}
-                  customClass={anims.scaleUpCenter}
+                  customClass="animate-scale-up-center"
                 />
               )}
             </div>
 
-            {/* Meals */}
             {(plannerToggles.breakfast.value ||
               plannerToggles.lunch.value ||
               plannerToggles.dinner.value) && (
@@ -420,7 +420,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 />
               )}
 
-            {/* Water Scale */}
             {plannerToggles.water.value && (
               <WaterScaleUI
                 styles={styles}
@@ -428,11 +427,10 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 planData={planData}
                 updatePlanField={updatePlanField}
                 wiggleWiggle={wiggleWiggle}
-                customClass={anims.scaleUpCenter}
+                customClass="animate-scale-up-center"
               />
             )}
 
-            {/* Exercise, Meditation, Relaxation */}
             {(plannerToggles.exercise.value ||
               plannerToggles.meditaion.value ||
               plannerToggles.relaxation.value) && (
@@ -445,7 +443,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 />
               )}
 
-            {/* Dark Bottom Section */}
             {(plannerToggles.todayHappyScale.value ||
               plannerToggles.todayHappyMoment.value ||
               plannerToggles.todayQuestion.value) && (
@@ -459,7 +456,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
               )}
           </form>
 
-          {/* Date Picker */}
           <DatePickerUI
             styles={styles}
             selectedTheme={selectedTheme}
@@ -487,20 +483,27 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
             years={years}
             setIsToday={setIsToday}
             plannerCover={plannerCover}
+            mobileVisible={mobileCalendarOpen}
           />
         </div>
       )}
 
-      {/* Toggle Button */}
       <button
-        className={visible ? `${styles.closeButton} ${styles.planToggle}` : styles.planToggle}
+        className={`
+          absolute right-[15px] bottom-[5px] m-[5px] bg-none border-none cursor-pointer h-[26px] rounded-[5px]
+          ${visible ? 'max-md:!absolute max-md:!top-[10px] max-md:!right-[5px] max-md:!bottom-auto max-md:!z-[10001]' : ''}
+          ${visible ? 'transition-all duration-300 transform scale-100' : ''}
+        `}
         onClick={handleToggleButton}
         ref={plannerBtnRef}
       >
-        {!visible && <img src={plan} alt="settings view toggle" id="doNotClose" />}
+        {!visible && <img src={plan} alt="settings view toggle" id="doNotClose" className="h-[25.74px] w-[19px]" />}
         {visible && (
-          <div className={styles.closeDefaultButton} id="doNotClose">
-            <CloseDefault className={styles.closeDefault} id="doNotClose" />
+          <div 
+            className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all duration-300 hover:bg-black group shadow-md max-md:shadow-lg" 
+            id="doNotClose"
+          >
+            <CloseDefault className="max-w-6 max-h-6 group-hover:text-white" id="doNotClose" />
           </div>
         )}
       </button>

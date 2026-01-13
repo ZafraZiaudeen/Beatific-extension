@@ -50,6 +50,7 @@ interface SettingsProps {
   togglePlannerCover: (value: boolean) => void;
   gamification: boolean;
   autoPushToTomorrow: boolean;
+  plannerVisible?: boolean;
 }
 
 const Settings: React.FC<SettingsProps> = ({
@@ -78,6 +79,7 @@ const Settings: React.FC<SettingsProps> = ({
   togglePlannerCover,
   gamification,
   autoPushToTomorrow,
+  plannerVisible,
 }) => {
   const dispatch = useAppDispatch();
   const { loading: authLoading } = useAppSelector((state) => state.auth);
@@ -263,7 +265,7 @@ const Settings: React.FC<SettingsProps> = ({
   }, []);
 
   return (
-    <div className="z-[12] fixed bottom-[5px] left-[10px] flex flex-col justify-end w-[361px] text-black font-[Varela Round] max-md:left-[13px] max-md:bottom-[40px]">
+    <div className={`z-[12] fixed bottom-[5px] left-[10px] flex flex-col justify-end w-[361px] text-black font-[Varela Round] max-md:left-[13px] max-md:bottom-[40px] ${plannerVisible ? 'max-md:hidden' : ''}`}>
       {visible && (
         <div
           className={`ml-5 w-[361px] h-[484px] rounded-[20px] bg-[#fefafa] ${animation

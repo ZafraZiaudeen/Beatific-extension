@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ContentEditable from "react-contenteditable";
 import { Tooltip } from "@mui/material";
-import anims from "../animations.module.css";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
-import localStyles from "./DarkTop.module.css";
 
 const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) => (
   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={style}>
@@ -22,7 +20,6 @@ interface DarkTopUIProps {
   plannerToggles: any;
 }
 
-// Sleep mood SVG components
 function BadSleep({ color }: { color: string }) {
   return (
     <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg" data-type="badSleep">
@@ -59,13 +56,11 @@ function GreatSleep({ color }: { color: string }) {
 }
 
 export default function DarkTopUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: DarkTopUIProps) {
-  const styles = { ...externalStyles, ...localStyles };
   const sleepHours = planData.sleep?.hours || "";
   const sleepMoodValue = planData.sleep?.mood || "";
   const [whiteMoon, setWhiteMoon] = useState(selectedTheme.name === "black");
@@ -76,13 +71,6 @@ export default function DarkTopUI({
   const sleep = plannerToggles?.sleep?.value;
   const sleepMood = plannerToggles?.sleepMood?.value;
   const excitedAbout = plannerToggles?.excitedAbout?.value;
-
-  const [sleepClass, setSleepClass] = useState(
-    sleep ? `${styles.sleepHours} ${anims.scaleUpCenter}` : `${styles.sleepHours} ${anims.scaleOutCenter}`
-  );
-  const [sleepMoodClass, setSleepMoodClass] = useState(
-    sleepMood ? `${styles.sleepMood} ${anims.scaleUpCenter}` : `${styles.sleepMood} ${anims.scaleOutCenter}`
-  );
 
   const handleSleepHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
@@ -99,37 +87,29 @@ export default function DarkTopUI({
   };
 
   useEffect(() => {
-    setSleepClass(sleep ? `${styles.sleepHours} ${anims.scaleUpCenter}` : `${styles.sleepHours} ${anims.scaleOutCenter}`);
-  }, [plannerToggles, styles.sleepHours, sleep]);
-
-  useEffect(() => {
-    setSleepMoodClass(sleepMood ? `${styles.sleepMood} ${anims.scaleUpCenter}` : `${styles.sleepMood} ${anims.scaleOutCenter}`);
-  }, [plannerToggles, styles.sleepMood, sleepMood]);
-
-  useEffect(() => {
     setWhiteMoon(selectedTheme.name === "black");
   }, [selectedTheme]);
 
   return (
     <div
-      className={styles.darkTop}
+      className="bg-[#fbfbfb] pb-[45px] flex flex-col justify-center items-start border-b mb-[45px]"
       style={{
         background: selectedTheme.darkBg,
         borderBottomColor: selectedTheme.name === "black" ? "#f1f1f157" : "#F1ECFD",
       }}
     >
       {excitedAbout && (
-        <div className={styles.cardWrapper} style={{  marginTop: "44px" }}>
+        <div 
+          className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus mt-[44px] max-md:w-[98%] max-md:ml-[1%]"
+        >
           <div
-            className={`${styles.mainThreeTodo} ${anims.scaleUpCenter}`}
+            className="z-[9] border border-[#a0b59d] p-[15px_20px_10px_24px] w-full min-h-[91px] rounded-[10px] animate-scale-up-center focus-within:border-transparent"
             style={{
               background: selectedTheme.mainThreeToDoBg,
-              padding: "15px 20px 10px 24px",
-              minHeight: "91px",
             }}
           >
-            <div className={styles.sectionName}>
-              <span style={{ color: selectedTheme.text }}>TODAY I'M GRATEFUL FOR</span>
+            <div className="relative flex items-center gap-[13px] w-fit section-name">
+              <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>TODAY I'M GRATEFUL FOR</span>
               <Tooltip
                 title={
                   <div style={{ padding: "8px 12px" }}>
@@ -158,7 +138,7 @@ export default function DarkTopUI({
                 }}
               >
                 <button
-                  className={`${styles.questionIconButton} ${gratefulInfoOpen ? styles.activeIcon : ''}`}
+                  className={`question-icon-btn max-md:hidden ${gratefulInfoOpen ? 'close' : ''}`}
                   id="doNotClose"
                   onClick={(e) => {
                     e.preventDefault();
@@ -170,7 +150,7 @@ export default function DarkTopUI({
             <ContentEditable
               html={(planData.excitedAbout || "").replaceAll("\n", "<br>")}
               onChange={handleExcitedAboutChange}
-              className={styles.excitedAboutInput}
+              className="border-l-0 border-r-0 border-t-0 outline-none overflow-hidden font-sans w-full h-[22px] text-[#4e1f77] resize-none mt-[7px] p-0 min-h-[22px] inline-block overflow-y-hidden"
               style={{
                 backgroundColor: selectedTheme.mainThreeToDoBg,
                 borderBottom: selectedTheme.borders,
@@ -182,24 +162,24 @@ export default function DarkTopUI({
       )}
 
       {(sleep || sleepMood) && (
-        <div className={styles.sleepSection}>
+        <div className="pt-[47px] w-[603px] ml-[51px] flex items-center justify-between relative max-md:flex-col max-md:gap-y-[30px] max-md:w-full max-md:ml-0">
           {!whiteMoon && <Moon fill="white" style={{ opacity: 0 }} />}
           {whiteMoon && <Moon fill="black" style={{ opacity: 0 }} />}
 
           {sleep && (
             <div
-              className={`${sleepClass} ${styles.sectionName}`}
+              className={`w-[323px] flex justify-start pl-[20px] relative items-center gap-[13px] section-name animate-scale-up-center max-md:pl-0 max-md:w-full max-md:justify-around`}
             >
-              <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+              <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
                 HOURS OF SLEEP
               </span>
-              <div className={styles.sleepInputContainer}>
+              <div className="flex items-center justify-between">
                 <input
                   type="number"
                   id="hoursOfSleep"
                   name="hoursOfSleep"
                   value={sleepHours}
-                  className={styles.sleepTime}
+                  className="text-sm w-[70px] h-5 flex justify-center items-center outline-none border-none border-b-[0.5px] border-b-[#4a4a4a] ml-5 text-center"
                   max={24}
                   style={{
                     backgroundColor: selectedTheme.darkBg,
@@ -237,7 +217,7 @@ export default function DarkTopUI({
                 }}
               >
                 <button 
-                  className={`${styles.questionIconButton} ${hoursOfSleepInfoOpen ? styles.activeIcon : ''}`}
+                  className={`question-icon-btn max-md:hidden ${hoursOfSleepInfoOpen ? 'close' : ''}`}
                   id="doNotClose" 
                   onClick={(e) => {
                     e.preventDefault();
@@ -250,7 +230,7 @@ export default function DarkTopUI({
 
           {sleepMood && (
             <div
-              className={`${sleepMoodClass} ${styles.sectionName}`}
+              className={`flex items-center w-[265px] justify-between pl-5 relative gap-[13px] section-name animate-scale-up-center max-md:pl-[30px] max-md:w-full max-md:justify-around`}
             >
               <Tooltip 
                 title={
@@ -280,7 +260,7 @@ export default function DarkTopUI({
                 }}
               >
                 <button 
-                  className={`${styles.questionIconButton} ${sleepMoodInfoOpen ? styles.activeIcon : ''}`}
+                  className={`question-icon-btn max-md:hidden ${sleepMoodInfoOpen ? 'close' : ''}`}
                   id="doNotClose" 
                   onClick={(e) => {
                     e.preventDefault();
@@ -288,7 +268,7 @@ export default function DarkTopUI({
                   }}
                 />
               </Tooltip>
-              <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }} className={styles.sleepMoodLabel}>
+              <span className="tracking-[1px] mr-5" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
                 SLEEP MOOD
               </span>
 
@@ -299,11 +279,16 @@ export default function DarkTopUI({
                 value="0"
                 onChange={() => handleSleepMoodChange("0")}
                 checked={sleepMoodValue === "0"}
-                style={{ display: "none" }}
+                className="hidden"
               />
               <Tooltip title="Bad Sleep" arrow placement="top">
-                <label htmlFor="badSleep" onClick={() => handleSleepMoodChange("0")} style={{ cursor: "pointer" }}>
+                <label 
+                  htmlFor="badSleep" 
+                  onClick={() => handleSleepMoodChange("0")} 
+                  className="relative w-[30px] h-[30px] bg-transparent border-none whitespace-nowrap cursor-pointer"
+                >
                   <img
+                    className="absolute -top-[10px] left-1/2 -translate-x-1/2 w-[15px] h-[15px]"
                     style={{ visibility: sleepMoodValue === "0" ? "visible" : "hidden" }}
                     src={smallPinkTick}
                     alt="small Pink tick"
@@ -319,11 +304,16 @@ export default function DarkTopUI({
                 value="1"
                 onChange={() => handleSleepMoodChange("1")}
                 checked={sleepMoodValue === "1"}
-                style={{ display: "none" }}
+                className="hidden"
               />
               <Tooltip title="Normal Sleep" arrow placement="top">
-                <label htmlFor="normalSleep" onClick={() => handleSleepMoodChange("1")} style={{ cursor: "pointer" }}>
+                <label 
+                  htmlFor="normalSleep" 
+                  onClick={() => handleSleepMoodChange("1")} 
+                  className="relative w-[30px] h-[30px] bg-transparent border-none whitespace-nowrap cursor-pointer"
+                >
                   <img
+                    className="absolute -top-[10px] left-1/2 -translate-x-1/2 w-[15px] h-[15px]"
                     style={{ visibility: sleepMoodValue === "1" ? "visible" : "hidden" }}
                     src={smallPinkTick}
                     alt="small Pink tick"
@@ -339,11 +329,16 @@ export default function DarkTopUI({
                 value="2"
                 onChange={() => handleSleepMoodChange("2")}
                 checked={sleepMoodValue === "2"}
-                style={{ display: "none" }}
+                className="hidden"
               />
               <Tooltip title="Great Sleep" arrow placement="top">
-                <label htmlFor="greatSleep" onClick={() => handleSleepMoodChange("2")} style={{ cursor: "pointer" }}>
+                <label 
+                  htmlFor="greatSleep" 
+                  onClick={() => handleSleepMoodChange("2")} 
+                  className="relative w-[30px] h-[30px] bg-transparent border-none whitespace-nowrap cursor-pointer"
+                >
                   <img
+                    className="absolute -top-[10px] left-1/2 -translate-x-1/2 w-[15px] h-[15px]"
                     style={{ visibility: sleepMoodValue === "2" ? "visible" : "hidden" }}
                     src={smallPinkTick}
                     alt="small Pink tick"

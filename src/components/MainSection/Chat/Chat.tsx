@@ -11,9 +11,10 @@ interface ChatProps {
   buttonFaded: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  plannerVisible?: boolean;
 }
 
-const Chat: React.FC<ChatProps> = ({ chatRef, buttonFaded, isOpen, onToggle }) => {
+const Chat: React.FC<ChatProps> = ({ chatRef, buttonFaded, isOpen, onToggle, plannerVisible }) => {
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ const Chat: React.FC<ChatProps> = ({ chatRef, buttonFaded, isOpen, onToggle }) =
 
   return (
     <div ref={chatRef}>
-      <div className="absolute bottom-[13px] left-[120px] z-[9999] max-md:left-[13px] max-md:bottom-[140px]">
+      <div className={`absolute bottom-[13px] left-[120px] z-[9999] max-md:left-[13px] max-md:bottom-[140px] ${plannerVisible ? 'max-md:hidden' : ''}`}>
         {/* Toggle Button */}
         <button
           onClick={onToggle}

@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from "react";
 import ContentEditable from "react-contenteditable";
-import anims from "../animations.module.css";
-import localStyles from "./DarkBottom.module.css";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 import happy from "../../../../assets/images/happy.png";
 import sad from "../../../../assets/images/sad.png";
 import sadGif from "../../../../assets/images/sad.gif";
 import happyGif from "../../../../assets/images/happy.gif";
 
-// Moon SVG component
 const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) => (
   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={style}>
     <path
@@ -61,22 +58,18 @@ const RANDOM_QUESTIONS = [
 ];
 
 export default function DarkBottomUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: DarkBottomUIProps) {
-  const styles = { ...externalStyles, ...localStyles };
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
   
-  // Initialize with a random question if none exists
   const [dailyQuestionValue, setDailyQuestionValue] = useState(() => {
     if (planData.dailyQuestion?.question?.trim()) {
       return planData.dailyQuestion;
     }
-    // Pick a random question from the array
     const randomIndex = Math.floor(Math.random() * RANDOM_QUESTIONS.length);
     return {
       question: RANDOM_QUESTIONS[randomIndex],
@@ -117,40 +110,6 @@ export default function DarkBottomUI({
     updatePlanField("dailyQuestion", updatedQuestion);
   };
 
-  const [happinessScaleClass, setHappinessScaleClass] = useState(
-    plannerToggles?.todayHappyScale?.value
-      ? `${styles.happinessScale} ${anims.scaleUpCenter}`
-      : `${styles.happinessScale} ${anims.scaleOutCenter}`
-  );
-  const [happyMomentClass, setHappyMomentClass] = useState(
-    plannerToggles?.todayHappyMoment?.value
-      ? `${styles.excitedAboutToday} ${anims.scaleUpCenter}`
-      : `${styles.excitedAboutToday} ${anims.scaleOutCenter}`
-  );
-  const [dailyQuestionClass, setDailyQuestionClass] = useState(
-    plannerToggles?.todayQuestion?.value
-      ? `${styles.dailyQuestion} ${anims.scaleUpCenter}`
-      : `${styles.dailyQuestion} ${anims.scaleOutCenter}`
-  );
-
-  useEffect(() => {
-    setHappinessScaleClass(
-      plannerToggles?.todayHappyScale?.value
-        ? `${styles.happinessScale} ${anims.scaleUpCenter}`
-        : `${styles.happinessScale} ${anims.scaleOutCenter}`
-    );
-    setHappyMomentClass(
-      plannerToggles?.todayHappyMoment?.value
-        ? `${styles.excitedAboutToday} ${anims.scaleUpCenter}`
-        : `${styles.excitedAboutToday} ${anims.scaleOutCenter}`
-    );
-    setDailyQuestionClass(
-      plannerToggles?.todayQuestion?.value
-        ? `${styles.dailyQuestion} ${anims.scaleUpCenter}`
-        : `${styles.dailyQuestion} ${anims.scaleOutCenter}`
-    );
-  }, [plannerToggles, styles.happinessScale, styles.excitedAboutToday, styles.dailyQuestion]);
-
   useEffect(() => {
     setMoonColor(selectedTheme.name === "white");
   }, [selectedTheme]);
@@ -164,12 +123,11 @@ export default function DarkBottomUI({
 
   const happyScaleInt = parseInt(happyScaleValue || "0", 10);
 
-  // Create scale items 10 to 1
   const scaleItems = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"];
 
   return (
     <div
-      className={styles.darkBottom}
+      className="bg-[#fbfbfb] py-[45px] border-t border-b border-[#f1f1f157]"
       style={{
         background: selectedTheme.darkBottomBg,
         borderTopColor:
@@ -178,92 +136,100 @@ export default function DarkBottomUI({
       }}
     >
       {happinessScale && (
-        <div className={happinessScaleClass} id="happinessScale">
-          <div className={`${styles.labelSection} ${styles.sectionName}`}>
+        <div className="mb-[71px] max-h-[83px] animate-scale-up-center" id="happinessScale">
+          <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
             {!moonColor && <Moon fill="white" style={{ opacity: 0 }} />}
             {moonColor && <Moon fill="black" style={{ opacity: 0 }} />}
-            <span className={styles.happyScaleLabel}>TODAY'S HAPPY SCALE</span>
-            <button className={styles.questionIconButton} id="doNotClose" />
+            <span className="pl-5 tracking-[1px]">TODAY'S HAPPY SCALE</span>
+            <button className="question-icon-btn max-md:hidden" id="doNotClose" />
           </div>
-          <div className={styles.happinessChecks}>
+          <div className="ml-[69px] flex flex-row-reverse items-center w-[576px] max-md:w-full max-md:max-w-full max-md:px-5 max-md:ml-0">
             {happyScaleInt <= 3 && (
-              <img src={happy} alt="smiley 10" className={styles.smiley} />
+              <img src={happy} alt="smiley 10" className="max-w-[30px]" />
             )}
             {happyScaleInt > 3 && (
-              <img src={happyGif} alt="smiley 10" className={styles.smileyAnim} />
+              <img src={happyGif} alt="smiley 10" className="max-w-[30px]" />
             )}
 
-            {scaleItems.map((num) => (
-              <React.Fragment key={num}>
-                <hr
-                  className={styles.betweenChecks}
-                  style={{ background: selectedTheme.happyHrBg }}
-                />
-                <input
-                  type="radio"
-                  name="happyScale"
-                  id={`happyScale${num}`}
-                  value={num}
-                  checked={happyScaleValue === num}
-                  onChange={handleHappyScaleChange}
-                />
-                <div className={styles.labelArea}>
-                  <img
-                    style={{
-                      visibility: happyScaleValue === num ? "visible" : "hidden",
-                    }}
-                    src={smallPinkTick}
-                    alt="small Pink tick"
+            {scaleItems.map((num) => {
+              const numValue = parseInt(num);
+              const isActive = happyScaleInt > 0 && numValue <= happyScaleInt;
+              const isSelected = happyScaleValue === num;
+              
+              return (
+                <React.Fragment key={num}>
+                  <hr
+                    className="w-[34px] h-[1px] border-none transition-all duration-300"
+                    style={{ background: selectedTheme.happyHrBg }}
                   />
-                  <label
-                    style={{
-                      boxShadow:
-                        happyScaleValue === num ? "0px 3px 3px #FF8BD0" : "",
-                      backgroundColor: SCALE_COLORS[num],
-                    }}
-                    htmlFor={`happyScale${num}`}
-                  >
-                    {num}
-                  </label>
-                </div>
-              </React.Fragment>
-            ))}
+                  <input
+                    type="radio"
+                    name="happyScale"
+                    id={`happyScale${num}`}
+                    value={num}
+                    checked={happyScaleValue === num}
+                    onChange={handleHappyScaleChange}
+                    className="hidden"
+                  />
+                  <div className="relative flex flex-col items-center">
+                    <img
+                      className="absolute w-[14px] h-[14px] -top-[7px] left-[5px] transition-opacity duration-300"
+                      style={{
+                        visibility: isSelected ? "visible" : "hidden",
+                      }}
+                      src={smallPinkTick}
+                      alt="small Pink tick"
+                    />
+                    <label
+                      className="text-center text-[11px] flex justify-center items-center w-6 h-6 rounded-full cursor-pointer text-white hover:shadow-[0px_3px_3px_#ff8bd0] hover:border-[0.5px] hover:border-[#ff90d0] transition-all duration-300 ease-in-out"
+                      style={{
+                        boxShadow: isSelected ? "0px 3px 3px #FF8BD0" : "",
+                        backgroundColor: isActive ? "#ff90d0" : SCALE_COLORS[num],
+                      }}
+                      htmlFor={`happyScale${num}`}
+                    >
+                      {num}
+                    </label>
+                  </div>
+                </React.Fragment>
+              );
+            })}
 
             <hr
-              className={styles.betweenChecks}
+              className="w-[34px] h-[1px] border-none"
               style={{ background: selectedTheme.happyHrBg }}
             />
 
             {(happyScaleInt === 0 || happyScaleInt >= 3) && (
-              <img src={sad} alt="smiley 1" className={styles.smiley} />
+              <img src={sad} alt="smiley 1" className="max-w-[30px]" />
             )}
             {happyScaleInt > 0 && happyScaleInt < 3 && (
-              <img src={sadGif} alt="smiley 1" className={styles.smileyAnim} />
+              <img src={sadGif} alt="smiley 1" className="max-w-[30px]" />
             )}
           </div>
         </div>
       )}
 
-      <div className={styles.gratefulForAndOther}>
+      <div className="ml-[51px] mb-[44px] flex items-center max-md:justify-center max-md:w-full max-md:ml-0">
         {happyMoment && (
-          <div className={styles.cardWrapper} style={{ marginLeft: 0 }}>
+          <div className="p-[1px] w-[603px] rounded-[11px] gradient-border-focus mb-5 max-md:w-[98%]">
             <div
-              className={happyMomentClass}
+              className="w-[601px] min-h-[91px] p-[15px_20px_10px_24px] flex flex-col border border-[#f1ecff] rounded-[10px] overflow-hidden animate-scale-up-center focus-within:border-transparent max-md:w-full max-md:max-w-full max-md:min-w-full"
               style={{
                 borderColor: selectedTheme.darkBorder,
                 backgroundColor: selectedTheme.background,
               }}
               id="happyMomentSection"
             >
-              <div className={styles.sectionName}>
-                <span style={{ color: selectedTheme.text }}>
+              <div className="relative flex items-center gap-[13px] w-fit section-name">
+                <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>
                   TODAY'S HAPPY MOMENT
                 </span>
-                <button className={styles.questionIconButton} id="doNotClose" />
+                <button className="question-icon-btn max-md:hidden" id="doNotClose" />
               </div>
               <ContentEditable
                 id="excitedAboutToday2"
-                className={styles.excitedAboutInput}
+                className="border-l-0 border-r-0 border-t-0 outline-none overflow-hidden font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full h-[22px] text-[#4e1f77] mt-[7px] p-0 min-h-[22px] inline-block overflow-y-hidden"
                 html={happyMomentValue?.replaceAll("\n", "<br>") || ""}
                 disabled={false}
                 onPaste={handlePaste}
@@ -279,46 +245,45 @@ export default function DarkBottomUI({
       </div>
 
       {plannerToggles?.todayQuestion?.value && (
-          <div className={dailyQuestionClass}>
-            <div className={`${styles.sectionName} dailyQuestionSectionName`}>
-              <button
-                style={{ marginLeft: -34, marginTop: 0 }}
-                className={styles.questionIconButton}
-                id="doNotClose"
-              />
-              <div className={styles.dailyQuestionRow}>
-                <span
-                  style={{ color: selectedTheme.text }}
-                  className={styles.todayQuestionLabel}
-                >
-                  TODAY'S QUESTION -
-                </span>
-                <span style={{ letterSpacing: 0 }}>
-                  {dailyQuestionValue?.question}
-                </span>
-              </div>
-            </div>
-            <ContentEditable
-              id="todayQuestion"
-              className={styles.excitedAboutInput}
-              html={
-                dailyQuestionValue?.answer
-                  ?.replaceAll("\n", "<br>")
-                  ?.replaceAll("undefined", "") || ""
-              }
-              disabled={false}
-              onChange={handleDailyQuestionChange}
-              onPaste={handlePaste}
-              style={{
-                backgroundColor: "transparent",
-                borderBottom: selectedTheme.borders,
-                color: selectedTheme.inputText,
-                outline: "none",
-              }}
+        <div className="ml-[51px] w-[603px] max-w-[603px] pr-5 animate-scale-up-center max-md:pr-5 max-md:pl-5 max-md:ml-0 max-md:max-w-full max-md:w-full">
+          <div className="relative flex items-center gap-[13px] w-fit section-name max-md:w-full max-md:pr-0">
+            <button
+              className="question-icon-btn max-md:hidden"
+              style={{ marginLeft: -34, marginTop: 0 }}
+              id="doNotClose"
             />
+            <div className="flex gap-[3px] max-md:flex-col max-md:gap-y-[10px] max-md:w-full max-md:pr-0">
+              <span
+                className="min-w-[150px] tracking-[1px] max-md:min-w-0"
+                style={{ color: selectedTheme.text }}
+              >
+                TODAY'S QUESTION -
+              </span>
+              <span className="tracking-[0] max-md:w-full max-md:break-words">
+                {dailyQuestionValue?.question}
+              </span>
+            </div>
           </div>
-        )}
+          <ContentEditable
+            id="todayQuestion"
+            className="border-l-0 border-r-0 border-t-0 outline-none overflow-hidden font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full max-w-full h-[22px] text-[#4e1f77] mt-[7px] p-0 min-h-[22px] inline-block overflow-y-hidden max-md:w-full"
+            html={
+              dailyQuestionValue?.answer
+                ?.replaceAll("\n", "<br>")
+                ?.replaceAll("undefined", "") || ""
+            }
+            disabled={false}
+            onChange={handleDailyQuestionChange}
+            onPaste={handlePaste}
+            style={{
+              backgroundColor: "transparent",
+              borderBottom: selectedTheme.borders,
+              color: selectedTheme.inputText,
+              outline: "none",
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
-

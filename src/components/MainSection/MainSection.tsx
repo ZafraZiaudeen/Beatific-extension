@@ -4,7 +4,7 @@ import Lottie from "lottie-react";
 import Settings from "./Settings/Settings";
 import LottieErrorBoundary from "../ErrorBoundary/LottieErrorBoundary";
 import DailyQuestion from "./DailyQuestion/DailyQuestion";
-import Plan from "./Planner/Plan.ui";  // Using UI-only version
+import Plan from "./Planner/Plan.ui.tailwind"; 
 import WeatherTime from "./WeatherTime/WeatherTime";
 import QuoteOrBible from "./QuoteOrBible/QuoteOrBible";
 import RelaxSounds from "./RelaxSounds/RelaxSounds";
@@ -384,6 +384,7 @@ const MainSection: React.FC<MainSectionProps> = ({
         togglePlannerCover={togglePlannerCover}
         gamification={gamification}
         autoPushToTomorrow={autoPushToTomorrow}
+        plannerVisible={plannerVisible}
       />
 
       {/* Relax Sounds */}
@@ -391,6 +392,7 @@ const MainSection: React.FC<MainSectionProps> = ({
         buttonFaded={faded}
         isOpen={relaxSoundsVisible}
         onToggle={toggleRelaxSounds}
+        plannerVisible={plannerVisible}
       />
 
       {/* Chat */}
@@ -398,6 +400,7 @@ const MainSection: React.FC<MainSectionProps> = ({
         chatRef={chatRef}
         buttonFaded={faded}
         isOpen={chatVisible}
+        plannerVisible={plannerVisible}
         onToggle={toggleChat}
       />
 

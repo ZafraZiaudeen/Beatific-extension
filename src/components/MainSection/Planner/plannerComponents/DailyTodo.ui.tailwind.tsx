@@ -2,11 +2,10 @@ import React, { useState, useRef } from "react";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
-import localStyles from "./DailyTodo.module.css";
 
 interface DailyTodoUIProps {
   styles?: Record<string, string>;
-  selectedTheme: any;
+  selectedTheme: Record<string, any>;
   planData: {
     dailyToDo: Array<{ _id: string; text: string; checked: boolean }>;
     [key: string]: unknown;
@@ -20,7 +19,6 @@ interface DailyTodoUIProps {
   };
 }
 
-// Trash icon component
 const Trash: React.FC<{ color: string }> = ({ color }) => (
   <svg
     width="20"
@@ -58,7 +56,6 @@ const Trash: React.FC<{ color: string }> = ({ color }) => (
 );
 
 export default function DailyTodoUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
@@ -66,8 +63,6 @@ export default function DailyTodoUI({
   customClass,
   plannerToggles,
 }: DailyTodoUIProps) {
-  // Merge external styles with local styles, local styles take precedence
-  const styles = { ...externalStyles, ...localStyles };
   const [onHover, setOnHover] = useState(false);
   const dragRef = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
@@ -159,17 +154,17 @@ export default function DailyTodoUI({
 
   return (
     <div
-      className={styles.cardWrapper}
+      className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus max-md:w-[98%] max-md:ml-0"
       style={{ marginTop: isMainThree ? -5 : 0 }}
     >
       <div
-        className={
-          selectedTheme.name === "black"
-            ? `${styles.dailyToDo} ${styles.darkDailyTodo} ${customClass || ""} ${!isMainThree ? styles.noLines : ""
-            }`
-            : `${styles.dailyToDo} ${customClass || ""} ${!isMainThree ? styles.noLines : ""
-            }`
-        }
+        className={`
+          p-[24px_20px_6px_20px] bg-white w-[601px] border-[0.5px] border-solid border-[#d0d0d0]
+          relative focus-within:border-transparent
+          ${selectedTheme.name === "black" ? '!bg-[#080808] !border-[#1a1a1a] !text-white' : ''}
+          ${customClass || ""}
+          max-md:w-full
+        `}
         style={{
           borderWidth: isMainThree
             ? selectedTheme.lightBorderToplessWidth
@@ -179,18 +174,32 @@ export default function DailyTodoUI({
             : "10px",
         }}
       >
-        <div className={styles.sectionName}>
-          <span>DAILY TODO</span>
+        {/* Vertical lines - only show when connected to MainThree */}
+        {isMainThree && (
+          <>
+            <div 
+              className={`absolute -top-5 bottom-[7px] w-[1px] -left-[1px] transition-all duration-300 ease-in-out ${selectedTheme.name === "black" ? 'bg-[#1a1a1a]' : 'bg-[#d0d0d0]'}`}
+              style={{ opacity: 1 }}
+            />
+            <div 
+              className={`absolute -top-5 bottom-[7px] w-[1px] -right-[1px] transition-all duration-300 ease-in-out ${selectedTheme.name === "black" ? 'bg-[#1a1a1a]' : 'bg-[#d0d0d0]'}`}
+              style={{ opacity: 1 }}
+            />
+          </>
+        )}
+
+        <div className="relative flex items-center gap-[13px] w-fit section-name justify-center">
+          <span className="tracking-[1px]">DAILY TODO</span>
           <button
-            className={styles.questionIconButton}
+            className="question-icon-btn max-md:hidden"
             id="doNotClose"
           />
         </div>
-        <div className={styles.listSection}>
+        <div className="mt-[14px] pl-[10px]">
           {planData.dailyToDo?.map((item, idx) => {
             return (
               <div
-                className={styles.listItem}
+                className="flex items-center gap-[10px] group"
                 key={item._id || idx}
                 onDragStart={(e) => handleDragStart(e, idx)}
                 onDragEnter={(e) => dragEnter(e, idx)}
@@ -198,20 +207,16 @@ export default function DailyTodoUI({
                 onDragOver={(e) => e.preventDefault()}
               >
                 <div 
-                  className={styles.customCheckbox} 
+                  className="inline-flex items-center justify-center min-w-[18px] min-h-[18px] cursor-pointer ml-2"
                   onClick={() => handleDailyTodoRadio(idx)}
-                  style={{ cursor: 'pointer', marginLeft: '8px' }}
                 >
                   {planData.dailyToDo[idx].checked ? (
-                    <img src={checkMark} alt="checked" style={{ width: '18px', height: '18px' }} />
+                    <img src={checkMark} alt="checked" className="w-[18px] h-[18px]" />
                   ) : (
                     <div 
+                      className="w-[18px] h-[18px] rounded-full bg-transparent"
                       style={{
-                        width: '18px',
-                        height: '18px',
-                        borderRadius: '50%',
                         border: `2px solid ${selectedTheme.name === "black" ? "#fff" : "#000"}`,
-                        backgroundColor: 'transparent'
                       }}
                     />
                   )}
@@ -222,7 +227,7 @@ export default function DailyTodoUI({
                   id={`dailyToDoCheck${idx}`}
                   checked={planData.dailyToDo[idx].checked}
                   onChange={() => handleDailyTodoRadio(idx)}
-                  style={{ display: 'none' }}
+                  className="hidden"
                 />
                 <ContentEditable
                   id={`dailyToDoItem${idx}`}
@@ -233,32 +238,32 @@ export default function DailyTodoUI({
                     borderBottom: selectedTheme.borders,
                     minHeight: "29px",
                   }}
-                  onPaste={(e: any) => handlePaste(e as React.ClipboardEvent)}
-                  className={
-                    planData.dailyToDo[idx].checked
-                      ? `${styles.todoDone} ${styles.todoInput}`
-                      : selectedTheme.name === "black"
-                        ? `${styles.todoDark} ${styles.todoInput}`
-                        : styles.todoInput
-                  }
+                  onPaste={(e: React.ClipboardEvent) => handlePaste(e)}
+                  className={`
+                    border-l-0 border-r-0 border-t-0 outline-none overflow-hidden
+                    font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full text-[#4e1f77]
+                    order-3 flex items-center py-2
+                    ${planData.dailyToDo[idx].checked ? 'line-through !text-[rgb(193,193,193)]' : ''}
+                    ${selectedTheme.name === "black" ? '!text-white' : ''}
+                  `}
                 />
                 <button
                   onClick={(e) => handleDelete(e, idx)}
                   onMouseEnter={() => setOnHover(true)}
                   onMouseLeave={() => setOnHover(false)}
-                  className={`${styles.todoDelete} deleteIcon`}
+                  className="deleteIcon absolute right-[10px] order-4 min-w-[23px] min-h-[23px] flex justify-center items-center rounded-full transition-all duration-300 ease-in-out bg-transparent opacity-0 group-hover:opacity-100 hover:scale-[1.2] [&>svg]:opacity-0 hover:[&>svg]:opacity-100 group-hover:[&>svg]:opacity-100"
                 >
                   <Trash color={onHover ? "#000" : "#fff"} />
                 </button>
                 <div
-                  className={styles.draggable}
+                  className="w-[13px] h-[18px] order-1 opacity-0 transition-all duration-300 ease-in-out cursor-grab group-hover:opacity-50 hover:opacity-100"
                   onMouseDown={handleMouseDown}
                   onMouseUp={(e) => handleMouseUp(e as unknown as React.DragEvent)}
                 >
                   <img
                     src={drag}
                     alt="drag icon"
-                    className={styles.draggable}
+                    className="w-[13px] h-[18px]"
                     draggable="false"
                   />
                 </div>
@@ -267,18 +272,12 @@ export default function DailyTodoUI({
           })}
 
           <button
-            className={`${styles.addTaskBtn} addIcon`}
+            className="ml-[25px] bg-none h-[29px] flex items-center gap-[10px] addIcon hover:[&>span]:opacity-100"
             onClick={(e) => handleAddbutton(e)}
-            style={{
-              height: "29px",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 addIcon"
+              className="h-[17px] w-[17px] stroke-white border border-black bg-black rounded-full addIcon"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -291,7 +290,7 @@ export default function DailyTodoUI({
                 className="addIcon"
               />
             </svg>
-            <span className="addIcon">Add task</span>
+            <span className="addIcon opacity-0">Add task</span>
           </button>
         </div>
       </div>

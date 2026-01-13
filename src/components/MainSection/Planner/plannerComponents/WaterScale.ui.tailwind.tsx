@@ -1,7 +1,6 @@
 import React, { useState, type RefObject } from "react";
 import { Tooltip } from "@mui/material";
 import smallBlueTick from "../../../../assets/images/smallBlueTick.svg";
-import localStyles from "./WaterScale.module.css";
 
 interface WaterScaleUIProps {
   styles?: Record<string, string>;
@@ -16,15 +15,12 @@ interface WaterScaleUIProps {
 }
 
 export default function WaterScaleUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   wiggleWiggle,
   customClass,
 }: WaterScaleUIProps) {
-  // Merge external styles with local styles, local styles take precedence
-  const styles = { ...externalStyles, ...localStyles };
   const waterLevel = String(planData.waterLevel || "0");
   const [waterInfoOpen, setWaterInfoOpen] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
@@ -33,31 +29,27 @@ export default function WaterScaleUI({
     const newLevel = e.target.value;
     updatePlanField("waterLevel", newLevel);
     
-    // Trigger shake animation when water reaches level 8
     if (newLevel === "8") {
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 600);
     }
   };
 
-  // Order 1-8 from left to right
   const waterLevels = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
   return (
     <div
-      className={`${styles.water} ${customClass || ""} ${styles.sectionName}`}
+      className={`section-name relative flex items-center gap-x-[13px] mt-[45px] mb-[36px] ml-[51px] px-5 gap-[15px] h-[83px] max-h-[83px] border border-[#e2e2e2] rounded-[15px] w-[603px] box-border bg-[#fcfaff] max-md:!w-[98%] max-md:!max-w-full max-md:!ml-auto max-md:!mr-auto max-md:!gap-[10px] ${customClass || ""}`}
       style={{
         background: selectedTheme.waterBg,
         borderColor: selectedTheme.waterScaleBorder,
       }}
       id="waterScale"
     >
-      {/* Water Label */}
-      <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+      <span className="tracking-[1px] font-medium relative" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
         WATER
       </span>
 
-      {/* Question Icon Tooltip */}
       <Tooltip 
         title={
           <div style={{ padding: "8px 12px" }}>
@@ -86,7 +78,7 @@ export default function WaterScaleUI({
         }}
       >
         <button
-          className={`${styles.questionIconButton} ${waterInfoOpen ? styles.activeIcon : ''}`}
+          className={`question-icon-btn max-md:hidden ${waterInfoOpen ? 'active-icon' : ''}`}
           id="doNotClose"
           onClick={(e) => {
             e.preventDefault();
@@ -96,7 +88,7 @@ export default function WaterScaleUI({
       </Tooltip>
 
       {/* Water Level Buttons */}
-      <div className={styles.waterChecks}>
+      <div className="flex flex-row items-center flex-1 justify-between max-md:w-full max-md:max-w-full max-md:pr-5">
         {waterLevels.map((level, index) => (
           <React.Fragment key={level}>
             <input
@@ -106,13 +98,14 @@ export default function WaterScaleUI({
               value={level}
               checked={waterLevel === level}
               onChange={handleWaterChange}
-              style={{ display: "none" }}
+              className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <div className={styles.labelArea}>
+            <div className="flex flex-col items-center relative max-md:min-w-[24px]">
               <img
                 style={{ visibility: waterLevel === level ? "visible" : "hidden" }}
                 src={smallBlueTick}
                 alt="small blue tick"
+                className="absolute w-[14px] h-[14px] -top-[7px] left-[5px] invisible z-10"
               />
               <label
                 style={{
@@ -123,22 +116,25 @@ export default function WaterScaleUI({
                   border: selectedTheme.waterDropBorder,
                 }}
                 htmlFor={`water${level}`}
+                className="text-xs font-medium flex justify-center items-center w-8 h-8 shadow-none border-2 border-[#c6e0ff] bg-[#fcfaff] rounded-full cursor-pointer transition-all duration-200 ease relative z-[1] hover:shadow-[0px_3px_3px_#93b0ff] hover:text-white hover:bg-[#93b0ff]"
               >
                 {level}
               </label>
             </div>
             {index < waterLevels.length - 1 && (
-              <hr className={styles.betweenChecks} style={{ background: selectedTheme.waterHrBg }} />
+              <hr
+                className="border-none h-[2px] flex-1 bg-gradient-to-r from-[#93b0ff] to-[#c6e0ff] -mx-[5px] max-md:hidden"
+                style={{ background: selectedTheme.waterHrBg }}
+              />
             )}
           </React.Fragment>
         ))}
 
-        <hr className={styles.betweenChecks} style={{ background: selectedTheme.waterHrBg }} />
+        <hr className="border-none h-[2px] flex-1 bg-gradient-to-r from-[#93b0ff] to-[#c6e0ff] -mx-[5px] max-md:hidden" style={{ background: selectedTheme.waterHrBg }} />
 
-        {/* Water Glass Icon - Moved to the end */}
-        <div className={styles.waterIconContainer}>
+        <div className="w-9 h-9 flex justify-center items-center rounded-full bg-white border border-[#c6e0ff] flex-shrink-0">
           <svg
-            className={isShaking ? styles.wiggling : ""}
+            className={isShaking ? "animate-shake origin-bottom" : ""}
             width="14"
             height="21"
             viewBox="0 0 14 21"

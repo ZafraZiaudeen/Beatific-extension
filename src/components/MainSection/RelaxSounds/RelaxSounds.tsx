@@ -19,9 +19,10 @@ interface RelaxSoundsProps {
   buttonFaded: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  plannerVisible?: boolean;
 }
 
-const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded, isOpen, onToggle }) => {
+const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded, isOpen, onToggle, plannerVisible }) => {
   const {
     volumes,
     adjustVolume,
@@ -89,8 +90,7 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded, isOpen, onToggle
 
       <div
         ref={containerRef}
-        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"
-          }`}
+        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"} ${plannerVisible ? 'max-md:hidden' : ''}`}
         style={{ transition: "0.3s" }}
       >
         <button

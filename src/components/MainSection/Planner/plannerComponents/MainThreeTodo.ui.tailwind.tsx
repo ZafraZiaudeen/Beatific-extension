@@ -2,7 +2,6 @@ import React, { useState, useRef } from "react";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
-import localStyles from "./MainThreeTodo.module.css";
 
 interface MainThreeTodoUIProps {
   styles?: Record<string, string>;
@@ -17,7 +16,6 @@ interface MainThreeTodoUIProps {
   customClass?: string;
 }
 
-// Trash icon component (inline SVG matching original)
 const Trash: React.FC<{ color: string }> = ({ color }) => (
   <svg
     width="20"
@@ -55,7 +53,6 @@ const Trash: React.FC<{ color: string }> = ({ color }) => (
 );
 
 export default function MainThreeTodoUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
@@ -63,8 +60,6 @@ export default function MainThreeTodoUI({
   setIsFire,
   customClass,
 }: MainThreeTodoUIProps) {
-  // Merge external styles with local styles, local styles take precedence
-  const styles = { ...externalStyles, ...localStyles };
   const dragRef = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
   const [onHover, setOnHover] = useState(false);
@@ -172,28 +167,27 @@ export default function MainThreeTodoUI({
   };
 
   return (
-    <div className={`${styles.cardWrapper} ${styles.cardWrapperMainThree}`}>
+    <div className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus relative z-[1] max-md:w-[98%] max-md:ml-0">
       <div
-        className={`${styles.mainThreeTodo} ${customClass || ""}`}
+        className={`z-[9] border border-[#a0b59d] p-[15px_20px_27px_20px] w-full min-h-[163px] rounded-[10px] focus-within:border-transparent ${customClass || ""}`}
         style={{ background: selectedTheme.mainThreeToDoBg }}
       >
         <div>
           <div
+            className="relative flex items-center gap-[13px] w-fit section-name"
             style={{ color: selectedTheme.text }}
-            className={styles.sectionName}
           >
-            <span>MAIN THREE GOALS</span>
+            <span className="tracking-[1px]">MAIN THREE GOALS</span>
             <button
-              className={styles.questionIconButton}
+              className="question-icon-btn max-md:hidden"
               id="doNotClose"
             />
           </div>
-          <div className={styles.listSection}>
+          <div className="mt-[14px]">
             {planData.mainThreeTodo?.map((item, idx) => {
               return (
                 <div
-                  className={`${styles.listItem} ${selectedTheme.name === "black" ? styles.dark : ""
-                    }`}
+                  className="flex items-center gap-[10px] min-h-[29px] group"
                   onDragStart={(e) => handleDragStart(e, idx)}
                   onDragEnter={(e) => dragEnter(e, idx)}
                   onDragEnd={handleDrop}
@@ -201,20 +195,16 @@ export default function MainThreeTodoUI({
                   key={item._id || idx}
                 >
                   <div 
-                    className={styles.customCheckbox} 
+                    className="inline-flex items-center justify-center min-w-[18px] min-h-[18px] cursor-pointer"
                     onClick={() => handleRadioButtonChange(idx)}
-                    style={{ cursor: 'pointer' }}
                   >
                     {planData.mainThreeTodo[idx].checked ? (
-                      <img src={checkMark} alt="checked" style={{ width: '18px', height: '18px' }} />
+                      <img src={checkMark} alt="checked" className="w-[18px] h-[18px]" />
                     ) : (
                       <div 
+                        className="w-[18px] h-[18px] rounded-full bg-transparent"
                         style={{
-                          width: '18px',
-                          height: '18px',
-                          borderRadius: '50%',
                           border: `2px solid ${selectedTheme.name === "black" ? "#fff" : "#000"}`,
-                          backgroundColor: 'transparent'
                         }}
                       />
                     )}
@@ -225,17 +215,17 @@ export default function MainThreeTodoUI({
                     id={`mainThreeCheck${idx}`}
                     checked={planData.mainThreeTodo[idx].checked}
                     onChange={() => handleRadioButtonChange(idx)}
-                    style={{ display: 'none' }}
+                    className="hidden"
                   />
                   <ContentEditable
                     id={`mainThreeTodoItem${idx}`}
-                    className={
-                      planData.mainThreeTodo[idx]?.checked
-                        ? `${styles.todoDone} ${styles.todoInput}`
-                        : selectedTheme.name === "black"
-                          ? `${styles.todoDark} ${styles.todoInput}`
-                          : styles.todoInput
-                    }
+                    className={`
+                      whitespace-pre-line border-l-0 border-r-0 border-t-0 outline-none overflow-hidden
+                      font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full text-[#4e1f77]
+                      order-3 py-2 flex items-center
+                      ${planData.mainThreeTodo[idx]?.checked ? 'line-through !text-[rgb(193,193,193)]' : ''}
+                      ${selectedTheme.name === "black" ? '!text-white' : ''}
+                    `}
                     html={
                       planData.mainThreeTodo[idx].text
                         ? planData.mainThreeTodo[idx].text.replaceAll("\n", "<br />")
@@ -252,7 +242,7 @@ export default function MainThreeTodoUI({
                     onChange={(e) => handleMainThreeTodoChange(e, idx)}
                   />
                   <button
-                    className="deleteIcon"
+                    className="deleteIcon w-[23px] h-[23px] rounded-full flex justify-center items-center absolute right-[10px] opacity-0 transition-all duration-300 ease-in-out bg-transparent group-hover:opacity-100 hover:scale-[1.2] hover:opacity-100"
                     onClick={(e) => handleMainThreeTodoDelete(e, idx)}
                     onMouseEnter={() => setOnHover(true)}
                     onMouseLeave={() => setOnHover(false)}
@@ -260,18 +250,18 @@ export default function MainThreeTodoUI({
                     <Trash color={onHover ? "#000" : "#fff"} />
                   </button>
                   <div
-                    className={styles.handle}
+                    className="cursor-grab"
                     onMouseDown={handleMouseDown}
                     onMouseUp={(e) => handleMouseUp(e as unknown as React.DragEvent)}
                   >
                     <img
                       src={drag}
                       alt="drag icon"
-                      className={styles.draggable}
+                      className="w-[13px] h-[18px] opacity-0 order-1 transition-all duration-300 ease-in-out group-hover:opacity-50 hover:opacity-100 hover:cursor-grab"
                       draggable="false"
                     />
                   </div>
-                  <span className={styles.mainThreeNumber} style={{ order: 2 }}>
+                  <span className="w-2 order-2">
                     {idx + 1}
                   </span>
                 </div>
@@ -280,19 +270,13 @@ export default function MainThreeTodoUI({
 
             {planData?.mainThreeTodo?.length < 3 && (
               <button
-                className={`${styles.addTaskBtn} addIcon`}
+                className="ml-[25px] bg-none mt-[14px] flex items-center gap-[10px] addIcon hover:[&>span]:opacity-100"
                 onClick={(e) => handleMainThreeTodoAdd(e)}
-                style={{
-                  marginTop: "14px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  marginLeft: 34,
-                }}
+                style={{ marginLeft: 34 }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6 addIcon"
+                  className="h-[17px] w-[17px] stroke-white border border-black bg-black rounded-full addIcon"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -305,7 +289,7 @@ export default function MainThreeTodoUI({
                     className="addIcon"
                   />
                 </svg>
-                <span className="addIcon">Add task</span>
+                <span className="addIcon opacity-0">Add task</span>
               </button>
             )}
           </div>

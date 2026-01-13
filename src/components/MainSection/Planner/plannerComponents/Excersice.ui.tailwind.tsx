@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Tooltip } from "@mui/material";
-import anims from "../animations.module.css";
-import localStyles from "./Exercise.module.css";
 
 interface ExcersiceUIProps {
   styles?: Record<string, string>;
@@ -21,13 +19,11 @@ interface ExcersiceUIProps {
 }
 
 export default function ExcersiceUI({
-  styles: externalStyles,
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: ExcersiceUIProps) {
-  const styles = { ...externalStyles, ...localStyles };
   const parentElem = useRef<HTMLDivElement>(null);
   const [exerciseHovered, setExerciseHovered] = useState(false);
   const [meditationHovered, setMeditationHovered] = useState(false);
@@ -44,15 +40,9 @@ export default function ExcersiceUI({
   const meditationValue = planData.meditation || false;
   const relaxationValue = planData.relaxation || false;
 
-  const [exerciseClass, setExerciseClass] = useState(
-    exercise ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-  );
-  const [meditationClass, setMeditationClass] = useState(
-    meditation ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-  );
-  const [relaxationClass, setRelaxationClass] = useState(
-    relaxation ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-  );
+  const [exerciseAnim, setExerciseAnim] = useState(exercise ? "animate-scale-up-center" : "animate-scale-out-center");
+  const [meditationAnim, setMeditationAnim] = useState(meditation ? "animate-scale-up-center" : "animate-scale-out-center");
+  const [relaxationAnim, setRelaxationAnim] = useState(relaxation ? "animate-scale-up-center" : "animate-scale-out-center");
 
   const handleExerciseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updatePlanField("exercise", e.target.checked);
@@ -67,27 +57,25 @@ export default function ExcersiceUI({
   };
 
   useEffect(() => {
-    setExerciseClass(
-      exercise ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-    );
-    setMeditationClass(
-      meditation ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-    );
-    setRelaxationClass(
-      relaxation ? `${styles.checkSection} ${anims.scaleUpCenter}` : `${styles.checkSection} ${anims.scaleOutCenter}`
-    );
-  }, [plannerToggles, styles.checkSection, exercise, meditation, relaxation]);
+    setExerciseAnim(exercise ? "animate-scale-up-center" : "animate-scale-out-center");
+    setMeditationAnim(meditation ? "animate-scale-up-center" : "animate-scale-out-center");
+    setRelaxationAnim(relaxation ? "animate-scale-up-center" : "animate-scale-out-center");
+  }, [plannerToggles, exercise, meditation, relaxation]);
 
   useEffect(() => {
     if (!parentElem.current) return;
-    const elems = parentElem.current.children;
-    let currentPos = 1;
-    for (const e of Array.from(elems)) {
-      const elem = e as HTMLElement;
-      if (currentPos === 1) elem.style.justifyContent = "flex-start";
-      if (currentPos === 2) elem.style.justifyContent = "center";
-      if (currentPos === 3) elem.style.justifyContent = "flex-end";
-      currentPos++;
+    const elems = Array.from(parentElem.current.children) as HTMLElement[];
+    const visibleElems = elems.filter(e => e.getAttribute('data-valid') === 'true');
+    
+    if (visibleElems.length === 1) {
+      visibleElems[0].style.justifyContent = "flex-start";
+    } else if (visibleElems.length === 2) {
+      visibleElems[0].style.justifyContent = "flex-start";
+      visibleElems[1].style.justifyContent = "flex-end";
+    } else if (visibleElems.length === 3) {
+      visibleElems[0].style.justifyContent = "flex-start";
+      visibleElems[1].style.justifyContent = "center";
+      visibleElems[2].style.justifyContent = "flex-end";
     }
   }, [exercise, meditation, relaxation, parentElem]);
 
@@ -98,28 +86,35 @@ export default function ExcersiceUI({
 
   return (
     <div
-      className={styles.exerciseMeditationAndRelaxation}
       ref={parentElem}
       id="exerciseSection"
+      className="ml-[51px] pt-[18px] mb-[54px] flex items-center w-[603px] pl-5 justify-center box-border max-md:!ml-0 max-md:!w-full max-md:!pl-0 max-md:!justify-center"
       style={!plannerToggles?.water?.value && !isMeals ? { marginTop: "36px" } : {}}
     >
       {exercise && (
         <div 
-          className={`${exerciseClass} ${styles.sectionName}`} 
-          data-valid={exercise}
+          className={`section-name relative gap-x-[13px] flex items-center w-1/3 gap-[15px] ${exerciseAnim} max-md:!justify-center max-md:w-full`}
+          data-valid="true"
           onMouseEnter={() => setExerciseHovered(true)}
           onMouseLeave={() => setExerciseHovered(false)}
         >
-          <label htmlFor="exercise" className={styles.checkLabel}>
+          <label htmlFor="exercise" className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               name="exercise"
               id="exercise"
               checked={exerciseValue}
               onChange={handleExerciseChange}
+              className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span className={`${styles.checkCircle} ${exerciseValue ? styles.checked : ''}`}></span>
-            <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span 
+              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
+                exerciseValue 
+                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
+                  : 'border-[#2a3a50]'
+              }`}
+            ></span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               EXERCISE
               {exerciseHovered}
             </span>
@@ -152,7 +147,7 @@ export default function ExcersiceUI({
             }}
           >
             <button 
-              className={`${styles.questionIconButton} ${exerciseInfoOpen ? styles.activeIcon : ''}`}
+              className={`question-icon-btn max-md:hidden ${exerciseInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();
@@ -165,23 +160,30 @@ export default function ExcersiceUI({
 
       {meditation && (
         <div 
-          className={`${meditationClass} ${styles.sectionName}`} 
-          data-valid={meditation}
+          className={`section-name relative flex items-center gap-x-[13px] w-1/3 gap-[15px] ${meditationAnim} max-md:!justify-center max-md:w-full`}
+          data-valid="true"
           onMouseEnter={() => setMeditationHovered(true)}
           onMouseLeave={() => setMeditationHovered(false)}
         >
-          <label htmlFor="meditation" className={styles.checkLabel}>
+          <label htmlFor="meditation" className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               name="meditation"
               id="meditation"
               checked={meditationValue}
               onChange={handleMeditationChange}
+              className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span className={`${styles.checkCircle} ${meditationValue ? styles.checked : ''}`}></span>
-            <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span 
+              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
+                meditationValue 
+                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
+                  : 'border-[#2a3a50]'
+              }`}
+            ></span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               MEDITATION
-              {meditationHovered }
+              {meditationHovered}
             </span>
           </label>
           <Tooltip 
@@ -212,7 +214,7 @@ export default function ExcersiceUI({
             }}
           >
             <button 
-              className={`${styles.questionIconButton} ${meditationInfoOpen ? styles.activeIcon : ''}`}
+              className={`question-icon-btn max-md:hidden ${meditationInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();
@@ -225,21 +227,28 @@ export default function ExcersiceUI({
 
       {relaxation && (
         <div 
-          className={`${relaxationClass} ${styles.relaxation} ${styles.sectionName}`} 
-          data-valid={relaxation}
+          className={`section-name relative flex items-center gap-x-[13px] w-1/3 gap-[15px] ${relaxationAnim} max-md:!justify-center max-md:w-full`}
+          data-valid="true"
           onMouseEnter={() => setRelaxationHovered(true)}
           onMouseLeave={() => setRelaxationHovered(false)}
         >
-          <label htmlFor="relaxation" className={styles.checkLabel}>
+          <label htmlFor="relaxation" className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               name="relaxation"
               id="relaxation"
               checked={relaxationValue}
               onChange={handleRelaxationChange}
+              className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span className={`${styles.checkCircle} ${relaxationValue ? styles.checked : ''}`}></span>
-            <span style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span 
+              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
+                relaxationValue 
+                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
+                  : 'border-[#2a3a50]'
+              }`}
+            ></span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               RELAXATION
               {relaxationHovered}
             </span>
@@ -272,7 +281,7 @@ export default function ExcersiceUI({
             }}
           >
             <button 
-              className={`${styles.questionIconButton} ${relaxationInfoOpen ? styles.activeIcon : ''}`}
+              className={`question-icon-btn max-md:hidden ${relaxationInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();
