@@ -61,7 +61,7 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
                 onFocus={() => onFocusChange(true)}
                 onBlur={() => onFocusChange(false)}
                 rows={1}
-                className="w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px]"
+                className="w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px] overflow-hidden"
                 style={{
                     minHeight: "49px",
                     height: "49px",
@@ -76,6 +76,8 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
                     fontWeight: 500,
                     display: "flex",
                     alignItems: "center",
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
                 }}
             />
         </div>

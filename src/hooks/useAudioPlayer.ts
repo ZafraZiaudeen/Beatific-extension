@@ -20,7 +20,6 @@ export const useAudioPlayer = ({ volume, masterVolume }: UseAudioPlayerProps) =>
 
         if (actualVolume > 0) {
             audioRef.current.play().catch(() => {
-                // Silently handle autoplay restrictions
             });
         } else {
             audioRef.current.pause();

@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import moment from "moment";
 
-// Import weather icons
 import clearDay from "@/assets/images/weatherIcons/01d.svg";
 import clearNight from "@/assets/images/weatherIcons/01n.svg";
 import fewCloudsDay from "@/assets/images/weatherIcons/02d.svg";
@@ -36,8 +35,8 @@ const WeatherTime: React.FC<WeatherTimeProps> = ({
   const [location, setLocation] = useState("");
   const [temperature, setTemperature] = useState("");
   const [icon, setIcon] = useState("");
-  const [currDate, setCurrDate] = useState(
-    new Date().toISOString().split("T")[0]
+  const [currDate, setCurrDate] = useState(() => 
+    moment().format("YYYY-MM-DD")
   );
 
   const weatherIcons: Record<string, WeatherIcon> = {
@@ -100,9 +99,6 @@ const WeatherTime: React.FC<WeatherTimeProps> = ({
   };
 
   useEffect(() => {
-    const today = moment();
-    const formatted = today.format("YYYY-MM-DD");
-    setCurrDate(formatted);
     fetchWeather();
 
     const timer = setInterval(() => {
@@ -117,13 +113,13 @@ const WeatherTime: React.FC<WeatherTimeProps> = ({
     return () => {
       clearInterval(timer);
     };
-  }, []);
+  }, [currDate]);
 
   return (
-    <div className="absolute right-[15px] top-[20px] z-[9] flex justify-end items-center md:flex-row flex-col-reverse md:items-center items-end md:gap-0 gap-2">
+    <div className="absolute right-[15px] top-[20px] z-[9] flex justify-end md:flex-row flex-col-reverse md:items-center items-end md:gap-0 gap-1 max-md:top-[10px]">
       {displayTime && (
         <div
-          className="h-[80px] leading-[80px] text-[100px] md:text-[100px] text-[50px] md:leading-[80px] leading-[50px] md:h-[80px] h-[50px] font-quicksand tracking-[0px] text-white font-normal flex items-baseline gap-[10px]"
+          className="md:h-[80px] max-md:h-[45px] md:leading-[80px] max-md:leading-[45px] md:text-[100px] max-md:text-[45px] font-quicksand tracking-[0px] text-white font-normal flex items-baseline md:gap-[10px] max-md:gap-[6px]"
           style={{ textShadow: "0 4px 36px rgba(53, 54, 54, 0.68)" }}
         >
           <div className="font-thin">
@@ -161,13 +157,13 @@ const WeatherTime: React.FC<WeatherTimeProps> = ({
       )}
       {displayWeather && (
         <div
-          className="h-[80px] min-h-[80px] text-white"
+          className="h-[80px] min-h-[80px] text-white md:h-[80px] md:min-h-[80px] max-md:h-auto max-md:min-h-0"
           style={{ textShadow: "0 4px 36px rgba(53, 54, 54, 0.68)" }}
         >
-          <div className="m-0 flex gap-[19px] md:gap-[19px] gap-[10px]">
+          <div className="m-0 flex gap-[19px] md:gap-[19px] max-md:gap-[8px] max-md:items-center">
             {icon !== "" ? (
               <img
-                className="animate-scale-up-center"
+                className="animate-scale-up-center max-md:w-[30px] max-md:h-[30px]"
                 style={{ width: "40px", height: "40px", objectFit: "contain" }}
                 src={weatherIcons?.[icon]?.icon || weatherIcons["01d"]?.icon}
                 alt="Weather icon"
@@ -176,13 +172,13 @@ const WeatherTime: React.FC<WeatherTimeProps> = ({
               <p></p>
             )}
             {temperature && (
-              <p className="text-[32px] md:text-[32px] text-[20px] tracking-[0] flex animate-scale-up-center">
+              <p className="text-[32px] md:text-[32px] max-md:text-[20px] tracking-[0] flex animate-scale-up-center">
                 {temperature} <span>&deg;</span>
               </p>
             )}
           </div>
           {location && (
-            <p className="animate-scale-up-center uppercase tracking-[2.4px] text-[12px] md:text-[12px] text-[10px] pt-[25px] md:pt-[25px] pt-[10px]">
+            <p className="animate-scale-up-center uppercase tracking-[2.4px] text-[12px] md:text-[12px] max-md:text-[9px] pt-[25px] md:pt-[25px] max-md:pt-[4px]">
               {location}
             </p>
           )}

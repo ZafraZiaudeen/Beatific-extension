@@ -8,12 +8,17 @@ const QuestionLabel: React.FC<QuestionLabelProps> = ({ question }) => {
     return (
         <label
             htmlFor="answer"
-            className="text-white text-center font-canela font-extralight tracking-[0px] cursor-pointer max-md:text-[28px] max-md:leading-[36px] max-md:px-8 max-md:max-w-[90%]"
+            className="text-white text-center font-canela cursor-pointer
+                text-[37px] leading-[45px] font-[200] max-w-[80%]
+                lg:text-[37px] lg:leading-[45px] lg:font-[200]
+                md:text-[32px] md:leading-[40px] md:font-[200]
+                max-md:text-[28px] max-md:leading-[32px] max-md:font-[300] max-md:px-4 max-md:max-w-[90%]
+                max-sm:text-[25px] max-sm:leading-[28px] max-sm:font-[300]"
             style={{
-                fontSize: "37px",
-                lineHeight: "45px",
-                maxWidth: "80%",
-                textShadow: "0 4px 36px rgb(53 54 54 / 68%)",
+                fontFamily: '"Canela Light"',
+                letterSpacing: "0px",
+                textAlign: "center",
+                textShadow: "rgba(53, 54, 54, 0.68) 0px 4px 36px",
             }}
         >
             {question}

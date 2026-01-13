@@ -17,7 +17,6 @@ export const useRelaxSounds = () => {
     const dispatch = useAppDispatch();
     const { volumes } = useAppSelector((state) => state.relaxSounds);
 
-    // Initialize volumes from localStorage on mount
     useEffect(() => {
         dispatch(initializeVolumes());
     }, [dispatch]);

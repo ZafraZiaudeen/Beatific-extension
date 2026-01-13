@@ -1,4 +1,4 @@
-export const DEFAULT_QUESTION = "What does success mean to me, and am I living in alignment with that?";
+export const DEFAULT_QUESTION = "What do I want to invite more of into my life?";
 
 export const STORAGE_KEYS = {
     QUESTION: "dailyQuestion",

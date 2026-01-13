@@ -7,11 +7,15 @@ interface GreetingProps {
 const Greeting: React.FC<GreetingProps> = ({ userName }) => {
     return (
         <h1
-            className="text-white text-center font-quicksand font-extralight tracking-[0px] max-md:text-lg"
+            className="text-white font-quicksand max-md:text-lg"
             style={{
+                fontFamily: '"Quicksand Regular"',
                 fontSize: "25px",
+                fontWeight: 200,
+                letterSpacing: "0px",
                 lineHeight: "26px",
-                textShadow: "0 4px 36px rgb(53 54 54 / 68%)",
+                textAlign: "center",
+                textShadow: "rgba(53, 54, 54, 0.68) 0px 4px 36px",
             }}
         >
             Hi, Amazing {userName}!
