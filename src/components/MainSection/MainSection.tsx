@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import Lottie from "lottie-react";
 
 import Settings from "./Settings/Settings";
@@ -9,16 +10,18 @@ import WeatherTime from "./WeatherTime/WeatherTime";
 import QuoteOrBible from "./QuoteOrBible/QuoteOrBible";
 import RelaxSounds from "./RelaxSounds/RelaxSounds";
 import Chat from "./Chat/Chat";
-import FeaturesPopup from "./FeaturesPopup/FeaturesPopup";
-import LearnPopup from "./LearnPopup/LearnPopup";
-import LabelPopup from "./LabelPopup/LabelPopup";
+import LearnPopup from "../customComponents/LearnPopup";
+import LabelPopup from "../customComponents/LabelPopup";
+import FeaturesPopup from "../customComponents/FeaturesPopup";
 import Gamification from "./Gamification/Gamification";
 
-// Assets
 import spacemanAnimation from "@/assets/spaceman.json";
+import type { User, DailyQuestionResponse } from "@/api/types";
+import { RootState } from "@/api/store";
+import { updateFeaturesPopup } from "@/api/slices/uiSlice";
 
 interface MainSectionProps {
-  setUser?: (user: any) => void;
+  setUser?: (user: User | null) => void;
   isLoggedIn?: boolean;
   wantToSignUp?: boolean;
   today?: string;
@@ -28,8 +31,8 @@ interface MainSectionProps {
   yyyy?: number;
   mm?: string;
   dd?: number;
-  dailyQuestion?: any;
-  setDailyQuestion?: (question: any) => void;
+  dailyQuestion?: DailyQuestionResponse;
+  setDailyQuestion?: (question: DailyQuestionResponse | null) => void;
   getImage?: () => void;
   fetchQuestion?: () => void;
 }
@@ -40,13 +43,16 @@ const MainSection: React.FC<MainSectionProps> = ({
   wantToSignUp,
   today,
 }) => {
-  // Memoize animation data to prevent Lottie errors
+  const dispatch = useDispatch();
+  
+  const learnerPopup = useSelector((state: RootState) => state.ui.learnerPopup);
+  const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
+  
   const safeSpacemanAnimation = useMemo(
     () => JSON.parse(JSON.stringify(spacemanAnimation)),
     []
   );
 
-  // State
   const [plannerVisible, setPlannerVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [chatVisible, setChatVisible] = useState(false);
@@ -54,9 +60,7 @@ const MainSection: React.FC<MainSectionProps> = ({
   const [progressBarVisible, setProgressBarVisible] = useState(false);
   const [hide, setHide] = useState(false);
   const [faded, setFaded] = useState(false);
-  const [resendAnimating, setResendAnimating] = useState(false);
 
-  // Display toggles from localStorage
   const [displayTime, setDisplayTime] = useState(
     JSON.parse(localStorage.getItem("showTime") || "true")
   );
@@ -85,30 +89,31 @@ const MainSection: React.FC<MainSectionProps> = ({
     JSON.parse(localStorage.getItem("plannerCover") || "true")
   );
 
-  const [plannerToggles, setPlannerToggles] = useState({
-    excitedAbout: { text: "Grateful For", value: true },
-    sleep: { text: "Sleep", value: true },
-    sleepMood: { text: "Sleep Mood", value: true },
-    mainThreeTodo: { text: "Main Three Todo", value: true },
-    dailyTodo: { text: "Daily To do", value: true },
-    calories: { text: "Calories", value: true },
-    breakfast: { text: "Breakfast", value: true },
-    lunch: { text: "Lunch", value: true },
-    dinner: { text: "Dinner", value: true },
-    water: { text: "Water", value: true },
-    exercise: { text: "Exercise", value: true },
-    meditaion: { text: "Meditation", value: true },
-    relaxation: { text: "Relaxation", value: true },
-    todayHappyScale: { text: "Today Happy Scale", value: true },
-    todayHappyMoment: { text: "Today Happy Moment", value: true },
-    todayQuestion: { text: "Today Question", value: true },
+  const [plannerToggles, setPlannerToggles] = useState(() => {
+    const stored = localStorage.getItem("plannerToggles");
+    return stored ? JSON.parse(stored) : {
+      excitedAbout: { text: "Grateful For", value: true },
+      sleep: { text: "Sleep", value: true },
+      sleepMood: { text: "Sleep Mood", value: true },
+      mainThreeTodo: { text: "Main Three Todo", value: true },
+      dailyTodo: { text: "Daily To do", value: true },
+      calories: { text: "Calories", value: true },
+      breakfast: { text: "Breakfast", value: true },
+      lunch: { text: "Lunch", value: true },
+      dinner: { text: "Dinner", value: true },
+      water: { text: "Water", value: true },
+      exercise: { text: "Exercise", value: true },
+      meditaion: { text: "Meditation", value: true },
+      relaxation: { text: "Relaxation", value: true },
+      todayHappyScale: { text: "Today Happy Scale", value: true },
+      todayHappyMoment: { text: "Today Happy Moment", value: true },
+      todayQuestion: { text: "Today Question", value: true },
+    };
   });
 
-  // Animations
   const [settingsAnimation, setSettingsAnimation] = useState(false);
   const [plannerAnimation, setPlannerAnimation] = useState(false);
 
-  // Refs
   const settingsRef = useRef<HTMLDivElement>(null);
   const plannerRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
@@ -116,30 +121,29 @@ const MainSection: React.FC<MainSectionProps> = ({
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
   const resendText = useRef<HTMLSpanElement>(null);
 
-  const user = null; // Will be connected to Redux later
-  const chatOpen = false; // Will be connected to Redux later
-  const learnerPopup = { visible: false, text: '', title: '' }; // Will be connected to Redux later
+  const user = useSelector((state: RootState) => state.auth.user);
+  const chatOpen = useSelector((state: RootState) => state.ui.chatVisible);
 
-  // Toggle functions
-  const toggleSettings = () => {
+  const [remoteUser, setRemoteUser] = useState<User | null>(null);
+  const [resendAnimating, setResendAnimating] = useState(false);
+
+  const toggleSettings = useCallback(() => {
     if (settingsVisible) {
       setSettingsAnimation(false);
       setTimeout(() => setSettingsVisible(false), 200);
       return;
     }
-    // Close other modals
     setChatVisible(false);
     setRelaxSoundsVisible(false);
     setSettingsAnimation(true);
     setSettingsVisible(true);
-  };
+  }, [settingsVisible]);
 
   const toggleChat = () => {
     if (chatVisible) {
       setChatVisible(false);
       return;
     }
-    // Close other modals
     setRelaxSoundsVisible(false);
     if (settingsVisible) {
       setSettingsAnimation(false);
@@ -153,7 +157,6 @@ const MainSection: React.FC<MainSectionProps> = ({
       setRelaxSoundsVisible(false);
       return;
     }
-    // Close other modals
     setChatVisible(false);
     if (settingsVisible) {
       setSettingsAnimation(false);
@@ -162,7 +165,7 @@ const MainSection: React.FC<MainSectionProps> = ({
     setRelaxSoundsVisible(true);
   };
 
-  const togglePlanner = () => {
+  const togglePlanner = useCallback(() => {
     if (plannerVisible) {
       setPlannerAnimation(false);
       setTimeout(() => setPlannerVisible(false), 200);
@@ -170,7 +173,7 @@ const MainSection: React.FC<MainSectionProps> = ({
     }
     setPlannerAnimation(true);
     setPlannerVisible(true);
-  };
+  }, [plannerVisible]);
 
   const toggleDisplayTime = (choice: boolean) => {
     setDisplayTime(choice);
@@ -212,8 +215,7 @@ const MainSection: React.FC<MainSectionProps> = ({
     localStorage.setItem("showQuoteOrBible", whatToDisplay);
   };
 
-  // Close handlers
-  const closeIfOutside = (e: MouseEvent) => {
+  const closeIfOutside = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
 
     if (
@@ -249,42 +251,8 @@ const MainSection: React.FC<MainSectionProps> = ({
       if (settingsVisible) toggleSettings();
       if (plannerVisible) togglePlanner();
     }
-  };
+  }, [settingsVisible, plannerVisible, toggleSettings, togglePlanner]);
 
-  const handleResendAnimation = () => {
-    setResendAnimating(true);
-    if (!resendText.current) return;
-
-    resendText.current.classList.add("opacity-0");
-
-    window.setTimeout(() => {
-      if (resendText.current) {
-        resendText.current.innerHTML = "Sent!";
-        resendText.current.classList.remove("opacity-0");
-      }
-
-      window.setTimeout(() => {
-        if (resendText.current) {
-          resendText.current.classList.add("opacity-0");
-
-          window.setTimeout(() => {
-            if (resendText.current) {
-              resendText.current.innerHTML = "Resend";
-              resendText.current.classList.remove("opacity-0");
-              setResendAnimating(false);
-            }
-          }, 300);
-        }
-      }, 2500);
-    }, 300);
-  };
-
-  const handleResend = (e: React.MouseEvent) => {
-    e.preventDefault();
-    handleResendAnimation();
-  };
-
-  // Effects
   useEffect(() => {
     let timer: number;
     const whenMouseMoves = () => {
@@ -305,11 +273,12 @@ const MainSection: React.FC<MainSectionProps> = ({
   }, []);
 
   useEffect(() => {
-    window.addEventListener("click", closeIfOutside as any);
+    const handleClick = (e: Event) => closeIfOutside(e as MouseEvent);
+    window.addEventListener("click", handleClick);
     return () => {
-      window.removeEventListener("click", closeIfOutside as any);
+      window.removeEventListener("click", handleClick);
     };
-  }, [settingsVisible, plannerVisible, chatOpen]);
+  }, [settingsVisible, plannerVisible, chatOpen, closeIfOutside]);
 
   useEffect(() => {
     const hide = () => {
@@ -326,15 +295,76 @@ const MainSection: React.FC<MainSectionProps> = ({
   }, [progressBarVisible]);
 
   useEffect(() => {
-    const plannerToggleStorage = localStorage.getItem("plannerToggles");
-    if (plannerToggleStorage) {
-      setPlannerToggles(JSON.parse(plannerToggleStorage));
-    }
-  }, []);
-
-  useEffect(() => {
     localStorage.setItem("plannerToggles", JSON.stringify(plannerToggles));
   }, [plannerToggles]);
+
+  const handleIsFirstTime = useCallback(() => {
+    const userRaw = localStorage.getItem("user");
+    if (!userRaw) return;
+    
+    try {
+      const parsedUser = JSON.parse(userRaw);
+      const firstTime = parsedUser?.miscs?.firstTime;
+      if (firstTime === undefined) return;
+      dispatch(updateFeaturesPopup({ step: firstTime ? 1 : 0 }));
+    } catch (e) {
+      console.error("Error parsing user data:", e);
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    handleIsFirstTime();
+  }, [handleIsFirstTime]);
+
+  useEffect(() => {
+    const fetchRemoteUser = () => {
+      const userRaw = localStorage.getItem("user");
+      if (!userRaw) return;
+      
+      try {
+        const parsedUser = JSON.parse(userRaw);
+        if (parsedUser) {
+          setRemoteUser(parsedUser);
+        }
+      } catch (e) {
+        console.error("Error parsing user data:", e);
+      }
+    };
+
+    fetchRemoteUser();
+  }, []);
+
+  const handleResendAnimation = useCallback(() => {
+    setResendAnimating(true);
+    if (!resendText.current) return;
+    
+    resendText.current.classList.add("opacity-0");
+    setTimeout(() => {
+      if (resendText.current) {
+        resendText.current.innerHTML = "Sent!";
+        resendText.current.classList.remove("opacity-0");
+      }
+
+      setTimeout(() => {
+        if (resendText.current) {
+          resendText.current.classList.add("opacity-0");
+
+          setTimeout(() => {
+            if (resendText.current) {
+              resendText.current.innerHTML = "Resend";
+              resendText.current.classList.remove("opacity-0");
+            }
+            setResendAnimating(false);
+          }, 300);
+        }
+      }, 2500);
+    }, 300);
+  }, []);
+
+  const handleResend = useCallback(async (e: React.MouseEvent) => {
+    e.preventDefault();
+    handleResendAnimation();
+  }, [handleResendAnimation]);
 
   return (
     <div
@@ -343,7 +373,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         backgroundImage: 'url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)'
       }}
     >
-      {/* Gamification */}
       {gamification && (
         <Gamification
           togglePlanner={togglePlanner}
@@ -352,7 +381,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         />
       )}
 
-      {/* Settings */}
       <Settings
         buttonFaded={faded}
         user={user}
@@ -387,7 +415,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         plannerVisible={plannerVisible}
       />
 
-      {/* Relax Sounds */}
       <RelaxSounds
         buttonFaded={faded}
         isOpen={relaxSoundsVisible}
@@ -395,7 +422,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         plannerVisible={plannerVisible}
       />
 
-      {/* Chat */}
       <Chat
         chatRef={chatRef}
         buttonFaded={faded}
@@ -404,7 +430,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         onToggle={toggleChat}
       />
 
-      {/* Mid Section - Main Content */}
       <div className="w-[1267px] h-screen min-h-screen flex flex-col justify-around items-center">
         {displayQuestion && <DailyQuestion />}
         {quoteOrBible && (
@@ -412,7 +437,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         )}
       </div>
 
-      {/* Plan & Weather Container */}
       <div className="z-[11]">
         <WeatherTime
           displayTime={displayTime}
@@ -430,8 +454,7 @@ const MainSection: React.FC<MainSectionProps> = ({
         />
       </div>
 
-      {/* Email Verification Banner - Placeholder */}
-      {false && (
+      {remoteUser && remoteUser.emailVerified === false && (
         <div className="fixed top-2.5 bg-white text-black text-sm flex z-[9999] px-10 py-3 left-1/2 -translate-x-1/2 rounded-full gap-7 items-center min-w-[245px] min-h-[62px] w-[863px] animate-slide-in">
           <img
             className="w-10 h-10"
@@ -457,7 +480,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         </div>
       )}
 
-      {/* Progress Bar / Loading Screen */}
       {progressBarVisible && (
         <div
           className={`fixed top-0 left-0 w-full h-full bg-white/75 backdrop-blur-md z-[999999] flex flex-col text-black gap-2.5 justify-center items-center ${hide ? "opacity-0 transition-opacity duration-300" : ""
@@ -472,19 +494,22 @@ const MainSection: React.FC<MainSectionProps> = ({
           <span className="font-['Canela'] text-[32px] tracking-normal">
             Getting your goodness ready!
           </span>
-          {/* Progress bar lottie will be added later */}
         </div>
       )}
 
-      {/* Popups */}
       <LearnPopup
-        text={learnerPopup?.text}
+        text={learnerPopup?.text ?? undefined}
         visible={learnerPopup.visible}
-        title={learnerPopup?.title}
+        title={learnerPopup?.title ?? undefined}
+        top={learnerPopup?.top}
+        left={learnerPopup?.left}
+        right={learnerPopup?.right}
+        bottom={learnerPopup?.bottom}
+        bottomArrowHead={learnerPopup?.bottomArrowHead}
       />
       <LabelPopup />
-      {/* Features popup will be shown based on user state */}
-      {false && <FeaturesPopup />}
+      
+      {featuresPopupState.step !== 0 && <FeaturesPopup />}
     </div>
   );
 };

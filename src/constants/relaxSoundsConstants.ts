@@ -1,4 +1,3 @@
-// Sound types enum
 export const SOUND_TYPES = {
     THUNDER: "THUNDER",
     RAIN: "RAIN",
@@ -9,7 +8,6 @@ export const SOUND_TYPES = {
 
 export type SoundType = typeof SOUND_TYPES[keyof typeof SOUND_TYPES];
 
-// Audio source URLs
 export const AUDIO_SOURCES = {
     THUNDER: "https://beatific-relaxing-sounds.s3.amazonaws.com/thunder2.mp3",
     RAIN: "https://beatific-relaxing-sounds.s3.amazonaws.com/rain.mp3",
@@ -17,7 +15,6 @@ export const AUDIO_SOURCES = {
     TREES: "https://beatific-relaxing-sounds.s3.amazonaws.com/wind.mp3",
 } as const;
 
-// Color schemes for each sound
 export const SOUND_COLORS = {
     THUNDER: "#BA21FF",
     RAIN: "#FA3CE9",
@@ -26,7 +23,6 @@ export const SOUND_COLORS = {
     MASTER: "#FF8900",
 } as const;
 
-// Default volume values
 export const DEFAULT_VOLUMES = {
     THUNDER: 0,
     RAIN: 0,
@@ -35,7 +31,6 @@ export const DEFAULT_VOLUMES = {
     MASTER: 50,
 } as const;
 
-// LocalStorage keys
 export const STORAGE_KEYS = {
     THUNDER: "THUNDER",
     RAIN: "RAIN",
@@ -44,7 +39,6 @@ export const STORAGE_KEYS = {
     MASTER_VOLUME: "MASTER_VOLUME",
 } as const;
 
-// Sound configuration
 export interface SoundConfig {
     type: SoundType;
     label: string;

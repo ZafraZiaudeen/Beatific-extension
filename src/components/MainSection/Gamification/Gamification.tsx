@@ -36,10 +36,15 @@ import treeLevel3 from "@/assets/images/tree/level3.png";
 import treeLevel4 from "@/assets/images/tree/level4.png";
 import treeLevel5 from "@/assets/images/tree/level5.png";
 
+interface PlannerToggleValue {
+  text: string;
+  value: boolean;
+}
+
 interface GamificationProps {
   togglePlanner: () => void;
   plannerVisible: boolean;
-  plannerToggles: Record<string, boolean>;
+  plannerToggles: Record<string, PlannerToggleValue>;
 }
 
 interface DailyLevel {

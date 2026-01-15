@@ -37,7 +37,6 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
 
   const { loading, error, isAuthenticated } = useAppSelector((state) => state.auth);
 
-  // Get form values from Redux
   const name = useAppSelector((state) => state.form.forms.registration?.name);
   const email = useAppSelector((state) => state.form.forms.registration?.email);
   const confirmCode = useAppSelector((state) => state.form.forms.registration?.confirmCode);
