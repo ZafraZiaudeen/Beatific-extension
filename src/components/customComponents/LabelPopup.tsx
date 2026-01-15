@@ -2,35 +2,8 @@ import React, { useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/api/store";
 import { updateLabelPopup } from "@/api/slices/uiSlice";
-
-const TailIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    width="15"
-    height="15"
-    viewBox="0 0 15 15"
-    fill="currentColor"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M0 0L15 0L15 15L0 0Z" />
-  </svg>
-);
-
-const LabelBgIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    width="100"
-    height="40"
-    viewBox="0 0 100 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M0 10C0 4.47715 4.47715 0 10 0H90C95.5228 0 100 4.47715 100 10V25C100 30.5228 95.5228 35 90 35H55L50 40L45 35H10C4.47715 35 0 30.5228 0 25V10Z"
-      fill="#0A0A0A"
-    />
-  </svg>
-);
+import TailIcon from "@/assets/images/tailIcon.svg?react";
+import LabelBgIcon from "@/assets/images/labelBgIcon.svg?react";
 
 const LabelPopup: React.FC = () => {
   const labelPopup = useSelector((state: RootState) => state.ui.labelPopup);
