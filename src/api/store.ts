@@ -1,11 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import formReducer from "./slices/formSlice";
+import relaxSoundsReducer from "./slices/relaxSoundsSlice";
+import dailyQuestionReducer from "./slices/dailyQuestionSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     form: formReducer,
+    relaxSounds: relaxSoundsReducer,
+    dailyQuestion: dailyQuestionReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

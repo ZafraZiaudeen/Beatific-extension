@@ -1,0 +1,15 @@
+<svg  data-name="Group 1013" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="19.117" height="19.117" viewBox="0 0 19.117 19.117" id="doNotClose">
+  <defs>
+    <clipPath id="doNotClose">
+      <rect id="doNotClose" data-name="Rectangle 606" width="19.117" height="19.117" transform="translate(0 0)" fill="none"/>
+    </clipPath>
+  </defs>
+  <g id="Group_1012" data-name="Group 1012" clip-path="url(#clip-path)">
+    <path id="doNotClose" data-name="Path 424" d="M11.55,12.881a2,2,0,0,1-3.8.042" fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="1"/>
+    <path id="doNotClose" data-name="Path 425" d="M18.617,9.559A9.059,9.059,0,1,1,9.558.5,9.059,9.059,0,0,1,18.617,9.559Z" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1"/>
+    <path id="doNotClose" data-name="Path 426" d="M7.063,9.189A1.042,1.042,0,1,1,6.021,8.147,1.042,1.042,0,0,1,7.063,9.189" fill="#050407"/>
+    <path id="doNotClose" data-name="Path 427" d="M14.138,9.189c0,1.084-.579,1.963-1.294,1.963s-1.294-.879-1.294-1.963.579-1.963,1.294-1.963,1.294.879,1.294,1.963" fill="#050407"/>
+    <line id="doNotClose" data-name="Line 788" y1="1.05" x2="2.526" transform="translate(11.063 4.303)" fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="1"/>
+    <line id="doNotClose" data-name="Line 789" x2="2.816" transform="translate(4.453 6.296)" fill="none" stroke="#000" stroke-linecap="round" stroke-miterlimit="10" stroke-width="1"/>
+  </g>
+</svg>

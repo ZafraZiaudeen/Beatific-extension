@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { loginUser } from "@/actions/authAction";
@@ -20,6 +21,7 @@ interface LoginProps {
 const Login: React.FC<LoginProps> = ({
   onForgotPasswordClick = () => { },
 }) => {
+  const navigate = useNavigate();
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.auth);
@@ -67,7 +69,7 @@ const Login: React.FC<LoginProps> = ({
 
         dispatch(resetForm('login'));
 
-        // navigate("/dashboard");
+        navigate("/");
       } else if (loginUser.rejected.match(resultAction)) {
         const errorMessage = resultAction.payload?.message || "Login failed. Please try again.";
         showAlert(errorMessage, true, true);

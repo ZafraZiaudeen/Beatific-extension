@@ -5,6 +5,19 @@ export const validateEmail = (email: string): string | undefined => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
+        return 'Oops! Email misfire!😅 Please double-check and try once more for a valid email. 📧🔁';
+    }
+
+    return undefined;
+};
+
+export const validateSettingEmail = (email: string): string | undefined => {
+    if (!email.trim()) {
+        return 'Email is required';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
         return 'Please enter a valid email address';
     }
 
@@ -75,3 +88,41 @@ export const validateName = (name: string): string | undefined => {
 
     return undefined;
 };
+
+export const validatePasswordMatch = (password: string, confirmPassword: string): string | undefined => {
+    if (password !== confirmPassword) {
+        return 'Passwords do not match';
+    }
+
+    return undefined;
+};
+
+export const validateDateOfBirth = (day: string, month: string, year: string): string | undefined => {
+    if (!day || !month || !year) {
+        return 'Complete date of birth is required';
+    }
+
+    const dayNum = parseInt(day);
+    const monthNum = parseInt(month);
+    const yearNum = parseInt(year);
+
+    if (isNaN(dayNum) || isNaN(monthNum) || isNaN(yearNum)) {
+        return 'Invalid date of birth';
+    }
+
+    if (dayNum < 1 || dayNum > 31) {
+        return 'Day must be between 1 and 31';
+    }
+
+    if (monthNum < 1 || monthNum > 12) {
+        return 'Month must be between 1 and 12';
+    }
+
+    const currentYear = new Date().getFullYear();
+    if (yearNum < 1900 || yearNum > currentYear) {
+        return `Year must be between 1900 and ${currentYear}`;
+    }
+
+    return undefined;
+};
+
