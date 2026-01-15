@@ -1,10 +1,28 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import { Tooltip } from "@mui/material";
+
+interface MealItem {
+  meal: string;
+  calories: string;
+}
+
+interface Theme {
+  text: string;
+  background: string;
+  borders: string;
+  inputText: string;
+}
+
+interface PlanData {
+  breakfast?: MealItem | MealItem[];
+  lunch?: MealItem | MealItem[];
+  dinner?: MealItem | MealItem[];
+}
 
 interface MealsUIProps {
   styles?: Record<string, string>;
-  selectedTheme: any;
-  planData: any;
+  selectedTheme: Theme;
+  planData: PlanData;
   updatePlanField: (field: string, value: unknown) => void;
   plannerToggles: {
     breakfast?: { value: boolean };
@@ -57,7 +75,6 @@ export default function MealsUI({
   planData,
   updatePlanField,
   plannerToggles,
-  goToNextElement: _goToNextElement,
 }: MealsUIProps) {
   const mealsRef = useRef<HTMLDivElement>(null);
   const [onHover, setOnHover] = useState(false);
@@ -79,14 +96,12 @@ export default function MealsUI({
   const lunch = plannerToggles?.lunch?.value;
   const dinner = plannerToggles?.dinner?.value;
 
-  const [childrenCount, setChildrenCount] = useState(3);
-
-  useEffect(() => {
+  const childrenCount = useMemo(() => {
     let count = 0;
     if (breakfast) count++;
     if (lunch) count++;
     if (dinner) count++;
-    setChildrenCount(count || 1);
+    return count || 1;
   }, [breakfast, lunch, dinner]);
 
   const handleBreakfastTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
@@ -187,7 +202,7 @@ export default function MealsUI({
           className="group min-w-[184px] w-0 transition-all duration-300 ease-in-out"
           style={{ width: `${100 / childrenCount}%` }}
         >
-          <div className="section-name relative flex items-center gap-x-[13px] w-fit w-full pr-[15px] justify-between">
+          <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
             <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>BREAKFAST</span>
             <Tooltip
               title={
@@ -229,7 +244,7 @@ export default function MealsUI({
               CAL
             </label>
           </div>
-          {breakfastValues?.map((item: any, idx: number) => (
+          {breakfastValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
               <input
                 type="text"
@@ -274,7 +289,7 @@ export default function MealsUI({
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
+              className="w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -291,7 +306,7 @@ export default function MealsUI({
           className="group min-w-[184px] w-0 transition-all duration-300 ease-in-out"
           style={{ width: `${100 / childrenCount}%` }}
         >
-          <div className="section-name relative flex items-center gap-x-[13px] w-fit w-full pr-[15px] justify-between">
+          <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
             <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>LUNCH</span>
             <Tooltip
               title={
@@ -333,7 +348,7 @@ export default function MealsUI({
               CAL
             </label>
           </div>
-          {lunchValues?.map((item: any, idx: number) => (
+          {lunchValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
               <input
                 type="text"
@@ -378,7 +393,7 @@ export default function MealsUI({
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
+              className="w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -395,7 +410,7 @@ export default function MealsUI({
           className="group min-w-[184px] w-0 transition-all duration-300 ease-in-out"
           style={{ width: `${100 / childrenCount}%` }}
         >
-          <div className="section-name relative flex items-center gap-x-[13px] w-fit w-full pr-[15px] justify-between">
+          <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
             <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>DINNER</span>
             <Tooltip
               title={
@@ -437,7 +452,7 @@ export default function MealsUI({
               CAL
             </label>
           </div>
-          {dinnerValues?.map((item: any, idx: number) => (
+          {dinnerValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
               <input
                 type="text"
@@ -482,7 +497,7 @@ export default function MealsUI({
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
+              className="w-[17px] h-[17px] stroke-white bg-black border-black rounded-full"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
