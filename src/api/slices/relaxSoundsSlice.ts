@@ -54,7 +54,6 @@ const relaxSoundsSlice = createSlice({
             localStorage.setItem(STORAGE_KEYS.MASTER_VOLUME, action.payload.toString());
         },
         initializeVolumes: (state) => {
-            // Load volumes from localStorage
             const savedThunder = localStorage.getItem(STORAGE_KEYS.THUNDER);
             const savedRain = localStorage.getItem(STORAGE_KEYS.RAIN);
             const savedBirds = localStorage.getItem(STORAGE_KEYS.BIRDS);

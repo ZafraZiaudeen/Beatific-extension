@@ -1,8 +1,15 @@
 export interface User {
   id: string;
+  _id?: string;
   email: string;
   name?: string;
   token?: string;
+  emailVerified?: boolean;
+  points?: number;
+  miscs?: {
+    firstTime?: boolean;
+    [key: string]: unknown;
+  };
 }
 
 export interface AuthState {

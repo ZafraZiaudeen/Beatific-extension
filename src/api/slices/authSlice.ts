@@ -69,7 +69,6 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.error = null;
         
-        // Store JWT token in localStorage
         if (action.payload.token && typeof window !== "undefined") {
           localStorage.setItem("authToken", action.payload.token);
         }

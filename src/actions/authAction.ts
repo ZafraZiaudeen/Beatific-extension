@@ -2,6 +2,16 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { loginApi, fetchProfileApi, logoutApi,registerApi } from "../api/authApi";
 import type { LoginCredentials, LoginResponse, ApiError,RegisterCredentials } from "@/api/types";
 
+const serializeError = (error: unknown): ApiError => {
+    if (error && typeof error === 'object' && 'message' in error && 'status' in error) {
+        return error as ApiError;
+    }
+    if (error instanceof Error) {
+        return { message: error.message, status: 500 };
+    }
+    return { message: 'An unknown error occurred', status: 500 };
+};
+
 export const loginUser = createAsyncThunk<
   LoginResponse,
   LoginCredentials,
@@ -19,7 +29,7 @@ export const loginUser = createAsyncThunk<
       token: data.token,
     };
   } catch (error) {
-    return rejectWithValue(error as ApiError);
+    return rejectWithValue(serializeError(error));
   }
 });
 
@@ -35,7 +45,7 @@ export const registerUser = createAsyncThunk<
     }
     return data;
   } catch (error) {
-    return rejectWithValue(error as ApiError);
+    return rejectWithValue(serializeError(error));
   }
 });
 
@@ -47,7 +57,7 @@ export const fetchUserProfile = createAsyncThunk<
   try {
     return await fetchProfileApi();
   } catch (error) {
-    return rejectWithValue(error as ApiError);
+    return rejectWithValue(serializeError(error));
   }
 });
 

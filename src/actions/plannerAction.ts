@@ -9,6 +9,16 @@ import {
 } from "../api/plannerApi";
 import type { PlannerData, PlannerResponse, ApiError } from "@/api/types";
 
+const serializeError = (error: unknown): ApiError => {
+    if (error && typeof error === 'object' && 'message' in error && 'status' in error) {
+        return error as ApiError;
+    }
+    if (error instanceof Error) {
+        return { message: error.message, status: 500 };
+    }
+    return { message: 'An unknown error occurred', status: 500 };
+};
+
 
 export const fetchTodayPlanner = createAsyncThunk<
     PlannerResponse,
@@ -24,7 +34,7 @@ export const fetchTodayPlanner = createAsyncThunk<
         if (localData) {
             return { planner: localData, message: "Loaded from local storage" };
         }
-        return rejectWithValue(error as ApiError);
+        return rejectWithValue(serializeError(error));
     }
 });
 
@@ -41,7 +51,7 @@ export const fetchPlannerByDate = createAsyncThunk<
         if (localData) {
             return { planner: localData, message: "Loaded from local storage" };
         }
-        return rejectWithValue(error as ApiError);
+        return rejectWithValue(serializeError(error));
     }
 });
 
@@ -64,7 +74,7 @@ export const savePlanner = createAsyncThunk<
         if (localData) {
             return { planner: localData, message: "Saved locally (offline)" };
         }
-        return rejectWithValue(error as ApiError);
+        return rejectWithValue(serializeError(error));
     }
 });
 
@@ -87,7 +97,7 @@ export const updatePlannerField = createAsyncThunk<
         if (localData) {
             return { planner: localData, message: "Updated locally (offline)" };
         }
-        return rejectWithValue(error as ApiError);
+        return rejectWithValue(serializeError(error));
     }
 });
 
@@ -109,6 +119,6 @@ export const autoSavePlanner = createAsyncThunk<
         if (localData) {
             return { planner: localData, message: "Auto-saved locally" };
         }
-        return rejectWithValue(error as ApiError);
+        return rejectWithValue(serializeError(error));
     }
 });

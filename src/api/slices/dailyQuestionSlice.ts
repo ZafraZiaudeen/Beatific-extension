@@ -47,7 +47,6 @@ const dailyQuestionSlice = createSlice({
             state.isFocused = action.payload;
         },
         initializeDailyQuestion: (state) => {
-            // Load question and answer from localStorage
             const savedQuestion = localStorage.getItem(STORAGE_KEYS.QUESTION);
             const savedAnswer = localStorage.getItem(STORAGE_KEYS.ANSWER);
             const savedQuestionId = localStorage.getItem("dailyQuestionId");
