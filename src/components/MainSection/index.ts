@@ -1,5 +1,5 @@
 export { default } from "./MainSection";
-export { default as LearnPopup } from "./LearnPopup/LearnPopup";
-export { default as LabelPopup } from "./LabelPopup/LabelPopup";
-export { default as FeaturesPopup } from "./FeaturesPopup/FeaturesPopup";
-export { default as PopupBalloon } from "./PopupBalloon/PopupBalloon";
+export { default as LearnPopup } from "../customComponents/LearnPopup";
+export { default as LabelPopup } from "../customComponents//LabelPopup";
+export { default as FeaturesPopup } from "../customComponents//FeaturesPopup";
+export { default as PopupBalloon } from "../customComponents//PopupBalloon";

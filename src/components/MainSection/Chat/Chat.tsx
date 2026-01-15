@@ -4,16 +4,19 @@ import chatIcon from "@/assets/images/chatIcon.svg";
 import gvan from "@/assets/images/gvan.png";
 import sign from "@/assets/images/gvan_sign.png";
 import DefaultClose from "@/assets/images/defaultClose.svg?react";
+import { useAppSelector } from "@/api/hooks";
 
 interface ChatProps {
   chatRef: React.RefObject<HTMLDivElement | null>;
-  buttonFaded: boolean;
-  isOpen: boolean;
   onToggle: () => void;
-  plannerVisible?: boolean;
 }
 
-const Chat: React.FC<ChatProps> = ({ chatRef, buttonFaded, isOpen, onToggle, plannerVisible }) => {
+const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
+  // Get state from Redux
+  const buttonFaded = useAppSelector((state) => state.ui.faded);
+  const isOpen = useAppSelector((state) => state.ui.chatVisible);
+  const plannerVisible = useAppSelector((state) => state.ui.planner.visible);
+
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

@@ -3,12 +3,24 @@ import ToggleSwitch from "./ToggleSwitch";
 import { coverColors, monthNames } from "@/constants";
 import { springs } from "@/constants/springs";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { setFieldValue, resetForm } from "@/api/slices/formSlice";
+import { setFieldValue, resetForm } from "@/slices/formSlice";
 import { logoutUser } from "@/actions/authAction";
 import { updateUserProfile, updateUserPassword } from "@/actions/settingsAction";
 import { validatePassword,validateSettingEmail } from "@/utils/formValidation";
 import SettingsInputField from "@/components/InputField/SettingsInputField";
 import SettingsPasswordField from "@/components/InputField/SettingsPasswordField";
+import {
+  setDisplayTime,
+  setDisplayWeather,
+  setDisplayQuestion,
+  setTwentyFourHours,
+  setQuoteOrBible,
+  setGamification,
+  setAutoPushToTomorrow,
+  setPlannerCover,
+  setPlannerToggles,
+  type PlannerToggles,
+} from "@/slices/settingsSlice";
 
 import screw from "@/assets/images/screw.svg";
 import settingsInactive from "@/assets/images/toggleInactive.svg";
@@ -20,69 +32,37 @@ import defaultCloseIcon from "@/assets/images/defaultClose.svg";
 import checkMark from "@/assets/images/checkMark.svg";
 
 interface SettingsProps {
-  buttonFaded: boolean;
-  user: any;
   setUser?: (user: any) => void;
-  quoteOrBible: string;
-  displayQuoteOrBible: (value: string) => void;
-  toggleDisplayQuestion: (value: boolean) => void;
-  toggleGamification: (value: boolean) => void;
-  toggleDisplayCalories: (value: boolean) => void;
-  toggleDisplayWeather: (value: boolean) => void;
-  toggleDisplayTime: (value: boolean) => void;
-  toggleTwentyFourHours: (value: boolean) => void;
-  toggleAutoPushToTomorrow: (value: boolean) => void;
-  displayWeather: boolean;
-  displayTime: boolean;
-  displayQuestion: boolean;
-  displayCalories: boolean;
-  twentyFourHours: boolean;
   isLoggedIn?: boolean;
   wantToSignUp?: boolean;
-  plannerToggles: any;
-  setPlannerToggles: (toggles: any) => void;
   toggleSettings: () => void;
   settingsRef: React.RefObject<HTMLDivElement | null>;
   settingsBtnRef: React.RefObject<HTMLDivElement | null>;
-  animation: boolean;
-  visible: boolean;
-  plannerCover: boolean;
-  togglePlannerCover: (value: boolean) => void;
-  gamification: boolean;
-  autoPushToTomorrow: boolean;
-  plannerVisible?: boolean;
 }
 
 const Settings: React.FC<SettingsProps> = ({
-  buttonFaded,
-  user,
-  quoteOrBible,
-  displayQuoteOrBible,
-  toggleDisplayQuestion,
-  toggleGamification,
-  toggleDisplayWeather,
-  toggleDisplayTime,
-  toggleTwentyFourHours,
-  toggleAutoPushToTomorrow,
-  displayWeather,
-  displayTime,
-  displayQuestion,
-  twentyFourHours,
-  plannerToggles,
-  setPlannerToggles,
   toggleSettings,
   settingsRef,
   settingsBtnRef,
-  animation,
-  visible,
-  plannerCover,
-  togglePlannerCover,
-  gamification,
-  autoPushToTomorrow,
-  plannerVisible,
 }) => {
   const dispatch = useAppDispatch();
   const { loading: authLoading } = useAppSelector((state) => state.auth);
+
+  const user = useAppSelector((state) => state.auth.user);
+  const buttonFaded = useAppSelector((state) => state.ui.faded);
+  const visible = useAppSelector((state) => state.ui.settings.visible);
+  const animation = useAppSelector((state) => state.ui.settings.animation);
+  const plannerVisible = useAppSelector((state) => state.ui.planner.visible);
+  
+  const displayTime = useAppSelector((state) => state.settings.displayTime);
+  const displayWeather = useAppSelector((state) => state.settings.displayWeather);
+  const displayQuestion = useAppSelector((state) => state.settings.displayQuestion);
+  const twentyFourHours = useAppSelector((state) => state.settings.twentyFourHours);
+  const quoteOrBible = useAppSelector((state) => state.settings.quoteOrBible);
+  const gamification = useAppSelector((state) => state.settings.gamification);
+  const autoPushToTomorrow = useAppSelector((state) => state.settings.autoPushToTomorrow);
+  const plannerCover = useAppSelector((state) => state.settings.plannerCover);
+  const plannerToggles = useAppSelector((state) => state.settings.plannerToggles);
 
   const name = useAppSelector((state) => state.form.forms.settings?.name);
   const nameValue = typeof name === 'string' ? name : '';
@@ -141,23 +121,19 @@ const Settings: React.FC<SettingsProps> = ({
   }, [user, dispatch]);
 
   const handleVerseToggle = () => {
-    displayQuoteOrBible("bible");
     if (quoteOrBible === "bible") {
-      displayQuoteOrBible("");
-      localStorage.removeItem("showQuoteOrBible");
+      dispatch(setQuoteOrBible(""));
       return;
     }
-    localStorage.setItem("showQuoteOrBible", "bible");
+    dispatch(setQuoteOrBible("bible"));
   };
 
   const handleQuoteToggle = () => {
-    displayQuoteOrBible("quote");
     if (quoteOrBible === "quote") {
-      displayQuoteOrBible("");
-      localStorage.removeItem("showQuoteOrBible");
+      dispatch(setQuoteOrBible(""));
       return;
     }
-    localStorage.setItem("showQuoteOrBible", "quote");
+    dispatch(setQuoteOrBible("quote"));
   };
 
   const handleSave = async () => {
@@ -342,7 +318,7 @@ const Settings: React.FC<SettingsProps> = ({
                                   type="checkbox"
                                   id="toggleCover"
                                   className="hidden"
-                                  onChange={() => togglePlannerCover(!plannerCover)}
+                                  onChange={() => dispatch(setPlannerCover(!plannerCover))}
                                   checked={plannerCover}
                                 />
                                 <label
@@ -452,8 +428,9 @@ const Settings: React.FC<SettingsProps> = ({
 
                       {plannerSettingsOpen && (
                         <div className="ml-[30px] animate-[scale-in-ver-top_0.5s_cubic-bezier(0.23,1,0.32,1)_both]">
-                          {Object.keys(plannerToggles).map((key, index) => {
+                          {(Object.keys(plannerToggles) as Array<keyof PlannerToggles>).map((key, index) => {
                             if (key === "dailyTodo") return null;
+                            const toggle = plannerToggles[key];
                             return (
                               <div
                                 key={index}
@@ -462,29 +439,32 @@ const Settings: React.FC<SettingsProps> = ({
                                 <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
                                 <div className="flex justify-between w-full items-center my-3">
                                   <span className="text-sm">
-                                    {plannerToggles[key].text}
+                                    {toggle.text}
                                   </span>
                                   <div className="flex">
                                     <input
                                       type="checkbox"
-                                      id={plannerToggles[key].text}
+                                      id={toggle.text}
                                       className="hidden"
+                                      checked={toggle.value}
                                       onChange={() => {
-                                        plannerToggles[key].value =
-                                          !plannerToggles[key].value;
-                                        setPlannerToggles({ ...plannerToggles });
+                                        const updatedToggles = { ...plannerToggles };
+                                        updatedToggles[key] = {
+                                          ...updatedToggles[key],
+                                          value: !updatedToggles[key].value
+                                        };
+                                        dispatch(setPlannerToggles(updatedToggles));
                                       }}
-                                      checked={plannerToggles[key].value}
                                     />
                                     <label
-                                      htmlFor={plannerToggles[key].text}
-                                      className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${plannerToggles[key].value
+                                      htmlFor={toggle.text}
+                                      className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${toggle.value
                                         ? "bg-[#ffefef] border border-[#ffbfbf]"
                                         : "bg-[#f4f4f4] border border-[#e5e5e5]"
                                         }`}
                                     >
                                       <span
-                                        className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${plannerToggles[key].value
+                                        className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${toggle.value
                                           ? "left-[54px] bg-[#e765ff]"
                                           : "left-[4px] bg-black/15"
                                           }`}
@@ -521,10 +501,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={displayTime}
-                      onChange={() => {
-                        toggleDisplayTime(!displayTime);
-                        localStorage.setItem("showTime", JSON.stringify(!displayTime));
-                      }}
+                      onChange={() => dispatch(setDisplayTime(!displayTime))}
                       name="Time"
                       id="toggleTime"
                       dotColor="lightBlue"
@@ -533,10 +510,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={displayWeather}
-                      onChange={() => {
-                        toggleDisplayWeather(!displayWeather);
-                        localStorage.setItem("showWeather", JSON.stringify(!displayWeather));
-                      }}
+                      onChange={() => dispatch(setDisplayWeather(!displayWeather))}
                       name="Weather"
                       id="toggleWeather"
                       dotColor="blue"
@@ -545,13 +519,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={twentyFourHours}
-                      onChange={() => {
-                        toggleTwentyFourHours(!twentyFourHours);
-                        localStorage.setItem(
-                          "twentyFourHours",
-                          JSON.stringify(!twentyFourHours)
-                        );
-                      }}
+                      onChange={() => dispatch(setTwentyFourHours(!twentyFourHours))}
                       name="24HR or 12HR"
                       id="toggleTwentyFour"
                       dotColor="green"
@@ -560,10 +528,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={displayQuestion}
-                      onChange={() => {
-                        toggleDisplayQuestion(!displayQuestion);
-                        localStorage.setItem("showQuestion", JSON.stringify(!displayQuestion));
-                      }}
+                      onChange={() => dispatch(setDisplayQuestion(!displayQuestion))}
                       name="Daily Bliss"
                       id="toggleQuestions"
                       dotColor="pink"
@@ -572,10 +537,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={gamification}
-                      onChange={() => {
-                        toggleGamification(!gamification);
-                        localStorage.setItem("gamification", JSON.stringify(!gamification));
-                      }}
+                      onChange={() => dispatch(setGamification(!gamification))}
                       name="Farm"
                       id="gamificationSwitch"
                       dotColor="blue"
@@ -584,13 +546,7 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <ToggleSwitch
                       checked={autoPushToTomorrow}
-                      onChange={() => {
-                        toggleAutoPushToTomorrow(!autoPushToTomorrow);
-                        localStorage.setItem(
-                          "autoPushToTomorrow",
-                          JSON.stringify(!autoPushToTomorrow)
-                        );
-                      }}
+                      onChange={() => dispatch(setAutoPushToTomorrow(!autoPushToTomorrow))}
                       name="Auto push to tomorrow"
                       id="autoPushToTomorrow"
                       dotColor="green"

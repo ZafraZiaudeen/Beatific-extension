@@ -6,7 +6,7 @@ import {
 import "react-circular-progressbar/dist/styles.css";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { fetchGamification } from "@/actions/gamificationAction";
-import { initializeFromLocalStorage } from "@/api/slices/gamificationSlice";
+import { initializeFromLocalStorage } from "@/slices/gamificationSlice";
 
 import DefaultClose from "@/assets/images/defaultClose.svg?react";
 import Rake from "@/assets/images/levels/rake.svg?react";
@@ -39,17 +39,6 @@ import treeLevel3 from "@/assets/images/tree/level3.png";
 import treeLevel4 from "@/assets/images/tree/level4.png";
 import treeLevel5 from "@/assets/images/tree/level5.png";
 
-interface PlannerToggleValue {
-  text: string;
-  value: boolean;
-}
-
-interface GamificationProps {
-  togglePlanner: () => void;
-  plannerVisible: boolean;
-  plannerToggles: Record<string, PlannerToggleValue>;
-}
-
 interface DailyLevel {
   level: number;
   points: number;
@@ -61,7 +50,7 @@ interface DailyLevel {
   lineWidth: string;
 }
 
-export default function Gamification(_props: GamificationProps) {
+export default function Gamification() {
   const dispatch = useAppDispatch();
   const { points, progress } = useAppSelector((state) => state.gamification);
   

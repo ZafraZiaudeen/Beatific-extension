@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { setFieldValue, setFieldError } from "@/api/slices/formSlice";
+import { setFieldValue, setFieldError } from "@/slices/formSlice";
 
 interface SettingsInputFieldProps {
     form: string;

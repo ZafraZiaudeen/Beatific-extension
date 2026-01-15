@@ -10,7 +10,7 @@ import {
   setSelectedTheme as setThemeAction,
   setCurrentDate,
   goToToday as goToTodayAction,
-} from "@/api/slices/plannerSlice";
+} from "@/slices/plannerSlice";
 import {
   fetchTodayPlanner,
   fetchPlannerByDate,
@@ -41,18 +41,12 @@ import colorThemes, { type ColorTheme } from "../../../constants/themes";
 import { years, monthNames } from "../../../constants/dates";
 
 interface PlanUIProps {
-  visible?: boolean;
   togglePlan?: () => void;
-  animation?: boolean;
-  plannerCover?: boolean;
   plannerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
-  visible = true,
   togglePlan = () => { },
-  animation = false,
-  plannerCover = true,
   plannerRef: externalRef,
 }, _ref) => {
   const dispatch = useAppDispatch();
@@ -62,6 +56,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   const reduxTheme = useAppSelector((state) => state.planner.selectedTheme);
   const isToday = useAppSelector((state) => state.planner.isToday);
   const currentDate = useAppSelector((state) => state.planner.currentDate);
+  
+  // Get UI state from Redux
+  const visible = useAppSelector((state) => state.ui.planner.visible);
+  const animation = useAppSelector((state) => state.ui.planner.animation);
+  const plannerCover = useAppSelector((state) => state.settings.plannerCover);
 
   const safeAnimationData = useMemo(
     () => JSON.parse(JSON.stringify(animationData)),

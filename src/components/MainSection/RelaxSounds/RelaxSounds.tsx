@@ -14,15 +14,18 @@ import {
   SOUND_COLORS,
   AUDIO_SOURCES,
 } from "@/constants/relaxSoundsConstants";
+import { useAppSelector } from "@/api/hooks";
 
 interface RelaxSoundsProps {
-  buttonFaded: boolean;
-  isOpen: boolean;
   onToggle: () => void;
-  plannerVisible?: boolean;
 }
 
-const RelaxSounds: React.FC<RelaxSoundsProps> = ({ buttonFaded, isOpen, onToggle, plannerVisible }) => {
+const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle }) => {
+  // Get state from Redux
+  const buttonFaded = useAppSelector((state) => state.ui.faded);
+  const isOpen = useAppSelector((state) => state.ui.relaxSounds.visible);
+  const plannerVisible = useAppSelector((state) => state.ui.planner.visible);
+
   const {
     volumes,
     adjustVolume,
