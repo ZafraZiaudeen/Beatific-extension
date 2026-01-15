@@ -5,6 +5,7 @@ import relaxSoundsReducer from "./slices/relaxSoundsSlice";
 import dailyQuestionReducer from "./slices/dailyQuestionSlice";
 import plannerReducer from "./slices/plannerSlice";
 import uiReducer from "./slices/uiSlice";
+import gamificationReducer from "./slices/gamificationSlice";
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     dailyQuestion: dailyQuestionReducer,
     planner: plannerReducer,
     ui: uiReducer,
+    gamification: gamificationReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

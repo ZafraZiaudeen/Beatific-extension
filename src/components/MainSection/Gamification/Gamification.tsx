@@ -4,6 +4,9 @@ import {
   buildStyles,
 } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
+import { useAppDispatch, useAppSelector } from "@/api/hooks";
+import { fetchGamification } from "@/actions/gamificationAction";
+import { initializeFromLocalStorage } from "@/api/slices/gamificationSlice";
 
 import DefaultClose from "@/assets/images/defaultClose.svg?react";
 import Rake from "@/assets/images/levels/rake.svg?react";
@@ -59,10 +62,11 @@ interface DailyLevel {
 }
 
 export default function Gamification(_props: GamificationProps) {
+  const dispatch = useAppDispatch();
+  const { points, progress } = useAppSelector((state) => state.gamification);
+  
   const total = 30;
   const difference = 16.6;
-  const [points, setPoints] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
 
   const dailyLevels: DailyLevel[] = useMemo(() => [
@@ -183,22 +187,23 @@ export default function Gamification(_props: GamificationProps) {
   }, [dailyLevels, progress]);
 
   useEffect(() => {
-    const handleGetPoints = () => {
-      const today = new Date().toISOString().split("T")[0];
-      const storedPoints = localStorage.getItem(`gamification-points-${today}`);
-      const pointsToday = storedPoints ? parseInt(storedPoints) : 3;
-      setPoints(pointsToday);
-      setProgress((pointsToday / total) * 100);
-    };
+    // Initialize from local storage first
+    dispatch(initializeFromLocalStorage());
+    
+    // Then try to fetch from server
+    dispatch(fetchGamification());
 
-    handleGetPoints();
+    const handleGetPoints = () => {
+      // Reinitialize when toggles are saved
+      dispatch(initializeFromLocalStorage());
+    };
 
     window.addEventListener("togglesSaved", handleGetPoints);
 
     return () => {
       window.removeEventListener("togglesSaved", handleGetPoints);
     };
-  }, []);
+  }, [dispatch]);
 
   const handleClick = useCallback(() => {
     if (open) return;

@@ -183,3 +183,35 @@ export interface SavePlannerRequest {
   date: string;
   planData: Partial<PlannerData>;
 }
+
+// Gamification Types
+export interface GamificationDailyProgress {
+  plannerFieldsFilled: number;
+  dailyQuestionAnswered: boolean;
+}
+
+export interface GamificationData {
+  points: number;
+  level: number;
+  streak: number;
+  lastActivityDate: string | null;
+  dailyProgress: GamificationDailyProgress;
+}
+
+export interface GamificationResponse {
+  gamification: GamificationData;
+  message?: string;
+}
+
+export interface GamificationState {
+  points: number;
+  level: number;
+  streak: number;
+  progress: number;
+  lastActivityDate: string | null;
+  dailyProgress: GamificationDailyProgress;
+  loading: boolean;
+  syncing: boolean;
+  error: string | null;
+  lastSyncDate: string | null;
+}
