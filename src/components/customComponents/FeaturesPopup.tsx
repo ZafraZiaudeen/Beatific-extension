@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/api/store";
 import { updateFeaturesPopup } from "@/api/slices/uiSlice";
 
-// Settings Icon
 const SettingsIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -30,7 +29,6 @@ const SettingsIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// Music Icon
 const MusicIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -52,7 +50,6 @@ const MusicIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// Chat Icon
 const ChatIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -72,7 +69,6 @@ const ChatIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// Planner Icon
 const PlannerIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -120,7 +116,6 @@ const PlannerIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// Next Icon (Arrow)
 const NextIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -140,7 +135,6 @@ const NextIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-// Tail SVG for popup arrow
 const TailIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     className={className}
@@ -300,9 +294,7 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
         {data.text}
       </span>
 
-      {/* Button container */}
       <div className="flex justify-between items-center w-full">
-        {/* Previous button wrapper */}
         <div className="flex justify-start min-w-[30px] h-[30px]">
           {featuresPopupState.step !== 1 && (
             <button
@@ -315,7 +307,6 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
           )}
         </div>
 
-        {/* Dots indicator */}
         <div className="flex gap-[5px] absolute left-1/2 bottom-[22px] -translate-x-1/2">
           {[1, 2, 3, 4].map((step) => (
             <div
@@ -328,7 +319,6 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
           ))}
         </div>
 
-        {/* Next button wrapper */}
         <div className="flex justify-end min-w-[30px] h-[30px]">
           {featuresPopupState.step !== 4 ? (
             <button
@@ -351,7 +341,6 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
         </div>
       </div>
 
-      {/* Tail arrow */}
       <TailIcon 
         className={`
           absolute w-5 h-5 text-[#141313f2]

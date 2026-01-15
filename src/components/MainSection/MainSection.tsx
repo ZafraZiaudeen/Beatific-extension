@@ -10,12 +10,11 @@ import WeatherTime from "./WeatherTime/WeatherTime";
 import QuoteOrBible from "./QuoteOrBible/QuoteOrBible";
 import RelaxSounds from "./RelaxSounds/RelaxSounds";
 import Chat from "./Chat/Chat";
-import LearnPopup from "./LearnPopup/LearnPopup";
-import LabelPopup from "./LabelPopup/LabelPopup";
-import FeaturesPopup from "./FeaturesPopup/FeaturesPopup";
+import LearnPopup from "../customComponents/LearnPopup";
+import LabelPopup from "../customComponents/LabelPopup";
+import FeaturesPopup from "../customComponents/FeaturesPopup";
 import Gamification from "./Gamification/Gamification";
 
-// Assets
 import spacemanAnimation from "@/assets/spaceman.json";
 import type { User, DailyQuestionResponse } from "@/api/types";
 import { RootState } from "@/api/store";
