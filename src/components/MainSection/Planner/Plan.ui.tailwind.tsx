@@ -1,8 +1,21 @@
-import { useState, useRef, forwardRef, useMemo } from "react";
+import { useState, useRef, forwardRef, useMemo, useEffect } from "react";
 import Lottie from "lottie-react";
 import * as animationData from "../../../assets/images/fireworks.json";
 
 import LottieErrorBoundary from "../../ErrorBoundary/LottieErrorBoundary";
+import { useAppDispatch, useAppSelector } from "@/api/hooks";
+import {
+  initializePlanner,
+  updatePlanDataField,
+  setSelectedTheme as setThemeAction,
+  setCurrentDate,
+  goToToday as goToTodayAction,
+} from "@/api/slices/plannerSlice";
+import {
+  fetchTodayPlanner,
+  fetchPlannerByDate,
+  updatePlannerField,
+} from "@/actions/plannerAction";
 
 import plan from "@/assets/images/plan.svg";
 import TodayIconNew from "../../../assets/images/goToTodayNew.svg?react";
@@ -27,13 +40,6 @@ import DatePickerUI from "./plannerComponents/DatePicker.ui.tailwind";
 import colorThemes, { type ColorTheme } from "../../../constants/themes";
 import { years, monthNames } from "../../../constants/dates";
 
-// Types
-interface Todo {
-  _id: string;
-  text: string;
-  checked: boolean;
-}
-
 interface PlanUIProps {
   visible?: boolean;
   togglePlan?: () => void;
@@ -42,57 +48,6 @@ interface PlanUIProps {
   plannerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-// Empty initial data with placeholder lines - will be populated from backend or user input
-const INITIAL_PLAN_DATA = {
-  mainThreeTodo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
-  ] as Todo[],
-  dailyToDo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
-  ] as Todo[],
-  excitedAbout: "",
-  sleep: { hours: "", mood: "" },
-  dreamsJournal: "",
-  breakfast: [{ meal: "", calories: "" }],
-  lunch: [{ meal: "", calories: "" }],
-  dinner: [{ meal: "", calories: "" }],
-  waterLevel: 0,
-  exercise: false,
-  meditation: false,
-  relaxation: false,
-  happyScale: "",
-  happyMoment: "",
-  gratefulFor: "",
-  dailyQuestion: {
-    question: "",
-    answer: "",
-  },
-};
-
-const DEFAULT_TOGGLES = {
-  excitedAbout: { value: true },
-  sleep: { value: true },
-  sleepMood: { value: true },
-  dreamsJournal: { value: true },
-  mainThreeTodo: { value: true },
-  dailyTodo: { value: true },
-  breakfast: { value: true },
-  lunch: { value: true },
-  dinner: { value: true },
-  water: { value: true },
-  exercise: { value: true },
-  meditaion: { value: true },
-  relaxation: { value: true },
-  todayHappyScale: { value: true },
-  todayHappyMoment: { value: true },
-  todayQuestion: { value: true },
-  tonightGrateful: { value: true },
-};
-
 const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   visible = true,
   togglePlan = () => { },
@@ -100,19 +55,28 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   plannerCover = true,
   plannerRef: externalRef,
 }, _ref) => {
+  const dispatch = useAppDispatch();
+  
+  const planData = useAppSelector((state) => state.planner.planData);
+  const plannerToggles = useAppSelector((state) => state.planner.plannerToggles);
+  const reduxTheme = useAppSelector((state) => state.planner.selectedTheme);
+  const isToday = useAppSelector((state) => state.planner.isToday);
+  const currentDate = useAppSelector((state) => state.planner.currentDate);
+
   const safeAnimationData = useMemo(
     () => JSON.parse(JSON.stringify(animationData)),
     []
   );
 
-  const [planData, setPlanData] = useState(INITIAL_PLAN_DATA);
-  const [plannerToggles] = useState(DEFAULT_TOGGLES);
-  const [selectedTheme, setSelectedTheme] = useState<ColorTheme>(colorThemes[0] as ColorTheme);
-  const [isToday, setIsToday] = useState(true);
   const [fetchingPlanner, setFetchingPlanner] = useState(false);
   const [isLoop, setIsLoop] = useState(false);
   const [isDailyLoop, setIsDailyLoop] = useState(false);
   const [isFire, setIsFire] = useState(false);
+
+  const selectedTheme = useMemo(() => {
+    const theme = colorThemes.find((t) => t.name === reduxTheme);
+    return theme || colorThemes[0];
+  }, [reduxTheme]);
 
   const plannerRef = useRef<HTMLDivElement>(null);
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
@@ -135,22 +99,27 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     Jul: 31, Aug: 31, Sep: 30, Oct: 31, Nov: 30, Dec: 31,
   };
 
+  // Initialize planner on mount
+  useEffect(() => {
+    dispatch(initializePlanner());
+    dispatch(fetchTodayPlanner());
+  }, [dispatch]);
+
+  useEffect(() => {
+    setDateState(currentDate);
+    setCurrentDay(currentDate.day);
+    setCurrentMonth(currentDate.month);
+    setCurrentYear(currentDate.year);
+  }, [currentDate]);
+
   const changeTheme = (theme: ColorTheme) => {
-    setSelectedTheme({ ...theme });
+    dispatch(setThemeAction(theme.name));
   };
 
   const handleGoToToday = (e: React.MouseEvent) => {
     e.preventDefault();
-    const now = new Date();
-    setCurrentDay(now.getDate());
-    setCurrentMonth(monthNames[now.getMonth()]);
-    setCurrentYear(now.getFullYear());
-    setDateState({
-      day: now.getDate(),
-      month: monthNames[now.getMonth()],
-      year: now.getFullYear(),
-    });
-    setIsToday(true);
+    dispatch(goToTodayAction());
+    dispatch(fetchTodayPlanner());
   };
 
   const handleToggleButton = () => {
@@ -166,8 +135,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     setMobileCalendarOpen(!mobileCalendarOpen);
   };
 
-  const updatePlanField = (field: string, value: any) => {
-    setPlanData((prev) => ({ ...prev, [field]: value }));
+  const updatePlanField = (field: string, value: unknown) => {
+    dispatch(updatePlanDataField({ field: field as keyof typeof planData, value }));
+    
+    const dateStr = planData.date;
+    dispatch(updatePlannerField({ date: dateStr, field, value }));
   };
 
   const handleMainFireworks = () => {
@@ -184,15 +156,17 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     setTimeout(() => setIsDailyLoop(false), 1000);
   };
 
-  const handleDateChange = () => {
+  const handleDateChange = (day: number, month: string, year: number) => {
     setFetchingPlanner(true);
     
-    setTimeout(() => {
+    dispatch(setCurrentDate({ day, month, year }));
+    
+    const monthIndex = Array.from(monthNames).indexOf(month as typeof monthNames[number]);
+    const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    
+    dispatch(fetchPlannerByDate(dateStr)).finally(() => {
       setFetchingPlanner(false);
-      // Here you would typically fetch data for the new date
-      // For now, we just reset to initial state
-      setPlanData(INITIAL_PLAN_DATA);
-    }, 800);
+    });
   };
 
   const styles: Record<string, string> = {};
@@ -467,21 +441,20 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
             currentDay={currentDay}
             setCurrentDay={(day: number) => {
               setCurrentDay(day);
-              if (!isToday) handleDateChange();
+              if (!isToday) handleDateChange(day, currentMonth, currentYear);
             }}
             currentMonth={currentMonth}
             setCurrentMonth={(month: string) => {
               setCurrentMonth(month);
-              if (!isToday) handleDateChange();
+              if (!isToday) handleDateChange(currentDay, month, currentYear);
             }}
             currentYear={currentYear}
             setCurrentYear={(year: number) => {
               setCurrentYear(year);
-              if (!isToday) handleDateChange();
+              if (!isToday) handleDateChange(currentDay, currentMonth, year);
             }}
             monthNames={monthNames}
             years={years}
-            setIsToday={setIsToday}
             plannerCover={plannerCover}
             mobileVisible={mobileCalendarOpen}
           />

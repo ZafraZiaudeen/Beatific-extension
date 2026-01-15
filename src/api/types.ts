@@ -85,3 +85,94 @@ export interface DailyAnswerData {
   questionId?: string;
   date?: string;
 }
+
+// Planner Types
+export interface PlannerTodo {
+  _id: string;
+  text: string;
+  checked: boolean;
+}
+
+export interface PlannerMeal {
+  meal: string;
+  calories: string;
+}
+
+export interface PlannerSleep {
+  hours: string;
+  mood: string;
+}
+
+export interface PlannerDailyQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface PlannerData {
+  [key: string]: unknown;
+  _id?: string;
+  date: string;
+  mainThreeTodo: PlannerTodo[];
+  dailyToDo: PlannerTodo[];
+  excitedAbout: string;
+  sleep: PlannerSleep;
+  dreamsJournal: string;
+  breakfast: PlannerMeal[];
+  lunch: PlannerMeal[];
+  dinner: PlannerMeal[];
+  waterLevel: number;
+  exercise: boolean;
+  meditation: boolean;
+  relaxation: boolean;
+  happyScale: string;
+  happyMoment: string;
+  gratefulFor: string;
+  dailyQuestion: PlannerDailyQuestion;
+}
+
+export interface PlannerToggles {
+  [key: string]: { value: boolean } | undefined;
+  excitedAbout: { value: boolean };
+  sleep: { value: boolean };
+  sleepMood: { value: boolean };
+  dreamsJournal: { value: boolean };
+  mainThreeTodo: { value: boolean };
+  dailyTodo: { value: boolean };
+  breakfast: { value: boolean };
+  lunch: { value: boolean };
+  dinner: { value: boolean };
+  water: { value: boolean };
+  exercise: { value: boolean };
+  meditaion: { value: boolean };
+  relaxation: { value: boolean };
+  todayHappyScale: { value: boolean };
+  todayHappyMoment: { value: boolean };
+  todayQuestion: { value: boolean };
+  tonightGrateful: { value: boolean };
+}
+
+export interface PlannerState {
+  planData: PlannerData;
+  plannerToggles: PlannerToggles;
+  selectedTheme: string;
+  currentDate: {
+    day: number;
+    month: string;
+    year: number;
+  };
+  isToday: boolean;
+  loading: boolean;
+  saving: boolean;
+  error: string | null;
+  lastSyncDate: string | null;
+}
+
+export interface PlannerResponse {
+  planner: PlannerData;
+  message?: string;
+}
+
+export interface SavePlannerRequest {
+  date: string;
+  planData: Partial<PlannerData>;
+}

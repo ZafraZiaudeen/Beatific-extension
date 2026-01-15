@@ -3,6 +3,7 @@ import authReducer from "./slices/authSlice";
 import formReducer from "./slices/formSlice";
 import relaxSoundsReducer from "./slices/relaxSoundsSlice";
 import dailyQuestionReducer from "./slices/dailyQuestionSlice";
+import plannerReducer from "./slices/plannerSlice";
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     form: formReducer,
     relaxSounds: relaxSoundsReducer,
     dailyQuestion: dailyQuestionReducer,
+    planner: plannerReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

@@ -18,7 +18,7 @@ interface DatePickerUIProps {
   setCurrentYear: ((year: number) => void);
   monthNames: readonly string[];
   years: readonly number[];
-  setIsToday: (value: boolean) => void;
+  setIsToday?: (value: boolean) => void;
   plannerCover: boolean;
   mobileVisible?: boolean;
 }
@@ -59,7 +59,7 @@ export default function DatePickerUI({
       day === today.getDate() &&
       month === monthNames[today.getMonth()] &&
       year === today.getFullYear();
-    setIsToday(isToday);
+    setIsToday?.(isToday);
   };
 
   const handleDayClick = (day: number) => {
