@@ -2,6 +2,8 @@ import React, { useState, useRef } from "react";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
+import TrashIcon from "@/assets/images/trashIcon.svg?react";
+import PlusIcon from "@/assets/images/plusIcon.svg?react";
 
 interface DailyTodoUIProps {
   styles?: Record<string, string>;
@@ -18,42 +20,6 @@ interface DailyTodoUIProps {
     [key: string]: { value: boolean } | undefined;
   };
 }
-
-const Trash: React.FC<{ color: string }> = ({ color }) => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 20 20"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className="deleteIcon"
-  >
-    <path
-      d="M10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17Z"
-      fill={color || "white"}
-      stroke={color === "#000" ? "black" : "#888888"}
-      className="deleteIcon"
-    />
-    <path
-      d="M12.9602 7.04883L11.4824 8.52659"
-      stroke={color === "#000" ? "#fff" : "#000"}
-      strokeLinecap="round"
-      className="deleteIcon"
-    />
-    <path
-      d="M10.0034 10.002L7.04785 12.9575"
-      stroke={color === "#000" ? "#fff" : "#000"}
-      strokeLinecap="round"
-      className="deleteIcon"
-    />
-    <path
-      d="M7.0415 7.04492L12.9628 12.9662"
-      stroke={color === "#000" ? "#fff" : "#000"}
-      strokeLinecap="round"
-      className="deleteIcon"
-    />
-  </svg>
-);
 
 export default function DailyTodoUI({
   selectedTheme,
@@ -253,7 +219,7 @@ export default function DailyTodoUI({
                   onMouseLeave={() => setOnHover(false)}
                   className="deleteIcon absolute right-[10px] order-4 min-w-[23px] min-h-[23px] flex justify-center items-center rounded-full transition-all duration-300 ease-in-out bg-transparent opacity-0 group-hover:opacity-100 hover:scale-[1.2] [&>svg]:opacity-0 hover:[&>svg]:opacity-100 group-hover:[&>svg]:opacity-100"
                 >
-                  <Trash color={onHover ? "#000" : "#fff"} />
+                  <TrashIcon style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }} className="deleteIcon" />
                 </button>
                 <div
                   className="w-[13px] h-[18px] order-1 opacity-0 transition-all duration-300 ease-in-out cursor-grab group-hover:opacity-50 hover:opacity-100"
@@ -275,21 +241,7 @@ export default function DailyTodoUI({
             className="ml-[25px] bg-none h-[29px] flex items-center gap-[10px] addIcon hover:[&>span]:opacity-100"
             onClick={(e) => handleAddbutton(e)}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-[17px] w-[17px] stroke-white border border-black bg-black rounded-full addIcon"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                className="addIcon"
-              />
-            </svg>
+            <PlusIcon className="h-[17px] w-[17px] stroke-white border border-black bg-black rounded-full addIcon" />
             <span className="addIcon opacity-0">Add task</span>
           </button>
         </div>

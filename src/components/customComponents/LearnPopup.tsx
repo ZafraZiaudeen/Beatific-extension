@@ -2,39 +2,8 @@ import React, { useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/api/store";
 import { updateLearnerPopup } from "@/api/slices/uiSlice";
-
-const QuestionMarkIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-    <path
-      d="M12 17V17.01M12 14C12 11 15 11 15 9C15 7.5 13.68 6 12 6C10.52 6 9.4 6.93 9 8"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const TailIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    className={className}
-    width="20"
-    height="20"
-    viewBox="0 0 20 20"
-    fill="currentColor"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M0 0L20 0L20 20L0 0Z" />
-  </svg>
-);
+import QuestionMarkIcon from "@/assets/images/questionMarkIcon.svg?react";
+import TailIcon from "@/assets/images/tailIcon.svg?react";
 
 interface LearnPopupProps {
   customStyle?: React.CSSProperties;

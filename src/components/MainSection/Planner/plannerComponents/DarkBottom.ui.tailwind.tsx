@@ -5,15 +5,7 @@ import happy from "../../../../assets/images/happy.png";
 import sad from "../../../../assets/images/sad.png";
 import sadGif from "../../../../assets/images/sad.gif";
 import happyGif from "../../../../assets/images/happy.gif";
-
-const Moon = ({ fill, style }: { fill: string; style?: React.CSSProperties }) => (
-  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={style}>
-    <path
-      d="M7.5 0C3.36 0 0 3.36 0 7.5C0 11.64 3.36 15 7.5 15C11.64 15 15 11.64 15 7.5C15 3.36 11.64 0 7.5 0Z"
-      fill={fill}
-    />
-  </svg>
-);
+import MoonIcon from "@/assets/images/moonIcon.svg?react";
 
 interface DarkBottomUIProps {
   styles?: Record<string, string>;
@@ -138,8 +130,8 @@ export default function DarkBottomUI({
       {happinessScale && (
         <div className="mb-[71px] max-h-[83px] animate-scale-up-center" id="happinessScale">
           <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
-            {!moonColor && <Moon fill="white" style={{ opacity: 0 }} />}
-            {moonColor && <Moon fill="black" style={{ opacity: 0 }} />}
+            {!moonColor && <MoonIcon style={{ fill: "white", opacity: 0, width: "15px", height: "15px" }} />}
+            {moonColor && <MoonIcon style={{ fill: "black", opacity: 0, width: "15px", height: "15px" }} />}
             <span className="pl-5 tracking-[1px]">TODAY'S HAPPY SCALE</span>
             <button className="question-icon-btn max-md:hidden" id="doNotClose" />
           </div>

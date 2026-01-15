@@ -84,7 +84,6 @@ const Settings: React.FC<SettingsProps> = ({
   const dispatch = useAppDispatch();
   const { loading: authLoading } = useAppSelector((state) => state.auth);
 
-  // Get form values from Redux
   const name = useAppSelector((state) => state.form.forms.settings?.name);
   const nameValue = typeof name === 'string' ? name : '';
   const newPassword = useAppSelector((state) => state.form.forms.settings?.newPassword);
@@ -128,11 +127,9 @@ const Settings: React.FC<SettingsProps> = ({
   }, [visible]);
 
   useEffect(() => {
-    // Initialize Redux form with dummy test data
     dispatch(setFieldValue({ form: 'settings', name: 'name', value: 'test' }));
     dispatch(setFieldValue({ form: 'settings', name: 'email', value: 'test@gmail.com' }));
 
-    // If user data is available, use it instead
     if (user) {
       if (user.email) {
         dispatch(setFieldValue({ form: 'settings', name: 'email', value: user.email }));
@@ -167,9 +164,7 @@ const Settings: React.FC<SettingsProps> = ({
     setSaving(true);
 
     try {
-      // Validate and update password if new password is provided
       if (newPasswordValue) {
-        // Only require current password if new password is entered
         if (!currentPasswordValue) {
           alert("Current password is required to set a new password");
           setSaving(false);
@@ -196,12 +191,10 @@ const Settings: React.FC<SettingsProps> = ({
           return;
         }
 
-        // Clear password fields after successful update
         dispatch(setFieldValue({ form: 'settings', name: 'newPassword', value: '' }));
         dispatch(setFieldValue({ form: 'settings', name: 'currentPassword', value: '' }));
       }
 
-      // Update profile if name or DOB changed
       if (nameValue !== user?.name || dob.day || dob.month || dob.year) {
         const profileData: any = {};
 
@@ -237,7 +230,6 @@ const Settings: React.FC<SettingsProps> = ({
     try {
       await dispatch(logoutUser());
       dispatch(resetForm('settings'));
-      // Redirect will be handled by the parent component or router
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -274,7 +266,6 @@ const Settings: React.FC<SettingsProps> = ({
             }`}
           ref={settingsRef}
         >
-          {/* Tab Icons */}
           <div className="w-full flex items-center justify-around border-b border-black/15">
             <button
               onClick={() => setTab("settings")}
