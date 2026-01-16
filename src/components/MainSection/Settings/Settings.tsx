@@ -136,6 +136,15 @@ const Settings: React.FC<SettingsProps> = ({
     dispatch(setQuoteOrBible("quote"));
   };
 
+  const handlePlannerToggleChange = (key: keyof PlannerToggles) => {
+    const updatedToggles = { ...plannerToggles };
+    updatedToggles[key] = {
+      ...updatedToggles[key],
+      value: !updatedToggles[key].value
+    };
+    dispatch(setPlannerToggles(updatedToggles));
+  };
+
   const handleSave = async () => {
     setSaving(true);
 
@@ -447,14 +456,7 @@ const Settings: React.FC<SettingsProps> = ({
                                       id={toggle.text}
                                       className="hidden"
                                       checked={toggle.value}
-                                      onChange={() => {
-                                        const updatedToggles = { ...plannerToggles };
-                                        updatedToggles[key] = {
-                                          ...updatedToggles[key],
-                                          value: !updatedToggles[key].value
-                                        };
-                                        dispatch(setPlannerToggles(updatedToggles));
-                                      }}
+                                      onChange={() => handlePlannerToggleChange(key)}
                                     />
                                     <label
                                       htmlFor={toggle.text}

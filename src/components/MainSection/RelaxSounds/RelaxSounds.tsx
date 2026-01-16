@@ -18,9 +18,10 @@ import { useAppSelector } from "@/api/hooks";
 
 interface RelaxSoundsProps {
   onToggle: () => void;
+  relaxSoundsRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle }) => {
+const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle, relaxSoundsRef }) => {
   // Get state from Redux
   const buttonFaded = useAppSelector((state) => state.ui.faded);
   const isOpen = useAppSelector((state) => state.ui.relaxSounds.visible);
@@ -34,7 +35,6 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle }) => {
   } = useRelaxSounds();
 
   const popupRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   // Audio players for each sound
   const { audioRef: thunderAudioRef } = useAudioPlayer({
@@ -92,7 +92,7 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle }) => {
       />
 
       <div
-        ref={containerRef}
+        ref={relaxSoundsRef}
         className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"} ${plannerVisible ? 'max-md:hidden' : ''}`}
         style={{ transition: "0.3s" }}
       >

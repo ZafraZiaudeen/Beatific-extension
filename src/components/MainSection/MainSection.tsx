@@ -27,6 +27,7 @@ import {
   closePlanner,
   toggleChatVisible,
   toggleRelaxSoundsVisible,
+  closeAllPanels,
 } from "@/slices/uiSlice";
 
 interface MainSectionProps {
@@ -76,6 +77,7 @@ const MainSection: React.FC<MainSectionProps> = ({
   const settingsRef = useRef<HTMLDivElement>(null);
   const plannerRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
+  const relaxSoundsRef = useRef<HTMLDivElement>(null);
   const settingsBtnRef = useRef<HTMLDivElement>(null);
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
   const resendText = useRef<HTMLSpanElement>(null);
@@ -118,6 +120,7 @@ const MainSection: React.FC<MainSectionProps> = ({
   const closeIfOutside = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
 
+    // Don't close if clicking on specific interactive elements
     if (
       target.classList.contains("deleteIcon") ||
       target.classList.contains("addIcon") ||
@@ -129,29 +132,31 @@ const MainSection: React.FC<MainSectionProps> = ({
       return;
     }
 
+    // Don't close if clicking inside gamification
     const gamificationContainer = document.querySelector("#gamification");
     if (gamificationContainer && gamificationContainer.contains(target)) return;
 
-    if (plannerBtnRef.current && settingsBtnRef.current) {
-      if (
-        plannerBtnRef.current.contains(target) ||
-        settingsBtnRef.current.contains(target)
-      ) {
-        return;
-      }
-
-      if (
-        (plannerRef.current && plannerRef.current.contains(target)) ||
-        (settingsRef.current && settingsRef.current.contains(target)) ||
-        (chatRef.current && chatRef.current.contains(target))
-      ) {
-        return;
-      }
-
-      if (settingsVisible) toggleSettings();
-      if (plannerVisible) togglePlanner();
+    // Don't close if clicking on toggle buttons
+    if (
+      (plannerBtnRef.current && plannerBtnRef.current.contains(target)) ||
+      (settingsBtnRef.current && settingsBtnRef.current.contains(target))
+    ) {
+      return;
     }
-  }, [settingsVisible, plannerVisible, toggleSettings, togglePlanner]);
+
+    // Don't close if clicking inside any panel
+    if (
+      (plannerRef.current && plannerRef.current.contains(target)) ||
+      (settingsRef.current && settingsRef.current.contains(target)) ||
+      (chatRef.current && chatRef.current.contains(target)) ||
+      (relaxSoundsRef.current && relaxSoundsRef.current.contains(target))
+    ) {
+      return;
+    }
+
+    // Close all panels when clicking outside
+    dispatch(closeAllPanels());
+  }, [dispatch]);
 
   useEffect(() => {
     let timer: number;
@@ -178,7 +183,7 @@ const MainSection: React.FC<MainSectionProps> = ({
     return () => {
       window.removeEventListener("click", handleClick);
     };
-  }, [settingsVisible, plannerVisible, chatVisible, closeIfOutside]);
+  }, [closeIfOutside]);
 
   useEffect(() => {
     const hide = () => {
@@ -284,6 +289,7 @@ const MainSection: React.FC<MainSectionProps> = ({
 
       <RelaxSounds
         onToggle={toggleRelaxSounds}
+        relaxSoundsRef={relaxSoundsRef}
       />
 
       <Chat

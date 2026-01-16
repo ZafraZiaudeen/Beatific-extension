@@ -143,8 +143,6 @@ const uiSlice = createSlice({
       if (state.settings.visible) {
         state.settings.animation = false;
       } else {
-        state.chatVisible = false;
-        state.relaxSounds.visible = false;
         state.settings.animation = true;
         state.settings.visible = true;
       }
@@ -166,26 +164,18 @@ const uiSlice = createSlice({
       state.planner.animation = false;
     },
     toggleChatVisible: (state) => {
-      if (state.chatVisible) {
-        state.chatVisible = false;
-      } else {
-        state.relaxSounds.visible = false;
-        if (state.settings.visible) {
-          state.settings.animation = false;
-        }
-        state.chatVisible = true;
-      }
+      state.chatVisible = !state.chatVisible;
     },
     toggleRelaxSoundsVisible: (state) => {
-      if (state.relaxSounds.visible) {
-        state.relaxSounds.visible = false;
-      } else {
-        state.chatVisible = false;
-        if (state.settings.visible) {
-          state.settings.animation = false;
-        }
-        state.relaxSounds.visible = true;
-      }
+      state.relaxSounds.visible = !state.relaxSounds.visible;
+    },
+    closeAllPanels: (state) => {
+      state.chatVisible = false;
+      state.relaxSounds.visible = false;
+      state.settings.visible = false;
+      state.settings.animation = false;
+      state.planner.visible = false;
+      state.planner.animation = false;
     },
   },
 });
@@ -208,6 +198,7 @@ export const {
   closePlanner,
   toggleChatVisible,
   toggleRelaxSoundsVisible,
+  closeAllPanels,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;
