@@ -1,12 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import {
-    fetchPlannerByDateApi,
-    fetchTodayPlannerApi,
-    savePlannerApi,
-    updatePlannerFieldApi,
-    getLocalPlannerData,
-    saveLocalPlannerData,
-} from "../api/plannerApi";
+import PlannerApi from "../api/plannerApi";
 import type { PlannerData, PlannerResponse, ApiError } from "@/api/types";
 import { serializeError } from "@/utils/errorSerializer";
 
@@ -16,11 +9,11 @@ export const fetchTodayPlanner = createAsyncThunk<
     { rejectValue: ApiError }
 >("planner/fetchToday", async (_, { rejectWithValue }) => {
     try {
-        const data = await fetchTodayPlannerApi();
+        const data = await PlannerApi.fetchToday();
         return data;
     } catch (error) {
-       const today = new Date().toISOString().split("T")[0] as string;
-        const localData = getLocalPlannerData(today);
+        const today = new Date().toISOString().split("T")[0] as string;
+        const localData = PlannerApi.getLocalData(today);
         if (localData) {
             return { planner: localData, message: "Loaded from local storage" };
         }
@@ -34,10 +27,10 @@ export const fetchPlannerByDate = createAsyncThunk<
     { rejectValue: ApiError }
 >("planner/fetchByDate", async (date, { rejectWithValue }) => {
     try {
-        const data = await fetchPlannerByDateApi(date);
+        const data = await PlannerApi.fetchByDate(date);
         return data;
     } catch (error) {
-        const localData = getLocalPlannerData(date);
+        const localData = PlannerApi.getLocalData(date);
         if (localData) {
             return { planner: localData, message: "Loaded from local storage" };
         }
@@ -52,15 +45,15 @@ export const savePlanner = createAsyncThunk<
     { rejectValue: ApiError }
 >("planner/save", async ({ date, planData }, { rejectWithValue }) => {
     try {
-        const existingLocal = getLocalPlannerData(date);
+        const existingLocal = PlannerApi.getLocalData(date);
         const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
-        saveLocalPlannerData(date, mergedData);
+        PlannerApi.saveLocalData(date, mergedData);
 
-        const data = await savePlannerApi(date, planData);
+        const data = await PlannerApi.save(date, planData);
         return data;
     } catch (error) {
         console.warn("Failed to sync planner to API, saved locally:", error);
-        const localData = getLocalPlannerData(date);
+        const localData = PlannerApi.getLocalData(date);
         if (localData) {
             return { planner: localData, message: "Saved locally (offline)" };
         }
@@ -75,15 +68,15 @@ export const updatePlannerField = createAsyncThunk<
     { rejectValue: ApiError }
 >("planner/updateField", async ({ date, field, value }, { rejectWithValue }) => {
     try {
-        const existingLocal = getLocalPlannerData(date) || {} as PlannerData;
+        const existingLocal = PlannerApi.getLocalData(date) || {} as PlannerData;
         Object.assign(existingLocal, { [field]: value });
-        saveLocalPlannerData(date, existingLocal);
+        PlannerApi.saveLocalData(date, existingLocal);
 
-        const data = await updatePlannerFieldApi(date, field, value);
+        const data = await PlannerApi.updateField(date, field, value);
         return data;
     } catch (error) {
         console.warn("Failed to sync field update to API, saved locally:", error);
-        const localData = getLocalPlannerData(date);
+        const localData = PlannerApi.getLocalData(date);
         if (localData) {
             return { planner: localData, message: "Updated locally (offline)" };
         }
@@ -97,15 +90,15 @@ export const autoSavePlanner = createAsyncThunk<
     { rejectValue: ApiError }
 >("planner/autoSave", async ({ date, planData }, { rejectWithValue }) => {
     try {
-        const existingLocal = getLocalPlannerData(date);
+        const existingLocal = PlannerApi.getLocalData(date);
         const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
-        saveLocalPlannerData(date, mergedData);
+        PlannerApi.saveLocalData(date, mergedData);
 
-        const data = await savePlannerApi(date, planData);
+        const data = await PlannerApi.save(date, planData);
         return data;
     } catch (error) {
         console.warn("Auto-save to API failed, data preserved locally");
-        const localData = getLocalPlannerData(date);
+        const localData = PlannerApi.getLocalData(date);
         if (localData) {
             return { planner: localData, message: "Auto-saved locally" };
         }

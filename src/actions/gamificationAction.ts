@@ -1,10 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import {
-    fetchGamificationApi,
-    updateGamificationPointsApi,
-    syncGamificationApi,
-    getLocalGamificationData,
-    saveLocalGamificationData,
+import GamificationApi, {
     type GamificationData,
     type GamificationResponse,
 } from "../api/gamificationApi";
@@ -29,11 +24,11 @@ export const fetchGamification = createAsyncThunk<
     const targetDate = date || new Date().toISOString().split("T")[0] as string;
     
     try {
-        const data = await fetchGamificationApi(targetDate);
+        const data = await GamificationApi.fetch(targetDate);
         return data;
     } catch {
         // Fallback to local storage
-        const localData = getLocalGamificationData(targetDate);
+        const localData = GamificationApi.getLocalData(targetDate);
         if (localData) {
             return { gamification: localData, message: "Loaded from local storage" };
         }
@@ -52,7 +47,7 @@ export const addPlannerPoints = createAsyncThunk<
 >("gamification/addPlannerPoints", async ({ hasValue }) => {
     const today = new Date().toISOString().split("T")[0] as string;
     
-    let currentData = getLocalGamificationData(today) || getDefaultGamificationData();
+    let currentData = GamificationApi.getLocalData(today) || getDefaultGamificationData();
     const pointsToAdd = hasValue ? 1 : 0;
     
     if (pointsToAdd > 0) {
@@ -68,13 +63,13 @@ export const addPlannerPoints = createAsyncThunk<
         
         currentData.level = calculateLevel(currentData.points);
         
-        saveLocalGamificationData(today, currentData);
+        GamificationApi.saveLocalData(today, currentData);
         
         window.dispatchEvent(new CustomEvent("togglesSaved"));
     }
     
     try {
-        const response = await updateGamificationPointsApi({
+        const response = await GamificationApi.updatePoints({
             points: pointsToAdd,
             source: "planner",
             date: today,
@@ -93,7 +88,7 @@ export const addDailyQuestionPoints = createAsyncThunk<
 >("gamification/addDailyQuestionPoints", async ({ answer }) => {
     const today = new Date().toISOString().split("T")[0] as string;
     
-    let currentData = getLocalGamificationData(today) || getDefaultGamificationData();
+    let currentData = GamificationApi.getLocalData(today) || getDefaultGamificationData();
     
     const shouldAwardPoints = answer.trim().length > 0 && !currentData.dailyProgress.dailyQuestionAnswered;
     const pointsToAdd = shouldAwardPoints ? 3 : 0; 
@@ -111,13 +106,13 @@ export const addDailyQuestionPoints = createAsyncThunk<
         
         currentData.level = calculateLevel(currentData.points);
         
-        saveLocalGamificationData(today, currentData);
+        GamificationApi.saveLocalData(today, currentData);
         
         window.dispatchEvent(new CustomEvent("togglesSaved"));
     }
     
     try {
-        const response = await updateGamificationPointsApi({
+        const response = await GamificationApi.updatePoints({
             points: pointsToAdd,
             source: "dailyQuestion",
             date: today,
@@ -135,7 +130,7 @@ export const syncGamification = createAsyncThunk<
     { rejectValue: ApiError }
 >("gamification/sync", async () => {
     const today = new Date().toISOString().split("T")[0] as string;
-    const localData = getLocalGamificationData(today);
+    const localData = GamificationApi.getLocalData(today);
     
     if (!localData) {
         return {
@@ -145,7 +140,7 @@ export const syncGamification = createAsyncThunk<
     }
     
     try {
-        const response = await syncGamificationApi(today, localData);
+        const response = await GamificationApi.sync(today, localData);
         return response;
     } catch (error) {
         console.warn("Failed to sync gamification to API:", error);
@@ -161,7 +156,7 @@ export const resetDailyProgress = createAsyncThunk<
     const today = new Date().toISOString().split("T")[0] as string;
     
     const defaultData = getDefaultGamificationData();
-    saveLocalGamificationData(today, defaultData);
+    GamificationApi.saveLocalData(today, defaultData);
     
     return { gamification: defaultData, message: "Daily progress reset" };
 });

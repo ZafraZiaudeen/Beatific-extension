@@ -1,79 +1,68 @@
+import Api from "./api";
 import type {
     UpdateProfileCredentials,
     UpdatePasswordCredentials,
     UpdateProfileResponse,
     UpdatePasswordResponse,
-    ApiError,
 } from "./types";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+const SettingsApi = {
+    updateProfile: async (credentials: UpdateProfileCredentials): Promise<UpdateProfileResponse> => {
+        const url = "/users/me";
+        const method = "PUT";
 
-export const updateProfileApi = async (
-    credentials: UpdateProfileCredentials
-): Promise<UpdateProfileResponse> => {
-    try {
-        const token = localStorage.getItem("authToken");
-
-        const response = await fetch(`${API_BASE_URL}/user/profile`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: JSON.stringify(credentials),
+        const response = await Api.request<{ _id: string; name: string; email: string }>({
+            url,
+            method,
+            data: credentials,
         });
 
-        if (!response.ok) {
-            const error = await response.json();
-            throw {
-                message: error.message || "Failed to update profile",
-                status: response.status,
-            } as ApiError;
-        }
-
-        return await response.json();
-    } catch (error) {
-        if ((error as ApiError).message) {
-            throw error;
-        }
-        throw {
-            message: "Network error. Please check your connection.",
-            status: 0,
-        } as ApiError;
-    }
-};
-
-export const updatePasswordApi = async (
-    credentials: UpdatePasswordCredentials
-): Promise<UpdatePasswordResponse> => {
-    try {
-        const token = localStorage.getItem("authToken");
-
-        const response = await fetch(`${API_BASE_URL}/user/password`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                ...(token && { Authorization: `Bearer ${token}` }),
+        return {
+            user: {
+                id: response._id,
+                _id: response._id,
+                name: response.name,
+                email: response.email,
             },
-            body: JSON.stringify(credentials),
+            message: "Profile updated successfully",
+        };
+    },
+
+    updatePassword: async (credentials: UpdatePasswordCredentials): Promise<UpdatePasswordResponse> => {
+        // Backend uses PUT /users for password changes
+        const userStr = localStorage.getItem("user");
+        let email = "";
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                email = user.email;
+            } catch {
+                // ignore
+            }
+        }
+
+        const url = "/users";
+        const method = "PUT";
+
+        await Api.request({
+            url,
+            method,
+            data: {
+                email,
+                name: "", 
+                password: credentials.newPassword,
+            },
         });
 
-        if (!response.ok) {
-            const error = await response.json();
-            throw {
-                message: error.message || "Failed to update password",
-                status: response.status,
-            } as ApiError;
-        }
+        return { message: "Password updated successfully" };
+    },
 
-        return await response.json();
-    } catch (error) {
-        if ((error as ApiError).message) {
-            throw error;
-        }
-        throw {
-            message: "Network error. Please check your connection.",
-            status: 0,
-        } as ApiError;
-    }
+    fetchSettings: async (): Promise<Record<string, unknown>> => {
+        const url = "/settings";
+        const method = "GET";
+
+        return Api.request({ url, method, publicApi: true });
+    },
 };
+
+export default SettingsApi;

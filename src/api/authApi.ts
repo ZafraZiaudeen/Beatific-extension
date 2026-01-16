@@ -1,78 +1,144 @@
+import Api from "./api";
 import type { LoginCredentials, RegisterCredentials, LoginResponse, ApiError } from "./types";
 
-export const loginApi = async (credentials: LoginCredentials): Promise<LoginResponse> => {
-  
-  if (credentials.email === "test@gmail.com" && credentials.password === "Test@123") {
-    return {
-      user: {
-        id: "test-user-001",
-        email: "test@gmail.com",
-        name: "Test User",
-      },
-      token: "test-token-jwt-mock-token",
+interface BackendLoginResponse {
+    _id: string;
+    name: string;
+    email: string;
+    token: string;
+    miscs?: {
+        firstTime?: boolean;
+        [key: string]: unknown;
     };
-  }
+}
 
-  const response = await fetch("/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials),
-  });
+interface BackendProfileResponse {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    dob?: {
+        day: string;
+        month: string;
+        year: string;
+    };
+    miscs?: {
+        firstTime?: boolean;
+        [key: string]: unknown;
+    };
+    subscriptionStatus: string;
+    points: number;
+}
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw { message: error.message || "Login failed", status: response.status } as ApiError;
-  }
+const AuthApi = {
+    login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
+        // Mock user for testing
+        if (credentials.email === "test@gmail.com" && credentials.password === "Test@123") {
+            return {
+                user: {
+                    id: "test-user-001",
+                    email: "test@gmail.com",
+                    name: "Test User",
+                },
+                token: "test-token-jwt-mock-token",
+            };
+        }
 
-  return response.json();
-};
+        const url = "/users/login";
+        const method = "POST";
 
-export const registerApi = async (credentials: RegisterCredentials): Promise<LoginResponse> => {
-  const response = await fetch("/api/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: credentials.name,
-      email: credentials.email,
-      confirmCode: credentials.confirmCode,
-      password: credentials.password,
-    }),
-  });
+        const response = await Api.request<BackendLoginResponse, LoginCredentials>({
+            url,
+            method,
+            data: credentials,
+            publicApi: true,
+        });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw { message: error.message || "Registration failed", status: response.status } as ApiError;
-  }
-
-  return response.json();
-};
-
-
-export const fetchProfileApi = async (): Promise<LoginResponse> => {
-  const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-  if (!token) throw { message: "No authentication token found" } as ApiError;
-
-  const response = await fetch("/api/user/profile", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+        return {
+            user: {
+                id: response._id,
+                _id: response._id,
+                name: response.name,
+                email: response.email,
+                miscs: response.miscs,
+            },
+            token: response.token,
+        };
     },
-  });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    if (response.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("authToken");
-    }
-    throw { message: error.message || "Failed to fetch profile", status: response.status } as ApiError;
-  }
+    register: async (credentials: RegisterCredentials): Promise<LoginResponse> => {
+        const url = "/users";
+        const method = "POST";
 
-  return response.json();
+        const response = await Api.request<BackendLoginResponse>({
+            url,
+            method,
+            data: {
+                name: credentials.name,
+                email: credentials.email,
+                password: credentials.password,
+            },
+            publicApi: true,
+        });
+
+        return {
+            user: {
+                id: response._id,
+                _id: response._id,
+                name: response.name,
+                email: response.email,
+            },
+            token: response.token,
+        };
+    },
+
+    sendConfirmEmailCode: async (email: string): Promise<{ success: boolean; message: string }> => {
+        const url = "/users/send-confirm-email";
+        const method = "POST";
+
+        return Api.request({ url, method, data: { email }, publicApi: true });
+    },
+
+    verifyEmailCode: async (email: string, code: string): Promise<{ success: boolean; message: string }> => {
+        const url = "/users/verify-email-code";
+        const method = "POST";
+
+        return Api.request({ url, method, data: { email, code }, publicApi: true });
+    },
+
+    fetchProfile: async (): Promise<LoginResponse> => {
+        const token = localStorage.getItem("authToken");
+        if (!token) throw { message: "No authentication token found" } as ApiError;
+
+        const url = "/users/me";
+        const method = "GET";
+
+        const response = await Api.request<BackendProfileResponse>({ url, method });
+
+        return {
+            user: {
+                id: response.id,
+                _id: response.id,
+                name: response.name,
+                email: response.email,
+                emailVerified: response.emailVerified,
+                points: response.points,
+                miscs: response.miscs,
+            },
+            token: token,
+        };
+    },
+
+    updateMiscs: async (miscs: Record<string, unknown>): Promise<void> => {
+        const url = "/users/miscs";
+        const method = "PUT";
+
+        return Api.request({ url, method, data: miscs });
+    },
+
+    logout: async (): Promise<void> => {
+        localStorage.removeItem("authToken");
+    },
 };
 
-export const logoutApi = async (): Promise<void> => {
-  if (typeof window !== "undefined") {
-    localStorage.removeItem("authToken");
-  }
-};
+export default AuthApi;

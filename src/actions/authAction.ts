@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { loginApi, fetchProfileApi, logoutApi,registerApi } from "../api/authApi";
-import type { LoginCredentials, LoginResponse, ApiError,RegisterCredentials } from "@/api/types";
+import AuthApi from "../api/authApi";
+import type { LoginCredentials, LoginResponse, ApiError, RegisterCredentials } from "@/api/types";
 import { serializeError } from "@/utils/errorSerializer";
 
 export const loginUser = createAsyncThunk<
@@ -9,10 +9,12 @@ export const loginUser = createAsyncThunk<
   { rejectValue: ApiError }
 >("auth/login", async (credentials, { rejectWithValue }) => {
   try {
-    const data = await loginApi(credentials);
+    const data = await AuthApi.login(credentials);
 
     if (data.token && typeof window !== "undefined") {
       localStorage.setItem("authToken", data.token);
+      // Store user data for API calls that need userId
+      localStorage.setItem("user", JSON.stringify(data.user));
     }
 
     return {
@@ -30,9 +32,11 @@ export const registerUser = createAsyncThunk<
   { rejectValue: ApiError }
 >("auth/register", async (credentials, { rejectWithValue }) => {
   try {
-    const data = await registerApi(credentials);
+    const data = await AuthApi.register(credentials);
     if (data.token && typeof window !== "undefined") {
       localStorage.setItem("authToken", data.token);
+      // Store user data for API calls that need userId
+      localStorage.setItem("user", JSON.stringify(data.user));
     }
     return data;
   } catch (error) {
@@ -46,12 +50,19 @@ export const fetchUserProfile = createAsyncThunk<
   { rejectValue: ApiError }
 >("auth/fetchProfile", async (_, { rejectWithValue }) => {
   try {
-    return await fetchProfileApi();
+    const data = await AuthApi.fetchProfile();
+    // Update stored user data
+    if (data.user && typeof window !== "undefined") {
+      localStorage.setItem("user", JSON.stringify(data.user));
+    }
+    return data;
   } catch (error) {
     return rejectWithValue(serializeError(error));
   }
 });
 
 export const logoutUser = createAsyncThunk<void, void>("auth/logout", async () => {
-  await logoutApi();
+  await AuthApi.logout();
+  // Clear user data
+  localStorage.removeItem("user");
 });

@@ -93,7 +93,6 @@ export interface DailyAnswerData {
   date?: string;
 }
 
-// Planner Types
 export interface PlannerTodo {
   _id: string;
   text: string;
@@ -108,6 +107,8 @@ export interface PlannerMeal {
 export interface PlannerSleep {
   hours: string;
   mood: string;
+  sleepStart?: string;
+  sleepEnd?: string;
 }
 
 export interface PlannerDailyQuestion {
@@ -115,25 +116,30 @@ export interface PlannerDailyQuestion {
   answer: string;
 }
 
+export interface PlannerMeals {
+  breakfast: PlannerMeal[];
+  lunch: PlannerMeal[];
+  dinner: PlannerMeal[];
+}
+
 export interface PlannerData {
   [key: string]: unknown;
   _id?: string;
+  user?: string;
   date: string;
   mainThreeTodo: PlannerTodo[];
   dailyToDo: PlannerTodo[];
   excitedAbout: string;
+  gratefulForMorning: string;
   sleep: PlannerSleep;
-  dreamsJournal: string;
-  breakfast: PlannerMeal[];
-  lunch: PlannerMeal[];
-  dinner: PlannerMeal[];
-  waterLevel: number;
+  meals: PlannerMeals;
+  water: number;
   exercise: boolean;
   meditation: boolean;
   relaxation: boolean;
-  happyScale: string;
+  happyScale: number;
   happyMoment: string;
-  gratefulFor: string;
+  gratefulForTonight: string;
   dailyQuestion: PlannerDailyQuestion;
 }
 
@@ -184,7 +190,6 @@ export interface SavePlannerRequest {
   planData: Partial<PlannerData>;
 }
 
-// Gamification Types
 export interface GamificationDailyProgress {
   plannerFieldsFilled: number;
   dailyQuestionAnswered: boolean;

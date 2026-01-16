@@ -1,6 +1,4 @@
-import type { ApiError } from "./types";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+import Api from "./api";
 
 export interface GamificationData {
     points: number;
@@ -26,130 +24,112 @@ export interface UpdatePointsRequest {
 
 const STORAGE_KEY = "gamification-data";
 
-export const getLocalGamificationData = (date: string): GamificationData | null => {
-    try {
-        const stored = localStorage.getItem(`${STORAGE_KEY}-${date}`);
-        return stored ? JSON.parse(stored) : null;
-    } catch {
-        return null;
-    }
+const calculateLevel = (points: number): number => {
+    const total = 30; 
+    const progress = (points / total) * 100;
+
+    if (progress >= 83) return 6;
+    if (progress >= 66.4) return 5;
+    if (progress >= 49.8) return 4;
+    if (progress >= 33.2) return 3;
+    if (progress >= 16.6) return 2;
+    return 1;
 };
 
-export const saveLocalGamificationData = (date: string, data: GamificationData): void => {
+const saveLocalGamificationData = (date: string, data: GamificationData): void => {
     try {
         localStorage.setItem(`${STORAGE_KEY}-${date}`, JSON.stringify(data));
-        // Also store the legacy format for backward compatibility
         localStorage.setItem(`gamification-points-${date}`, String(data.points));
     } catch (error) {
         console.warn("Failed to save gamification data to localStorage:", error);
     }
 };
 
-export const fetchGamificationApi = async (date: string): Promise<GamificationResponse> => {
-    try {
-        const token = localStorage.getItem("authToken");
+const getDefaultGamificationData = (): GamificationData => ({
+    points: 0,
+    level: 1,
+    streak: 0,
+    lastActivityDate: null,
+    dailyProgress: {
+        plannerFieldsFilled: 0,
+        dailyQuestionAnswered: false,
+    },
+});
 
-        const response = await fetch(`${API_BASE_URL}/gamification?date=${date}`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                ...(token && { Authorization: `Bearer ${token}` }),
+const GamificationApi = {
+    getLocalData: (date: string): GamificationData | null => {
+        try {
+            const stored = localStorage.getItem(`${STORAGE_KEY}-${date}`);
+            return stored ? JSON.parse(stored) : null;
+        } catch {
+            return null;
+        }
+    },
+
+    saveLocalData: saveLocalGamificationData,
+
+    fetch: async (date: string): Promise<GamificationResponse> => {
+        try {
+            const url = "/users/me";
+            const method = "GET";
+
+            const userProfile = await Api.request<{ points: number }>({ url, method });
+
+            const localData = GamificationApi.getLocalData(date) || getDefaultGamificationData();
+
+            const gamificationData: GamificationData = {
+                ...localData,
+                points: userProfile.points || 0,
+                level: calculateLevel(userProfile.points || 0),
+            };
+
+            saveLocalGamificationData(date, gamificationData);
+            return { gamification: gamificationData };
+        } catch {
+            const localData = GamificationApi.getLocalData(date);
+            if (localData) {
+                return { gamification: localData, message: "Loaded from local storage" };
+            }
+            return {
+                gamification: getDefaultGamificationData(),
+                message: "Using default values",
+            };
+        }
+    },
+
+    updatePoints: async (request: UpdatePointsRequest): Promise<GamificationResponse> => {
+        const localData = GamificationApi.getLocalData(request.date) || getDefaultGamificationData();
+
+        const updatedData: GamificationData = {
+            ...localData,
+            points: localData.points + request.points,
+            lastActivityDate: request.date,
+            dailyProgress: {
+                ...localData.dailyProgress,
+                plannerFieldsFilled:
+                    request.source === "planner"
+                        ? localData.dailyProgress.plannerFieldsFilled + 1
+                        : localData.dailyProgress.plannerFieldsFilled,
+                dailyQuestionAnswered:
+                    request.source === "dailyQuestion"
+                        ? true
+                        : localData.dailyProgress.dailyQuestionAnswered,
             },
-        });
+        };
 
-        if (!response.ok) {
-            const error = await response.json();
-            throw {
-                message: error.message || "Failed to fetch gamification data",
-                status: response.status,
-            } as ApiError;
-        }
+        updatedData.level = calculateLevel(updatedData.points);
+        saveLocalGamificationData(request.date, updatedData);
 
-        const data = await response.json();
-        saveLocalGamificationData(date, data.gamification);
-        return data;
-    } catch (error) {
-        if ((error as ApiError).message) {
-            throw error;
-        }
-        throw {
-            message: "Network error. Please check your connection.",
-            status: 0,
-        } as ApiError;
-    }
+        return { gamification: updatedData, message: "Updated locally" };
+    },
+
+    
+    sync: async (date: string, data: Partial<GamificationData>): Promise<GamificationResponse> => {
+        const localData = GamificationApi.getLocalData(date) || getDefaultGamificationData();
+        const mergedData = { ...localData, ...data };
+        saveLocalGamificationData(date, mergedData);
+        return { gamification: mergedData, message: "Synced locally" };
+    },
 };
 
-export const updateGamificationPointsApi = async (
-    request: UpdatePointsRequest
-): Promise<GamificationResponse> => {
-    try {
-        const token = localStorage.getItem("authToken");
-
-        const response = await fetch(`${API_BASE_URL}/gamification/points`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: JSON.stringify(request),
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw {
-                message: error.message || "Failed to update gamification points",
-                status: response.status,
-            } as ApiError;
-        }
-
-        const data = await response.json();
-        saveLocalGamificationData(request.date, data.gamification);
-        return data;
-    } catch (error) {
-        if ((error as ApiError).message) {
-            throw error;
-        }
-        throw {
-            message: "Network error. Please check your connection.",
-            status: 0,
-        } as ApiError;
-    }
-};
-
-export const syncGamificationApi = async (
-    date: string,
-    data: Partial<GamificationData>
-): Promise<GamificationResponse> => {
-    try {
-        const token = localStorage.getItem("authToken");
-
-        const response = await fetch(`${API_BASE_URL}/gamification/sync`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: JSON.stringify({ date, ...data }),
-        });
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw {
-                message: error.message || "Failed to sync gamification data",
-                status: response.status,
-            } as ApiError;
-        }
-
-        const responseData = await response.json();
-        saveLocalGamificationData(date, responseData.gamification);
-        return responseData;
-    } catch (error) {
-        if ((error as ApiError).message) {
-            throw error;
-        }
-        throw {
-            message: "Network error. Please check your connection.",
-            status: 0,
-        } as ApiError;
-    }
-};
+export default GamificationApi;

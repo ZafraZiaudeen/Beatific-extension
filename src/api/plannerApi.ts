@@ -1,117 +1,158 @@
-import type { PlannerData, PlannerResponse, ApiError } from "./types";
+import Api from "./api";
+import type { PlannerData, PlannerResponse } from "./types";
 
-export const fetchPlannerByDateApi = async (date: string): Promise<PlannerResponse> => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-
-    const headers: HeadersInit = {
-        "Content-Type": "application/json",
-    };
-
-    if (token) {
-        headers.Authorization = `Bearer ${token}`;
+const getUserId = (): string | null => {
+    const userStr = localStorage.getItem("user");
+    if (userStr) {
+        try {
+            const user = JSON.parse(userStr);
+            return user.id || user._id;
+        } catch {
+            return null;
+        }
     }
-
-    const response = await fetch(`/api/planner/${date}`, {
-        method: "GET",
-        headers,
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw {
-            message: error.message || "Failed to fetch planner data",
-            status: response.status
-        } as ApiError;
-    }
-
-    return response.json();
+    return null;
 };
 
-export const fetchTodayPlannerApi = async (): Promise<PlannerResponse> => {
-    const today = new Date().toISOString().split("T")[0];
-    return fetchPlannerByDateApi(today as string);
+const formatDateForBackend = (date: string): string => {
+    if (date.includes("T")) return date;
+    return `${date}T00:00:00.000Z`;
 };
 
+const PlannerApi = {
+    fetchByDate: async (date: string): Promise<PlannerResponse> => {
+        const userId = getUserId();
+        if (!userId) {
+            const localData = PlannerApi.getLocalData(date);
+            if (localData) {
+                return { planner: localData, message: "Loaded from local storage" };
+            }
+            throw { message: "User not authenticated" };
+        }
 
-export const savePlannerApi = async (
-    date: string,
-    planData: Partial<PlannerData>
-): Promise<PlannerResponse> => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+        const formattedDate = formatDateForBackend(date);
+        const localTime = new Date().toISOString();
+        const url = `/plans/${userId}/${formattedDate}`;
+        const method = "GET";
 
-    if (!token) {
+        const response = await Api.request<PlannerData | null>({
+            url,
+            method,
+            params: { localTime },
+        });
+
+        if (!response) {
+            return {
+                planner: PlannerApi.getDefaultPlanData(date),
+                message: "No plan found, using defaults",
+            };
+        }
+
+        return { planner: response };
+    },
+
+    fetchToday: async (): Promise<PlannerResponse> => {
+        const today = new Date().toISOString().split("T")[0];
+        return PlannerApi.fetchByDate(today as string);
+    },
+
+    save: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
+        const userId = getUserId();
+
+        if (!userId) {
+            const storageKey = `planner_${date}`;
+            const existingData = localStorage.getItem(storageKey);
+            const existing = existingData ? JSON.parse(existingData) : {};
+            const merged = { ...existing, ...planData, date };
+            localStorage.setItem(storageKey, JSON.stringify(merged));
+            return { planner: merged as PlannerData, message: "Saved locally" };
+        }
+
+        const formattedDate = formatDateForBackend(date);
+        const url = `/plans/${userId}/${formattedDate}`;
+        const method = "PUT";
+
+        const response = await Api.request<PlannerData>({
+            url,
+            method,
+            data: { ...planData, date: formattedDate, user: userId },
+        });
+
+        return { planner: response };
+    },
+
+    create: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
+        const userId = getUserId();
+
+        if (!userId) {
+            return PlannerApi.save(date, planData);
+        }
+
+        const formattedDate = formatDateForBackend(date);
+        const url = `/plans/${userId}/${formattedDate}`;
+        const method = "POST";
+
+        const response = await Api.request<PlannerData>({
+            url,
+            method,
+            data: { ...planData, date: formattedDate, user: userId },
+        });
+
+        return { planner: response };
+    },
+
+    updateField: async (date: string, field: string, value: unknown): Promise<PlannerResponse> => {
+      
+        const existingLocal = PlannerApi.getLocalData(date) || PlannerApi.getDefaultPlanData(date);
+        const updatedData = { ...existingLocal, [field]: value };
+        return PlannerApi.save(date, updatedData);
+    },
+
+    getLocalData: (date: string): PlannerData | null => {
         const storageKey = `planner_${date}`;
-        const existingData = localStorage.getItem(storageKey);
-        const existing = existingData ? JSON.parse(existingData) : {};
-        const merged = { ...existing, ...planData, date };
-        localStorage.setItem(storageKey, JSON.stringify(merged));
-        return { planner: merged as PlannerData, message: "Saved locally" };
-    }
+        const data = localStorage.getItem(storageKey);
+        return data ? JSON.parse(data) : null;
+    },
 
-    const response = await fetch(`/api/planner/${date}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ...planData, date }),
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw {
-            message: error.message || "Failed to save planner data",
-            status: response.status
-        } as ApiError;
-    }
-
-    return response.json();
-};
-
-export const updatePlannerFieldApi = async (
-    date: string,
-    field: string,
-    value: unknown
-): Promise<PlannerResponse> => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-
-    if (!token) {
+    saveLocalData: (date: string, planData: PlannerData): void => {
         const storageKey = `planner_${date}`;
-        const existingData = localStorage.getItem(storageKey);
-        const existing = existingData ? JSON.parse(existingData) : {};
-        existing[field] = value;
-        localStorage.setItem(storageKey, JSON.stringify(existing));
-        return { planner: existing as PlannerData, message: "Updated locally" };
-    }
+        localStorage.setItem(storageKey, JSON.stringify(planData));
+    },
 
-    const response = await fetch(`/api/planner/${date}/field`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+    getDefaultPlanData: (date: string): PlannerData => ({
+        date: formatDateForBackend(date),
+        mainThreeTodo: [
+            { _id: "1", text: "", checked: false },
+            { _id: "2", text: "", checked: false },
+            { _id: "3", text: "", checked: false },
+        ],
+        dailyToDo: [
+            { _id: "1", text: "", checked: false },
+            { _id: "2", text: "", checked: false },
+            { _id: "3", text: "", checked: false },
+        ],
+        meals: {
+            breakfast: [{ meal: "", calories: "" }],
+            lunch: [{ meal: "", calories: "" }],
+            dinner: [{ meal: "", calories: "" }],
         },
-        body: JSON.stringify({ field, value }),
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw {
-            message: error.message || "Failed to update planner field",
-            status: response.status
-        } as ApiError;
-    }
-
-    return response.json();
+        sleep: {
+            hours: "",
+            mood: "",
+            sleepStart: "",
+            sleepEnd: "",
+        },
+        excitedAbout: "",
+        gratefulForMorning: "",
+        water: 0,
+        meditation: false,
+        relaxation: false,
+        exercise: false,
+        happyScale: 0,
+        happyMoment: "",
+        gratefulForTonight: "",
+        dailyQuestion: { question: "", answer: "" },
+    }),
 };
 
-
-export const getLocalPlannerData = (date: string): PlannerData | null => {
-    const storageKey = `planner_${date}`;
-    const data = localStorage.getItem(storageKey);
-    return data ? JSON.parse(data) : null;
-};
-
-export const saveLocalPlannerData = (date: string, planData: PlannerData): void => {
-    const storageKey = `planner_${date}`;
-    localStorage.setItem(storageKey, JSON.stringify(planData));
-};
+export default PlannerApi;
