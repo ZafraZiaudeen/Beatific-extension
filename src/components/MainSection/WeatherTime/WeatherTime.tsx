@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import moment from "moment";
+import { useAppSelector } from "@/api/hooks";
 
 import clearDay from "@/assets/images/weatherIcons/01d.svg";
 import clearNight from "@/assets/images/weatherIcons/01n.svg";
@@ -15,22 +16,16 @@ import thunderstormDay from "@/assets/images/weatherIcons/11d.svg";
 import snowDay from "@/assets/images/weatherIcons/13d.svg";
 import mistDay from "@/assets/images/weatherIcons/50d.svg";
 
-interface WeatherTimeProps {
-  displayWeather: boolean;
-  displayTime: boolean;
-  twentyFourHours: boolean;
-}
-
 interface WeatherIcon {
   icon: string;
   title: string;
 }
 
-const WeatherTime: React.FC<WeatherTimeProps> = ({
-  displayWeather,
-  displayTime,
-  twentyFourHours,
-}) => {
+const WeatherTime: React.FC = () => {
+  const displayWeather = useAppSelector((state) => state.settings.displayWeather);
+  const displayTime = useAppSelector((state) => state.settings.displayTime);
+  const twentyFourHours = useAppSelector((state) => state.settings.twentyFourHours);
+
   const [date, setDate] = useState(new Date());
   const [location, setLocation] = useState("");
   const [temperature, setTemperature] = useState("");

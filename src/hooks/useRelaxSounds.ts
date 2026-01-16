@@ -9,7 +9,7 @@ import {
     initializeVolumes,
     muteAll,
     volumeUpAll,
-} from "@/api/slices/relaxSoundsSlice";
+} from "@/slices/relaxSoundsSlice";
 import { SOUND_TYPES } from "@/constants/relaxSoundsConstants";
 import type { SoundType } from "@/constants/relaxSoundsConstants";
 

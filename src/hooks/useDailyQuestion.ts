@@ -6,7 +6,7 @@ import {
     setFadedOut,
     setIsFocused,
     initializeDailyQuestion,
-} from "@/api/slices/dailyQuestionSlice";
+} from "@/slices/dailyQuestionSlice";
 import { fetchDailyQuestion, saveDailyAnswer } from "@/actions/dailyQuestionAction";
 import { FADE_TIMEOUT } from "@/constants/dailyQuestionConstants";
 

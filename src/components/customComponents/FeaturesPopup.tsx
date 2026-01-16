@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/api/store";
-import { updateFeaturesPopup } from "@/api/slices/uiSlice";
+import { updateFeaturesPopup } from "@/slices/uiSlice";
 
 import SettingsIcon from "@/assets/images/settingsIcon.svg?react";
 import MusicIcon from "@/assets/images/musicIcon.svg?react";

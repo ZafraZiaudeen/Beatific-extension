@@ -1,6 +1,5 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-// Types for popup states
 export interface LearnerPopupState {
   visible: boolean;
   popupVisible: boolean;
@@ -32,6 +31,16 @@ export interface FeaturesPopupState {
 
 export interface PlannerState {
   visible: boolean;
+  animation: boolean;
+}
+
+export interface SettingsUIState {
+  visible: boolean;
+  animation: boolean;
+}
+
+export interface RelaxSoundsUIState {
+  visible: boolean;
 }
 
 interface UIState {
@@ -39,8 +48,11 @@ interface UIState {
   labelPopup: LabelPopupState;
   featuresPopup: FeaturesPopupState;
   planner: PlannerState;
+  settings: SettingsUIState;
+  relaxSounds: RelaxSoundsUIState;
   chatVisible: boolean;
   farmOpen: boolean;
+  faded: boolean;
   errorMessage: string | null;
 }
 
@@ -73,9 +85,18 @@ const initialState: UIState = {
   },
   planner: {
     visible: false,
+    animation: false,
+  },
+  settings: {
+    visible: false,
+    animation: false,
+  },
+  relaxSounds: {
+    visible: false,
   },
   chatVisible: false,
   farmOpen: false,
+  faded: false,
   errorMessage: null,
 };
 
@@ -109,6 +130,53 @@ const uiSlice = createSlice({
       state.labelPopup = initialState.labelPopup;
       state.featuresPopup = initialState.featuresPopup;
     },
+    updateSettings: (state, action: PayloadAction<Partial<SettingsUIState>>) => {
+      state.settings = { ...state.settings, ...action.payload };
+    },
+    updateRelaxSounds: (state, action: PayloadAction<Partial<RelaxSoundsUIState>>) => {
+      state.relaxSounds = { ...state.relaxSounds, ...action.payload };
+    },
+    setFaded: (state, action: PayloadAction<boolean>) => {
+      state.faded = action.payload;
+    },
+    toggleSettingsVisible: (state) => {
+      if (state.settings.visible) {
+        state.settings.animation = false;
+      } else {
+        state.settings.animation = true;
+        state.settings.visible = true;
+      }
+    },
+    closeSettings: (state) => {
+      state.settings.visible = false;
+      state.settings.animation = false;
+    },
+    togglePlannerVisible: (state) => {
+      if (state.planner.visible) {
+        state.planner.animation = false;
+      } else {
+        state.planner.animation = true;
+        state.planner.visible = true;
+      }
+    },
+    closePlanner: (state) => {
+      state.planner.visible = false;
+      state.planner.animation = false;
+    },
+    toggleChatVisible: (state) => {
+      state.chatVisible = !state.chatVisible;
+    },
+    toggleRelaxSoundsVisible: (state) => {
+      state.relaxSounds.visible = !state.relaxSounds.visible;
+    },
+    closeAllPanels: (state) => {
+      state.chatVisible = false;
+      state.relaxSounds.visible = false;
+      state.settings.visible = false;
+      state.settings.animation = false;
+      state.planner.visible = false;
+      state.planner.animation = false;
+    },
   },
 });
 
@@ -121,6 +189,16 @@ export const {
   setFarmOpen,
   updateErrorMessage,
   resetPopups,
+  updateSettings,
+  updateRelaxSounds,
+  setFaded,
+  toggleSettingsVisible,
+  closeSettings,
+  togglePlannerVisible,
+  closePlanner,
+  toggleChatVisible,
+  toggleRelaxSoundsVisible,
+  closeAllPanels,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

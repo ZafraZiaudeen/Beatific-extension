@@ -2,8 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { loginUser } from "@/actions/authAction";
-import { clearError } from "@/api/slices/authSlice";
-import { resetForm } from "@/api/slices/formSlice";
+import { clearError } from "@/slices/authSlice";
+import { resetForm } from "@/slices/formSlice";
 import { validateEmail, validatePassword } from "@/utils/formValidation";
 import FormInputField from "@/components/InputField/FormInputField";
 

@@ -17,8 +17,18 @@ import Gamification from "./Gamification/Gamification";
 
 import spacemanAnimation from "@/assets/spaceman.json";
 import type { User, DailyQuestionResponse } from "@/api/types";
-import { RootState } from "@/api/store";
-import { updateFeaturesPopup } from "@/api/slices/uiSlice";
+import type { RootState } from "@/api/store";
+import { 
+  updateFeaturesPopup, 
+  setFaded,
+  toggleSettingsVisible,
+  closeSettings,
+  togglePlannerVisible,
+  closePlanner,
+  toggleChatVisible,
+  toggleRelaxSoundsVisible,
+  closeAllPanels,
+} from "@/slices/uiSlice";
 
 interface MainSectionProps {
   setUser?: (user: User | null) => void;
@@ -47,177 +57,70 @@ const MainSection: React.FC<MainSectionProps> = ({
   
   const learnerPopup = useSelector((state: RootState) => state.ui.learnerPopup);
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
+  const plannerVisible = useSelector((state: RootState) => state.ui.planner.visible);
+  const settingsVisible = useSelector((state: RootState) => state.ui.settings.visible);
+  const chatVisible = useSelector((state: RootState) => state.ui.chatVisible);
+  const relaxSoundsVisible = useSelector((state: RootState) => state.ui.relaxSounds.visible);
+  
+  const displayQuestion = useSelector((state: RootState) => state.settings.displayQuestion);
+  const quoteOrBible = useSelector((state: RootState) => state.settings.quoteOrBible);
+  const gamification = useSelector((state: RootState) => state.settings.gamification);
   
   const safeSpacemanAnimation = useMemo(
     () => JSON.parse(JSON.stringify(spacemanAnimation)),
     []
   );
 
-  const [plannerVisible, setPlannerVisible] = useState(false);
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  const [chatVisible, setChatVisible] = useState(false);
-  const [relaxSoundsVisible, setRelaxSoundsVisible] = useState(false);
   const [progressBarVisible, setProgressBarVisible] = useState(false);
   const [hide, setHide] = useState(false);
-  const [faded, setFaded] = useState(false);
-
-  const [displayTime, setDisplayTime] = useState(
-    JSON.parse(localStorage.getItem("showTime") || "true")
-  );
-  const [displayWeather, setDisplayWeather] = useState(
-    JSON.parse(localStorage.getItem("showWeather") || "true")
-  );
-  const [displayQuestion, setDisplayQuestion] = useState(
-    JSON.parse(localStorage.getItem("showQuestion") || "true")
-  );
-  const [displayCalories, setDisplayCalories] = useState(
-    JSON.parse(localStorage.getItem("showCalories") || "true")
-  );
-  const [twentyFourHours, setTwentyFourHours] = useState(
-    JSON.parse(localStorage.getItem("twentyFourHours") || "true")
-  );
-  const [quoteOrBible, setQuoteOrBible] = useState(
-    localStorage.getItem("showQuoteOrBible") || "quote"
-  );
-  const [gamification, setGamification] = useState(
-    JSON.parse(localStorage.getItem("gamification") || "true")
-  );
-  const [autoPushToTomorrow, setAutoPushToTomorrow] = useState(
-    JSON.parse(localStorage.getItem("autoPushToTomorrow") || "true")
-  );
-  const [plannerCover, togglePlannerCover] = useState(
-    JSON.parse(localStorage.getItem("plannerCover") || "true")
-  );
-
-  const [plannerToggles, setPlannerToggles] = useState(() => {
-    const stored = localStorage.getItem("plannerToggles");
-    return stored ? JSON.parse(stored) : {
-      excitedAbout: { text: "Grateful For", value: true },
-      sleep: { text: "Sleep", value: true },
-      sleepMood: { text: "Sleep Mood", value: true },
-      mainThreeTodo: { text: "Main Three Todo", value: true },
-      dailyTodo: { text: "Daily To do", value: true },
-      calories: { text: "Calories", value: true },
-      breakfast: { text: "Breakfast", value: true },
-      lunch: { text: "Lunch", value: true },
-      dinner: { text: "Dinner", value: true },
-      water: { text: "Water", value: true },
-      exercise: { text: "Exercise", value: true },
-      meditaion: { text: "Meditation", value: true },
-      relaxation: { text: "Relaxation", value: true },
-      todayHappyScale: { text: "Today Happy Scale", value: true },
-      todayHappyMoment: { text: "Today Happy Moment", value: true },
-      todayQuestion: { text: "Today Question", value: true },
-    };
-  });
-
-  const [settingsAnimation, setSettingsAnimation] = useState(false);
-  const [plannerAnimation, setPlannerAnimation] = useState(false);
 
   const settingsRef = useRef<HTMLDivElement>(null);
   const plannerRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
+  const relaxSoundsRef = useRef<HTMLDivElement>(null);
   const settingsBtnRef = useRef<HTMLDivElement>(null);
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
   const resendText = useRef<HTMLSpanElement>(null);
 
   const user = useSelector((state: RootState) => state.auth.user);
-  const chatOpen = useSelector((state: RootState) => state.ui.chatVisible);
 
   const [remoteUser, setRemoteUser] = useState<User | null>(null);
   const [resendAnimating, setResendAnimating] = useState(false);
 
   const toggleSettings = useCallback(() => {
     if (settingsVisible) {
-      setSettingsAnimation(false);
-      setTimeout(() => setSettingsVisible(false), 200);
+      dispatch(closeSettings());
       return;
     }
-    setChatVisible(false);
-    setRelaxSoundsVisible(false);
-    setSettingsAnimation(true);
-    setSettingsVisible(true);
-  }, [settingsVisible]);
+    dispatch(toggleSettingsVisible());
+  }, [settingsVisible, dispatch]);
 
-  const toggleChat = () => {
-    if (chatVisible) {
-      setChatVisible(false);
-      return;
+  const toggleChat = useCallback(() => {
+    dispatch(toggleChatVisible());
+    if (!chatVisible && settingsVisible) {
+      setTimeout(() => dispatch(closeSettings()), 200);
     }
-    setRelaxSoundsVisible(false);
-    if (settingsVisible) {
-      setSettingsAnimation(false);
-      setTimeout(() => setSettingsVisible(false), 200);
-    }
-    setChatVisible(true);
-  };
+  }, [chatVisible, settingsVisible, dispatch]);
 
-  const toggleRelaxSounds = () => {
-    if (relaxSoundsVisible) {
-      setRelaxSoundsVisible(false);
-      return;
+  const toggleRelaxSounds = useCallback(() => {
+    dispatch(toggleRelaxSoundsVisible());
+    if (!relaxSoundsVisible && settingsVisible) {
+      setTimeout(() => dispatch(closeSettings()), 200);
     }
-    setChatVisible(false);
-    if (settingsVisible) {
-      setSettingsAnimation(false);
-      setTimeout(() => setSettingsVisible(false), 200);
-    }
-    setRelaxSoundsVisible(true);
-  };
+  }, [relaxSoundsVisible, settingsVisible, dispatch]);
 
   const togglePlanner = useCallback(() => {
     if (plannerVisible) {
-      setPlannerAnimation(false);
-      setTimeout(() => setPlannerVisible(false), 200);
+      dispatch(closePlanner());
       return;
     }
-    setPlannerAnimation(true);
-    setPlannerVisible(true);
-  }, [plannerVisible]);
-
-  const toggleDisplayTime = (choice: boolean) => {
-    setDisplayTime(choice);
-    localStorage.setItem("showTime", JSON.stringify(choice));
-  };
-
-  const toggleDisplayWeather = (choice: boolean) => {
-    setDisplayWeather(choice);
-    localStorage.setItem("showWeather", JSON.stringify(choice));
-  };
-
-  const toggleDisplayQuestion = (choice: boolean) => {
-    setDisplayQuestion(choice);
-    localStorage.setItem("showQuestion", JSON.stringify(choice));
-  };
-
-  const toggleDisplayCalories = (choice: boolean) => {
-    setDisplayCalories(choice);
-    localStorage.setItem("showCalories", JSON.stringify(choice));
-  };
-
-  const toggleTwentyFourHours = (choice: boolean) => {
-    setTwentyFourHours(choice);
-    localStorage.setItem("twentyFourHours", JSON.stringify(choice));
-  };
-
-  const toggleGamification = (choice: boolean) => {
-    setGamification(choice);
-    localStorage.setItem("gamification", JSON.stringify(choice));
-  };
-
-  const toggleAutoPushToTomorrow = (choice: boolean) => {
-    setAutoPushToTomorrow(choice);
-    localStorage.setItem("autoPushToTomorrow", JSON.stringify(choice));
-  };
-
-  const displayQuoteOrBible = (whatToDisplay: string) => {
-    setQuoteOrBible(whatToDisplay);
-    localStorage.setItem("showQuoteOrBible", whatToDisplay);
-  };
+    dispatch(togglePlannerVisible());
+  }, [plannerVisible, dispatch]);
 
   const closeIfOutside = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
 
+    // Don't close if clicking on specific interactive elements
     if (
       target.classList.contains("deleteIcon") ||
       target.classList.contains("addIcon") ||
@@ -229,36 +132,38 @@ const MainSection: React.FC<MainSectionProps> = ({
       return;
     }
 
+    // Don't close if clicking inside gamification
     const gamificationContainer = document.querySelector("#gamification");
     if (gamificationContainer && gamificationContainer.contains(target)) return;
 
-    if (plannerBtnRef.current && settingsBtnRef.current) {
-      if (
-        plannerBtnRef.current.contains(target) ||
-        settingsBtnRef.current.contains(target)
-      ) {
-        return;
-      }
-
-      if (
-        (plannerRef.current && plannerRef.current.contains(target)) ||
-        (settingsRef.current && settingsRef.current.contains(target)) ||
-        (chatRef.current && chatRef.current.contains(target))
-      ) {
-        return;
-      }
-
-      if (settingsVisible) toggleSettings();
-      if (plannerVisible) togglePlanner();
+    // Don't close if clicking on toggle buttons
+    if (
+      (plannerBtnRef.current && plannerBtnRef.current.contains(target)) ||
+      (settingsBtnRef.current && settingsBtnRef.current.contains(target))
+    ) {
+      return;
     }
-  }, [settingsVisible, plannerVisible, toggleSettings, togglePlanner]);
+
+    // Don't close if clicking inside any panel
+    if (
+      (plannerRef.current && plannerRef.current.contains(target)) ||
+      (settingsRef.current && settingsRef.current.contains(target)) ||
+      (chatRef.current && chatRef.current.contains(target)) ||
+      (relaxSoundsRef.current && relaxSoundsRef.current.contains(target))
+    ) {
+      return;
+    }
+
+    // Close all panels when clicking outside
+    dispatch(closeAllPanels());
+  }, [dispatch]);
 
   useEffect(() => {
     let timer: number;
     const whenMouseMoves = () => {
-      setFaded(false);
+      dispatch(setFaded(false));
       clearTimeout(timer);
-      timer = window.setTimeout(() => setFaded(true), 10000);
+      timer = window.setTimeout(() => dispatch(setFaded(true)), 10000);
     };
 
     whenMouseMoves();
@@ -270,7 +175,7 @@ const MainSection: React.FC<MainSectionProps> = ({
       window.removeEventListener("keydown", whenMouseMoves);
       clearTimeout(timer);
     };
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     const handleClick = (e: Event) => closeIfOutside(e as MouseEvent);
@@ -278,7 +183,7 @@ const MainSection: React.FC<MainSectionProps> = ({
     return () => {
       window.removeEventListener("click", handleClick);
     };
-  }, [settingsVisible, plannerVisible, chatOpen, closeIfOutside]);
+  }, [closeIfOutside]);
 
   useEffect(() => {
     const hide = () => {
@@ -293,10 +198,6 @@ const MainSection: React.FC<MainSectionProps> = ({
 
     return () => clearTimeout(timer);
   }, [progressBarVisible]);
-
-  useEffect(() => {
-    localStorage.setItem("plannerToggles", JSON.stringify(plannerToggles));
-  }, [plannerToggles]);
 
   const handleIsFirstTime = useCallback(() => {
     const userRaw = localStorage.getItem("user");
@@ -374,59 +275,25 @@ const MainSection: React.FC<MainSectionProps> = ({
       }}
     >
       {gamification && (
-        <Gamification
-          togglePlanner={togglePlanner}
-          plannerVisible={plannerVisible}
-          plannerToggles={plannerToggles}
-        />
+        <Gamification />
       )}
 
       <Settings
-        buttonFaded={faded}
-        user={user}
         setUser={setUser}
-        quoteOrBible={quoteOrBible}
-        displayQuoteOrBible={displayQuoteOrBible}
-        toggleDisplayQuestion={toggleDisplayQuestion}
-        toggleGamification={toggleGamification}
-        toggleDisplayCalories={toggleDisplayCalories}
-        toggleDisplayWeather={toggleDisplayWeather}
-        toggleDisplayTime={toggleDisplayTime}
-        toggleTwentyFourHours={toggleTwentyFourHours}
-        toggleAutoPushToTomorrow={toggleAutoPushToTomorrow}
-        displayWeather={displayWeather}
-        displayTime={displayTime}
-        displayQuestion={displayQuestion}
-        displayCalories={displayCalories}
-        twentyFourHours={twentyFourHours}
         isLoggedIn={isLoggedIn}
         wantToSignUp={wantToSignUp}
-        plannerToggles={plannerToggles}
-        setPlannerToggles={setPlannerToggles}
         toggleSettings={toggleSettings}
         settingsRef={settingsRef}
         settingsBtnRef={settingsBtnRef}
-        animation={settingsAnimation}
-        visible={settingsVisible}
-        plannerCover={plannerCover}
-        togglePlannerCover={togglePlannerCover}
-        gamification={gamification}
-        autoPushToTomorrow={autoPushToTomorrow}
-        plannerVisible={plannerVisible}
       />
 
       <RelaxSounds
-        buttonFaded={faded}
-        isOpen={relaxSoundsVisible}
         onToggle={toggleRelaxSounds}
-        plannerVisible={plannerVisible}
+        relaxSoundsRef={relaxSoundsRef}
       />
 
       <Chat
         chatRef={chatRef}
-        buttonFaded={faded}
-        isOpen={chatVisible}
-        plannerVisible={plannerVisible}
         onToggle={toggleChat}
       />
 
@@ -438,18 +305,11 @@ const MainSection: React.FC<MainSectionProps> = ({
       </div>
 
       <div className="z-[11]">
-        <WeatherTime
-          displayTime={displayTime}
-          displayWeather={displayWeather}
-          twentyFourHours={twentyFourHours}
-        />
+        <WeatherTime />
 
       
         <Plan
-          visible={plannerVisible}
-          animation={plannerAnimation}
           togglePlan={togglePlanner}
-          plannerCover={plannerCover}
           plannerRef={plannerRef}
         />
       </div>

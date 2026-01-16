@@ -1,4 +1,3 @@
-// Spring configuration for planner cover
 import springOne from "@/assets/images/springOne.png";
 import springOneX from "@/assets/images/springOneX.png";
 import springTwo from "@/assets/images/springTwo.png";
@@ -28,33 +27,33 @@ export interface Spring {
 
 export const springs: Spring[] = [
     {
-        preview: springOneX,
-        image: springOne,
+        preview: springOne,
+        image: springOneX,
         maxWidth: 87,
         height: 52.94
     },
     {
-        preview: springTwoX,
-        image: springTwo,
+        preview: springTwo,
+        image: springTwoX,
         maxWidth: 87,
         height: 50.86
     },
     {
-        preview: springThreeX,
-        image: springThree,
+        preview: springThree,
+        image: springThreeX,
         maxWidth: 79,
         height: 48.39
     },
     {
-        preview: springFourX,
-        image: springFour,
+        preview: springFour,
+        image: springFourX,
         maxWidth: 87,
         marginLeft: 6.5,
         height: 45.13
     },
     {
-        preview: springFiveX,
-        image: springFive,
+        preview: springFive,
+        image: springFiveX,
         firstItem: springFiveFirstItem,
         lastItem: springFiveLastItem,
         maxWidth: 63,
@@ -62,8 +61,8 @@ export const springs: Spring[] = [
         height: 41.27,
     },
     {
-        preview: springSixX,
-        image: springSix,
+        preview: springSix,
+        image: springSixX,
         firstItem: springSixFirstItem,
         lastItem: springSixLastItem,
         maxWidth: 87,

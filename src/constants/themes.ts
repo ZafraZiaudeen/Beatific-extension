@@ -44,7 +44,7 @@ export const colorThemes: ColorTheme[] = [
         darkBg: "#FDFBFF",
         datePickerBg: "#FFF4F4",
         waterBg: "#F8FDFF",
-        dateContainerFill: "#000000", // date display
+        dateContainerFill: "#000000", 
         mainThreeToDoBg: "#FAFCF7",
         dateBg: "#FFFFFF",
         dateBorder: "#FFE0E0",
@@ -76,7 +76,7 @@ export const colorThemes: ColorTheme[] = [
         datePickerBg: "#000000",
         waterBg: "#080808",
         mainThreeToDoBg: "#080808",
-        dateContainerFill: "#2E2E2E", // date Display
+        dateContainerFill: "#2E2E2E", 
         dateBg: "#191919",
         dateBorder: "#2C2C2C",
         monthActiveFill: "#FFFFFF",

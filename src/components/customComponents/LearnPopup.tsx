@@ -1,7 +1,7 @@
 import React, { useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/api/store";
-import { updateLearnerPopup } from "@/api/slices/uiSlice";
+import { updateLearnerPopup } from "@/slices/uiSlice";
 import QuestionMarkIcon from "@/assets/images/questionMarkIcon.svg?react";
 import TailIcon from "@/assets/images/tailIcon.svg?react";
 

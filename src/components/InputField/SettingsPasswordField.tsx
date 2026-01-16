@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { setFieldValue, setFieldError } from "@/api/slices/formSlice";
+import { setFieldValue, setFieldError } from "@/slices/formSlice";
 import eyeOpen from "../../assets/images/eyeOpen.svg";
 import eyeClosed from "../../assets/images/eyeClosed.svg";
 
