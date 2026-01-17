@@ -10,13 +10,6 @@ export const loginUser = createAsyncThunk<
 >("auth/login", async (credentials, { rejectWithValue }) => {
   try {
     const data = await AuthApi.login(credentials);
-
-    if (data.token && typeof window !== "undefined") {
-      localStorage.setItem("authToken", data.token);
-      // Store user data for API calls that need userId
-      localStorage.setItem("user", JSON.stringify(data.user));
-    }
-
     return {
       user: data.user,
       token: data.token,
@@ -33,11 +26,6 @@ export const registerUser = createAsyncThunk<
 >("auth/register", async (credentials, { rejectWithValue }) => {
   try {
     const data = await AuthApi.register(credentials);
-    if (data.token && typeof window !== "undefined") {
-      localStorage.setItem("authToken", data.token);
-      // Store user data for API calls that need userId
-      localStorage.setItem("user", JSON.stringify(data.user));
-    }
     return data;
   } catch (error) {
     return rejectWithValue(serializeError(error));
@@ -51,10 +39,6 @@ export const fetchUserProfile = createAsyncThunk<
 >("auth/fetchProfile", async (_, { rejectWithValue }) => {
   try {
     const data = await AuthApi.fetchProfile();
-    // Update stored user data
-    if (data.user && typeof window !== "undefined") {
-      localStorage.setItem("user", JSON.stringify(data.user));
-    }
     return data;
   } catch (error) {
     return rejectWithValue(serializeError(error));
@@ -63,6 +47,4 @@ export const fetchUserProfile = createAsyncThunk<
 
 export const logoutUser = createAsyncThunk<void, void>("auth/logout", async () => {
   await AuthApi.logout();
-  // Clear user data
-  localStorage.removeItem("user");
 });

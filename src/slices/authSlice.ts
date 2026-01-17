@@ -31,10 +31,6 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
       state.loading = false;
-
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("authToken");
-      }
     },
   },
   extraReducers: (builder) => {
@@ -68,10 +64,6 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
-        
-        if (action.payload.token && typeof window !== "undefined") {
-          localStorage.setItem("authToken", action.payload.token);
-        }
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;

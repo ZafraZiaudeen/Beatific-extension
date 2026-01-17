@@ -1,5 +1,6 @@
 import Api from "./api";
 import type { LoginCredentials, RegisterCredentials, LoginResponse, ApiError } from "./types";
+import { getPersistedToken } from "@/utils/persistedAuth";
 
 interface BackendLoginResponse {
     _id: string;
@@ -107,7 +108,7 @@ const AuthApi = {
     },
 
     fetchProfile: async (): Promise<LoginResponse> => {
-        const token = localStorage.getItem("authToken");
+        const token = getPersistedToken();
         if (!token) throw { message: "No authentication token found" } as ApiError;
 
         const url = "/users/me";

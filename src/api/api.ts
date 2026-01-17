@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { AxiosRequestConfig, AxiosResponse, Method } from "axios";
 import type { ApiError } from "./types";
+import { getPersistedToken, clearPersistedAuth } from "@/utils/persistedAuth";
 
 const axiosInstance = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
@@ -13,7 +14,7 @@ const activeRequests = new Map<string, Promise<AxiosResponse>>();
 
 axiosInstance.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem("authToken");
+        const token = getPersistedToken();
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -28,7 +29,8 @@ axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            localStorage.removeItem("authToken");
+            // Clear persisted auth state on 401
+            clearPersistedAuth();
         }
         return Promise.reject(error);
     }
@@ -60,7 +62,8 @@ export const request = async <TResponse, TBody = unknown>(
     const requestKey = `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 
     if (!ignoreDuplicateCheck && activeRequests.has(requestKey)) {
-        console.log("Duplicate request detected:", url);
+        // Suppress duplicate request logs when working offline
+        // Uncomment for debugging: console.log("Duplicate request detected:", url);
         return activeRequests.get(requestKey) as Promise<TResponse>;
     }
 
@@ -87,10 +90,11 @@ export const request = async <TResponse, TBody = unknown>(
         }
 
         const response = await requestPromise;
-        console.log(`%c SUCCESS: ${url}`, "color: #0ffaac");
+        // Uncomment for debugging: console.log(`%c SUCCESS: ${url}`, "color: #0ffaac");
         return response.data;
     } catch (error) {
-        console.log(`%c FAILED: ${url}`, "color: #FF0000");
+        // Suppress errors when working offline/without backend
+        // Uncomment for debugging: console.log(`%c FAILED: ${url}`, "color: #FF0000");
         
         if (axios.isAxiosError(error)) {
             const apiError: ApiError = {

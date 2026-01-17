@@ -5,6 +5,7 @@ import type {
     UpdateProfileResponse,
     UpdatePasswordResponse,
 } from "./types";
+import { getPersistedUserEmail } from "@/utils/persistedAuth";
 
 const SettingsApi = {
     updateProfile: async (credentials: UpdateProfileCredentials): Promise<UpdateProfileResponse> => {
@@ -30,16 +31,7 @@ const SettingsApi = {
 
     updatePassword: async (credentials: UpdatePasswordCredentials): Promise<UpdatePasswordResponse> => {
         // Backend uses PUT /users for password changes
-        const userStr = localStorage.getItem("user");
-        let email = "";
-        if (userStr) {
-            try {
-                const user = JSON.parse(userStr);
-                email = user.email;
-            } catch {
-                // ignore
-            }
-        }
+        const email = getPersistedUserEmail() || "";
 
         const url = "/users";
         const method = "PUT";

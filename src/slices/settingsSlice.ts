@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { coverColors } from "@/constants/coverColors";
 
 export interface PlannerToggleValue {
   text: string;
@@ -34,6 +35,8 @@ interface SettingsState {
   gamification: boolean;
   autoPushToTomorrow: boolean;
   plannerCover: boolean;
+  coverColor: string;
+  springIndex: number;
   
   plannerToggles: PlannerToggles;
 }
@@ -91,6 +94,8 @@ const initialState: SettingsState = {
   gamification: getLocalStorageBoolean("gamification", true),
   autoPushToTomorrow: getLocalStorageBoolean("autoPushToTomorrow", true),
   plannerCover: getLocalStorageBoolean("plannerCover", true),
+  coverColor: getLocalStorageString("coverColor", coverColors[0]),
+  springIndex: parseInt(getLocalStorageString("spring", "0")),
   plannerToggles: getDefaultPlannerToggles(),
 };
 
@@ -143,6 +148,14 @@ const settingsSlice = createSlice({
       state.plannerToggles[key].value = value;
       localStorage.setItem("plannerToggles", JSON.stringify(state.plannerToggles));
     },
+    setCoverColor: (state, action: PayloadAction<string>) => {
+      state.coverColor = action.payload;
+      localStorage.setItem("coverColor", action.payload);
+    },
+    setSpringIndex: (state, action: PayloadAction<number>) => {
+      state.springIndex = action.payload;
+      localStorage.setItem("spring", action.payload.toString());
+    },
   },
 });
 
@@ -158,6 +171,8 @@ export const {
   setPlannerCover,
   setPlannerToggles,
   updatePlannerToggle,
+  setCoverColor,
+  setSpringIndex,
 } = settingsSlice.actions;
 
 export default settingsSlice.reducer;

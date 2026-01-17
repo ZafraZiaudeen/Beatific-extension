@@ -1,18 +1,6 @@
 import Api from "./api";
 import type { PlannerData, PlannerResponse } from "./types";
-
-const getUserId = (): string | null => {
-    const userStr = localStorage.getItem("user");
-    if (userStr) {
-        try {
-            const user = JSON.parse(userStr);
-            return user.id || user._id;
-        } catch {
-            return null;
-        }
-    }
-    return null;
-};
+import { getPersistedUserId } from "@/utils/persistedAuth";
 
 const formatDateForBackend = (date: string): string => {
     if (date.includes("T")) return date;
@@ -21,7 +9,7 @@ const formatDateForBackend = (date: string): string => {
 
 const PlannerApi = {
     fetchByDate: async (date: string): Promise<PlannerResponse> => {
-        const userId = getUserId();
+        const userId = getPersistedUserId();
         if (!userId) {
             const localData = PlannerApi.getLocalData(date);
             if (localData) {
@@ -57,7 +45,7 @@ const PlannerApi = {
     },
 
     save: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
-        const userId = getUserId();
+        const userId = getPersistedUserId();
 
         if (!userId) {
             const storageKey = `planner_${date}`;
@@ -82,7 +70,7 @@ const PlannerApi = {
     },
 
     create: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
-        const userId = getUserId();
+        const userId = getPersistedUserId();
 
         if (!userId) {
             return PlannerApi.save(date, planData);

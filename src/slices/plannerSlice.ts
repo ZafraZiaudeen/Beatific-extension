@@ -239,6 +239,23 @@ const plannerSlice = createSlice({
             localStorage.setItem(STORAGE_KEYS.TOGGLES, JSON.stringify(state.plannerToggles));
         },
 
+        syncPlannerTogglesFromSettings: (
+            state,
+            action: PayloadAction<Record<string, { text: string; value: boolean }>>
+        ) => {
+            const settingsToggles = action.payload;
+            const updatedToggles: PlannerToggles = { ...state.plannerToggles };
+            
+            (Object.keys(settingsToggles) as Array<keyof PlannerToggles>).forEach((key) => {
+                if (key in updatedToggles && settingsToggles[key]) {
+                    updatedToggles[key] = { value: settingsToggles[key].value };
+                }
+            });
+            
+            state.plannerToggles = updatedToggles;
+        
+        },
+
         setSelectedTheme: (state, action: PayloadAction<string>) => {
             state.selectedTheme = action.payload;
             localStorage.setItem(STORAGE_KEYS.THEME, action.payload);
@@ -373,6 +390,7 @@ export const {
     setWaterLevel,
     toggleActivity,
     updatePlannerToggles,
+    syncPlannerTogglesFromSettings,
     setSelectedTheme,
     setCurrentDate,
     goToToday,
