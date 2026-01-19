@@ -1,0 +1,22 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path
+    d="M10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17Z"
+    fill="currentColor"
+    stroke="currentColor"
+  />
+  <path
+    d="M12.9602 7.04883L11.4824 8.52659"
+    stroke="white"
+    strokeLinecap="round"
+  />
+  <path
+    d="M10.0034 10.002L7.04785 12.9575"
+    stroke="white"
+    strokeLinecap="round"
+  />
+  <path
+    d="M7.0415 7.04492L12.9628 12.9662"
+    stroke="white"
+    strokeLinecap="round"
+  />
+</svg>

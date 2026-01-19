@@ -1,0 +1,289 @@
+/* ============== CUSTOM FONTS ============== */
+@font-face {
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Canela";
+  src: url("/src/assets/Canela-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/src/assets/Quicksand-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============== UTILITIES ============== */
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 0.3s;
+  }
+}
+
+/* ============== CSS CUSTOM PROPERTIES ============== */
+@property --myColor1 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+@property --myColor2 {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+/* ============== TAILWIND BASE ============== */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============== COMPONENTS ============== */
+@layer components {
+  .gradient-border {
+    --myColor1: #cccccc;
+    --myColor2: #999999;
+    background: linear-gradient(to right, var(--myColor1), var(--myColor2));
+    transition: background 0.3s ease;
+  }
+
+  .gradient-border:focus-within {
+    --myColor1: #ffb600;
+    --myColor2: #ca27ff;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    box-shadow: 0 0 0 30px white inset !important;
+    -webkit-text-fill-color: #000 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="email"]::-webkit-contacts-auto-fill-button,
+  input[type="email"]::-webkit-credentials-auto-fill-button {
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+  }
+}
+
+/* ============== UTILITIES ============== */
+@layer utilities {
+  @keyframes slide-in-top {
+    0% {
+      transform: translate(-50%, -500px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-out-top {
+    0% {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -500px);
+      opacity: 0;
+    }
+  }
+
+  .animate-slide-in {
+    animation: slide-in-top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+  }
+
+  .animate-slide-out {
+    animation: slide-out-top 0.45s cubic-bezier(0.755, 0.05, 0.855, 0.06) both;
+  }
+
+  /* ============== PLANNER ANIMATIONS ============== */
+  @keyframes scale-in-br {
+    0% {
+      transform: scale(0);
+      transform-origin: 100% 100%;
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      transform-origin: 100% 100%;
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-out-br {
+    0% {
+      transform: scale(1);
+      transform-origin: 100% 100%;
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0);
+      transform-origin: 100% 100%;
+      opacity: 1;
+    }
+  }
+
+  @keyframes opacity-anim {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    10%, 30%, 50%, 70%, 90% { transform: rotate(-3deg); }
+    20%, 40%, 60%, 80% { transform: rotate(3deg); }
+  }
+
+  .animate-scale-in-br {
+    animation: scale-in-br 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
+
+  .animate-scale-out-br {
+    animation: scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
+  }
+
+  .animate-opacity {
+    animation: opacity-anim 0.3s ease-in-out;
+  }
+
+  .animate-shake {
+    animation: shake 0.6s ease-in-out;
+    transform-origin: center bottom;
+  }
+
+  /* Planner-specific utilities */
+  .planner-transition {
+    transition: all 0.3s ease-in-out;
+  }
+
+  .planner-scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .planner-scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Gradient border for focus states */
+  .gradient-border-focus {
+    background: linear-gradient(to right, var(--myColor1), var(--myColor2));
+    transition: --myColor1 0.2s, --myColor2 0.2s;
+  }
+
+  .gradient-border-focus:focus-within {
+    --myColor1: #f8aa0e;
+    --myColor2: #ba38ff;
+  }
+
+  /* Question icon button base styles */
+  .question-icon-btn {
+    opacity: 0;
+    transition: 0.3s ease-in-out;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: url("/src/assets/images/question.svg") center / contain no-repeat;
+    border: none;
+    cursor: pointer;
+  }
+
+  .question-icon-btn:hover,
+  .question-icon-btn.active {
+    opacity: 1;
+    background: url("/src/assets/images/questionIconHover.svg") center / contain no-repeat;
+  }
+
+  .question-icon-btn.close {
+    opacity: 1;
+    background: url("/src/assets/images/black_x.svg") center / contain no-repeat;
+  }
+
+  /* Section name hover effect */
+  .section-name:hover .question-icon-btn {
+    opacity: 1;
+  }
+
+  /* Planner form width - responsive */
+  .planner-form-width {
+    width: calc(100% - 4rem - 133px);
+    max-width: calc(100% - 4rem - 133px);
+  }
+
+  @media (max-width: 768px) {
+    .planner-form-width {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 100% !important;
+    }
+  }
+
+  /* Planner container mobile positioning - overrides inline styles */
+  .planner-container-mobile {
+    /* desktop styles applied via inline */
+  }
+
+  @media (max-width: 768px) {
+    .planner-container-mobile {
+      left: 0 !important;
+      right: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      height: 100vh !important;
+      bottom: 0 !important;
+      border-radius: 0 !important;
+    }
+  }
+}
