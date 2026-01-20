@@ -64,3 +64,20 @@ export function WritePassword() {
     </div>
   );
 }
+
+
+export function WriteNewPassword() {
+  return (
+    <div className="typewriter-container">
+      <span id="txt-type">Enter new password</span>
+    </div>
+  );
+}
+
+export function WriteConfirmPassword() {
+  return (
+    <div className="typewriter-container">
+      <span id="txt-type">Confirm new password</span>
+    </div>
+  );
+}

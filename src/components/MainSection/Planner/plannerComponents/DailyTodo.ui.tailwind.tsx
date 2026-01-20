@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { Tooltip } from "@mui/material";
 import ContentEditable from "react-contenteditable";
 import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
@@ -32,6 +33,7 @@ export default function DailyTodoUI({
   const [onHover, setOnHover] = useState(false);
   const dragRef = useRef<number | null>(null);
   const dragOverItem = useRef<number | null>(null);
+  const [dailyInfoOpen, setDailyInfoOpen] = useState(false);
 
   const isMainThree = plannerToggles?.mainThreeTodo?.value;
 
@@ -42,27 +44,31 @@ export default function DailyTodoUI({
   };
 
   const handleDailyTodoRadio = (idx: number) => {
-    const list = [...planData.dailyToDo];
-    list[idx].checked = !list[idx].checked;
+    const list = planData.dailyToDo.map((item, i) => 
+      i === idx ? { ...item, checked: !item.checked } : { ...item }
+    );
     updatePlanField("dailyToDo", list);
     handleDailyFireworks();
   };
 
   const handleDailyTodoText = (e: { target: { value: string } }, idx: number) => {
-    const list = [...planData.dailyToDo];
-    list[idx].text = e.target.value;
+    const list = planData.dailyToDo.map((item, i) => 
+      i === idx ? { ...item, text: e.target.value } : { ...item }
+    );
     updatePlanField("dailyToDo", list);
   };
 
   const handleDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
-    const list = [...planData.dailyToDo];
-    if (list.length > 1) {
-      list.splice(idx, 1);
+    if (planData.dailyToDo.length > 1) {
+      const list = planData.dailyToDo
+        .filter((_, i) => i !== idx)
+        .map(item => ({ ...item }));
+      updatePlanField("dailyToDo", list);
     } else {
-      list[idx] = { ...list[idx], text: "", checked: false };
+      const list = [{ ...planData.dailyToDo[0], text: "", checked: false }];
+      updatePlanField("dailyToDo", list);
     }
-    updatePlanField("dailyToDo", list);
 
     setTimeout(() => {
       const elem = document.getElementById(`dailyToDoItem${planData.dailyToDo.length - 1}`);
@@ -72,8 +78,10 @@ export default function DailyTodoUI({
 
   const handleAddbutton = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [...planData.dailyToDo];
-    list.push({ _id: Date.now().toString(), text: "", checked: false });
+    const list = [
+      ...planData.dailyToDo.map(item => ({ ...item })),
+      { _id: Date.now().toString(), text: "", checked: false }
+    ];
     updatePlanField("dailyToDo", list);
   };
 
@@ -89,13 +97,13 @@ export default function DailyTodoUI({
     handleMouseUp(e);
     if (dragRef.current === null || dragOverItem.current === null) return;
 
-    const copyListItems = [...planData.dailyToDo];
-    const dragItemContent = copyListItems[dragRef.current];
-    copyListItems.splice(dragRef.current, 1);
-    copyListItems.splice(dragOverItem.current, 0, dragItemContent);
+    const items = planData.dailyToDo.map(item => ({ ...item }));
+    const dragItemContent = items[dragRef.current];
+    items.splice(dragRef.current, 1);
+    items.splice(dragOverItem.current, 0, dragItemContent);
     dragRef.current = null;
     dragOverItem.current = null;
-    updatePlanField("dailyToDo", copyListItems);
+    updatePlanField("dailyToDo", items);
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -156,10 +164,42 @@ export default function DailyTodoUI({
 
         <div className="relative flex items-center gap-[13px] w-fit section-name justify-center">
           <span className="tracking-[1px]">DAILY TODO</span>
-          <button
-            className="question-icon-btn max-md:hidden"
-            id="doNotClose"
-          />
+          <Tooltip
+            title={
+              <div style={{ padding: "8px 12px" }}>
+                <div style={{ fontWeight: 600, marginBottom: "4px" }}>DAILY TODO</div>
+                <div style={{ fontSize: "12px" }}>Small, actionable tasks to complete today. Check them as you finish.</div>
+              </div>
+            }
+            open={dailyInfoOpen}
+            onClose={() => setDailyInfoOpen(false)}
+            placement="top"
+            arrow
+            PopperProps={{
+              sx: {
+                '& .MuiTooltip-tooltip': {
+                  backgroundColor: '#000',
+                  color: '#fff',
+                  fontSize: '11px',
+                  maxWidth: '250px',
+                  borderRadius: '4px',
+                  padding: 0,
+                },
+                '& .MuiTooltip-arrow': {
+                  color: '#000',
+                },
+              },
+            }}
+          >
+            <button
+              className={`question-icon-btn max-md:hidden ${dailyInfoOpen ? 'active-icon' : ''}`}
+              id="doNotClose"
+              onClick={(e) => {
+                e.preventDefault();
+                setDailyInfoOpen(!dailyInfoOpen);
+              }}
+            />
+          </Tooltip>
         </div>
         <div className="mt-[14px] pl-[10px]">
           {planData.dailyToDo?.map((item, idx) => {

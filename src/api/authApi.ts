@@ -33,18 +33,6 @@ interface BackendProfileResponse {
 
 const AuthApi = {
     login: async (credentials: LoginCredentials): Promise<LoginResponse> => {
-        // Mock user for testing
-        if (credentials.email === "test@gmail.com" && credentials.password === "Test@123") {
-            return {
-                user: {
-                    id: "test-user-001",
-                    email: "test@gmail.com",
-                    name: "Test User",
-                },
-                token: "test-token-jwt-mock-token",
-            };
-        }
-
         const url = "/users/login";
         const method = "POST";
 
@@ -139,6 +127,34 @@ const AuthApi = {
 
     logout: async (): Promise<void> => {
         localStorage.removeItem("authToken");
+    },
+
+    forgotPassword: async (email: string): Promise<{ message: string }> => {
+        const url = `/common/reset-password/${encodeURIComponent(email)}`;
+        const method = "POST";
+
+        return Api.request({ url, method, publicApi: true });
+    },
+
+    resetPassword: async (email: string, password: string, confirmPassword: string): Promise<{ success: boolean; message: string }> => {
+        const url = "/users/resetPassword";
+        const method = "POST";
+
+        return Api.request({ url, method, data: { email, password, confirmPassword }, publicApi: true });
+    },
+
+    changePassword: async (email: string, password: string, token: string): Promise<{ message: string }> => {
+        const url = "/common/change-password";
+        const method = "POST";
+
+        return Api.request({ url, method, data: { email, password, token }, publicApi: true });
+    },
+
+    checkAccount: async (email: string): Promise<{ message: string; emailVerified?: boolean }> => {
+        const url = "/common/check-account";
+        const method = "POST";
+
+        return Api.request({ url, method, data: { email }, publicApi: true });
     },
 };
 

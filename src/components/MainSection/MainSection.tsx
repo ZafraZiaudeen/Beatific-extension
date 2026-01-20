@@ -1,11 +1,9 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import Lottie from "lottie-react";
 
 import Settings from "./Settings/Settings";
-import LottieErrorBoundary from "../ErrorBoundary/LottieErrorBoundary";
 import DailyQuestion from "./DailyQuestion/DailyQuestion";
-import Plan from "./Planner/Plan.ui.tailwind"; 
+import Plan from "./Planner/Plan.ui.tailwind";
 import WeatherTime from "./WeatherTime/WeatherTime";
 import QuoteOrBible from "./QuoteOrBible/QuoteOrBible";
 import RelaxSounds from "./RelaxSounds/RelaxSounds";
@@ -15,11 +13,12 @@ import LabelPopup from "../customComponents/LabelPopup";
 import FeaturesPopup from "../customComponents/FeaturesPopup";
 import Gamification from "./Gamification/Gamification";
 
-import spacemanAnimation from "@/assets/spaceman.json";
+import VerificationBanner from "./VerificationBanner";
+import LoadingScreen from "./LoadingScreen";
 import type { User, DailyQuestionResponse } from "@/api/types";
 import type { RootState } from "@/api/store";
-import { 
-  updateFeaturesPopup, 
+import {
+  updateFeaturesPopup,
   setFaded,
   toggleSettingsVisible,
   closeSettings,
@@ -54,22 +53,16 @@ const MainSection: React.FC<MainSectionProps> = ({
   today,
 }) => {
   const dispatch = useDispatch();
-  
   const learnerPopup = useSelector((state: RootState) => state.ui.learnerPopup);
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
   const plannerVisible = useSelector((state: RootState) => state.ui.planner.visible);
   const settingsVisible = useSelector((state: RootState) => state.ui.settings.visible);
   const chatVisible = useSelector((state: RootState) => state.ui.chatVisible);
   const relaxSoundsVisible = useSelector((state: RootState) => state.ui.relaxSounds.visible);
-  
+
   const displayQuestion = useSelector((state: RootState) => state.settings.displayQuestion);
   const quoteOrBible = useSelector((state: RootState) => state.settings.quoteOrBible);
   const gamification = useSelector((state: RootState) => state.settings.gamification);
-  
-  const safeSpacemanAnimation = useMemo(
-    () => JSON.parse(JSON.stringify(spacemanAnimation)),
-    []
-  );
 
   const [progressBarVisible, setProgressBarVisible] = useState(false);
   const [hide, setHide] = useState(false);
@@ -84,7 +77,6 @@ const MainSection: React.FC<MainSectionProps> = ({
 
   const user = useSelector((state: RootState) => state.auth.user);
 
-  const [remoteUser, setRemoteUser] = useState<User | null>(null);
   const [resendAnimating, setResendAnimating] = useState(false);
 
   const toggleSettings = useCallback(() => {
@@ -120,7 +112,6 @@ const MainSection: React.FC<MainSectionProps> = ({
   const closeIfOutside = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
 
-    // Don't close if clicking on specific interactive elements
     if (
       target.classList.contains("deleteIcon") ||
       target.classList.contains("addIcon") ||
@@ -132,11 +123,9 @@ const MainSection: React.FC<MainSectionProps> = ({
       return;
     }
 
-    // Don't close if clicking inside gamification
     const gamificationContainer = document.querySelector("#gamification");
     if (gamificationContainer && gamificationContainer.contains(target)) return;
 
-    // Don't close if clicking on toggle buttons
     if (
       (plannerBtnRef.current && plannerBtnRef.current.contains(target)) ||
       (settingsBtnRef.current && settingsBtnRef.current.contains(target))
@@ -144,7 +133,6 @@ const MainSection: React.FC<MainSectionProps> = ({
       return;
     }
 
-    // Don't close if clicking inside any panel
     if (
       (plannerRef.current && plannerRef.current.contains(target)) ||
       (settingsRef.current && settingsRef.current.contains(target)) ||
@@ -154,7 +142,6 @@ const MainSection: React.FC<MainSectionProps> = ({
       return;
     }
 
-    // Close all panels when clicking outside
     dispatch(closeAllPanels());
   }, [dispatch]);
 
@@ -200,45 +187,21 @@ const MainSection: React.FC<MainSectionProps> = ({
   }, [progressBarVisible]);
 
   const handleIsFirstTime = useCallback(() => {
-    const userRaw = localStorage.getItem("user");
-    if (!userRaw) return;
-    
-    try {
-      const parsedUser = JSON.parse(userRaw);
-      const firstTime = parsedUser?.miscs?.firstTime;
-      if (firstTime === undefined) return;
-      dispatch(updateFeaturesPopup({ step: firstTime ? 1 : 0 }));
-    } catch (e) {
-      console.error("Error parsing user data:", e);
-    }
-  }, [dispatch]);
+    if (!user) return;
+
+    const firstTime = user?.miscs?.firstTime;
+    if (firstTime === undefined) return;
+    dispatch(updateFeaturesPopup({ step: firstTime ? 1 : 0 }));
+  }, [dispatch, user]);
 
   useEffect(() => {
     handleIsFirstTime();
   }, [handleIsFirstTime]);
 
-  useEffect(() => {
-    const fetchRemoteUser = () => {
-      const userRaw = localStorage.getItem("user");
-      if (!userRaw) return;
-      
-      try {
-        const parsedUser = JSON.parse(userRaw);
-        if (parsedUser) {
-          setRemoteUser(parsedUser);
-        }
-      } catch (e) {
-        console.error("Error parsing user data:", e);
-      }
-    };
-
-    fetchRemoteUser();
-  }, []);
-
   const handleResendAnimation = useCallback(() => {
     setResendAnimating(true);
     if (!resendText.current) return;
-    
+
     resendText.current.classList.add("opacity-0");
     setTimeout(() => {
       if (resendText.current) {
@@ -307,55 +270,21 @@ const MainSection: React.FC<MainSectionProps> = ({
       <div className="z-[11]">
         <WeatherTime />
 
-      
         <Plan
           togglePlan={togglePlanner}
           plannerRef={plannerRef}
         />
       </div>
 
-      {remoteUser && remoteUser.emailVerified === false && (
-        <div className="fixed top-2.5 bg-white text-black text-sm flex z-[9999] px-10 py-3 left-1/2 -translate-x-1/2 rounded-full gap-7 items-center min-w-[245px] min-h-[62px] w-[863px] animate-slide-in">
-          <img
-            className="w-10 h-10"
-            alt="notification bell"
-            src="/bell.gif"
-          />
-          <span className="min-h-[18px] text-left font-['Quicksand'] font-medium">
-            Sent an email verification link 💌! Give your spam folder some
-            side-eye, just in case. 😄
-          </span>
-          <button
-            onClick={handleResend}
-            className="bg-gradient-to-r from-[#469ee7] to-[#d855f9] px-2.5 py-2 rounded-full text-white font-['Quicksand'] font-bold text-[13px] tracking-[3px] uppercase w-[114px]"
-            disabled={resendAnimating}
-          >
-            <span
-              ref={resendText}
-              className="transition-opacity duration-300 opacity-100"
-            >
-              Resend
-            </span>
-          </button>
-        </div>
+      {user && user.emailVerified === false && (
+        <VerificationBanner
+          handleResend={handleResend}
+          resendAnimating={resendAnimating}
+          resendText={resendText}
+        />
       )}
 
-      {progressBarVisible && (
-        <div
-          className={`fixed top-0 left-0 w-full h-full bg-white/75 backdrop-blur-md z-[999999] flex flex-col text-black gap-2.5 justify-center items-center ${hide ? "opacity-0 transition-opacity duration-300" : ""
-            }`}
-        >
-          <LottieErrorBoundary>
-            <Lottie
-              animationData={safeSpacemanAnimation}
-              style={{ width: 100, height: "auto", marginBottom: 20 }}
-            />
-          </LottieErrorBoundary>
-          <span className="font-['Canela'] text-[32px] tracking-normal">
-            Getting your goodness ready!
-          </span>
-        </div>
-      )}
+      <LoadingScreen progressBarVisible={progressBarVisible} hide={hide} />
 
       <LearnPopup
         text={learnerPopup?.text ?? undefined}
@@ -368,7 +297,6 @@ const MainSection: React.FC<MainSectionProps> = ({
         bottomArrowHead={learnerPopup?.bottomArrowHead}
       />
       <LabelPopup />
-      
       {featuresPopupState.step !== 0 && <FeaturesPopup />}
     </div>
   );

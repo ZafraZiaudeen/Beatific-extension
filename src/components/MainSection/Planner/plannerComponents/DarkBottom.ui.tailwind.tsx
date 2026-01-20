@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Tooltip } from "@mui/material";
 import ContentEditable from "react-contenteditable";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 import happy from "../../../../assets/images/happy.png";
@@ -70,6 +71,9 @@ export default function DarkBottomUI({
   });
 
   const [moonColor, setMoonColor] = useState(true);
+  const [happyScaleInfoOpen, setHappyScaleInfoOpen] = useState(false);
+  const [happyMomentInfoOpen, setHappyMomentInfoOpen] = useState(false);
+  const [todayQuestionInfoOpen, setTodayQuestionInfoOpen] = useState(false);
 
   const isExercise =
     plannerToggles?.exercise?.value ||
@@ -106,7 +110,6 @@ export default function DarkBottomUI({
     setMoonColor(selectedTheme.name === "white");
   }, [selectedTheme]);
 
-  // Update dailyQuestionValue when planData changes from backend
   useEffect(() => {
     if (planData.dailyQuestion?.question?.trim()) {
       setDailyQuestionValue(planData.dailyQuestion);
@@ -129,11 +132,46 @@ export default function DarkBottomUI({
     >
       {happinessScale && (
         <div className="mb-[71px] max-h-[83px] animate-scale-up-center" id="happinessScale">
-          <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
+            <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
             {!moonColor && <MoonIcon style={{ fill: "white", opacity: 0, width: "15px", height: "15px" }} />}
             {moonColor && <MoonIcon style={{ fill: "black", opacity: 0, width: "15px", height: "15px" }} />}
             <span className="pl-5 tracking-[1px]">TODAY'S HAPPY SCALE</span>
-            <button className="question-icon-btn max-md:hidden" id="doNotClose" />
+            <Tooltip
+              title={
+                <div style={{ padding: "8px 12px" }}>
+                  <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S HAPPY SCALE</div>
+                  <div style={{ fontSize: "12px" }}>Select a number to indicate how happy you feel today.</div>
+                </div>
+              }
+              open={happyScaleInfoOpen}
+              onClose={() => setHappyScaleInfoOpen(false)}
+              placement="top"
+              arrow
+              PopperProps={{
+                sx: {
+                  '& .MuiTooltip-tooltip': {
+                    backgroundColor: '#000',
+                    color: '#fff',
+                    fontSize: '11px',
+                    maxWidth: '250px',
+                    borderRadius: '4px',
+                    padding: 0,
+                  },
+                  '& .MuiTooltip-arrow': {
+                    color: '#000',
+                  },
+                },
+              }}
+            >
+              <button
+                className={`question-icon-btn max-md:hidden ${happyScaleInfoOpen ? 'active-icon' : ''}`}
+                id="doNotClose"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setHappyScaleInfoOpen(!happyScaleInfoOpen);
+                }}
+              />
+            </Tooltip>
           </div>
           <div className="ml-[69px] flex flex-row-reverse items-center w-[576px] max-md:w-full max-md:max-w-full max-md:px-5 max-md:ml-0">
             {happyScaleInt <= 3 && (
@@ -217,7 +255,42 @@ export default function DarkBottomUI({
                 <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>
                   TODAY'S HAPPY MOMENT
                 </span>
-                <button className="question-icon-btn max-md:hidden" id="doNotClose" />
+                <Tooltip
+                  title={
+                    <div style={{ padding: "8px 12px" }}>
+                      <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S HAPPY MOMENT</div>
+                      <div style={{ fontSize: "12px" }}>Share a brief moment that made you happy today.</div>
+                    </div>
+                  }
+                  open={happyMomentInfoOpen}
+                  onClose={() => setHappyMomentInfoOpen(false)}
+                  placement="top"
+                  arrow
+                  PopperProps={{
+                    sx: {
+                      '& .MuiTooltip-tooltip': {
+                        backgroundColor: '#000',
+                        color: '#fff',
+                        fontSize: '11px',
+                        maxWidth: '250px',
+                        borderRadius: '4px',
+                        padding: 0,
+                      },
+                      '& .MuiTooltip-arrow': {
+                        color: '#000',
+                      },
+                    },
+                  }}
+                >
+                  <button
+                    className={`question-icon-btn max-md:hidden ${happyMomentInfoOpen ? 'active-icon' : ''}`}
+                    id="doNotClose"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setHappyMomentInfoOpen(!happyMomentInfoOpen);
+                    }}
+                  />
+                </Tooltip>
               </div>
               <ContentEditable
                 id="excitedAboutToday2"
@@ -239,11 +312,43 @@ export default function DarkBottomUI({
       {plannerToggles?.todayQuestion?.value && (
         <div className="ml-[51px] w-[603px] max-w-[603px] pr-5 animate-scale-up-center max-md:pr-5 max-md:pl-5 max-md:ml-0 max-md:max-w-full max-md:w-full">
           <div className="relative flex items-center gap-[13px] w-fit section-name max-md:w-full max-md:pr-0">
-            <button
-              className="question-icon-btn max-md:hidden"
-              style={{ marginLeft: -34, marginTop: 0 }}
-              id="doNotClose"
-            />
+            <Tooltip
+              title={
+                <div style={{ padding: "8px 12px" }}>
+                  <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S QUESTION</div>
+                  <div style={{ fontSize: "12px" }}>Answer a quick reflective question for today.</div>
+                </div>
+              }
+              open={todayQuestionInfoOpen}
+              onClose={() => setTodayQuestionInfoOpen(false)}
+              placement="top"
+              arrow
+              PopperProps={{
+                sx: {
+                  '& .MuiTooltip-tooltip': {
+                    backgroundColor: '#000',
+                    color: '#fff',
+                    fontSize: '11px',
+                    maxWidth: '250px',
+                    borderRadius: '4px',
+                    padding: 0,
+                  },
+                  '& .MuiTooltip-arrow': {
+                    color: '#000',
+                  },
+                },
+              }}
+            >
+              <button
+                className={`question-icon-btn max-md:hidden ${todayQuestionInfoOpen ? 'active-icon' : ''}`}
+                style={{ marginLeft: -34, marginTop: 0 }}
+                id="doNotClose"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setTodayQuestionInfoOpen(!todayQuestionInfoOpen);
+                }}
+              />
+            </Tooltip>
             <div className="flex gap-[3px] max-md:flex-col max-md:gap-y-[10px] max-md:w-full max-md:pr-0">
               <span
                 className="min-w-[150px] tracking-[1px] max-md:min-w-0"

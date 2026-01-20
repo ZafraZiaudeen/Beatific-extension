@@ -4,7 +4,7 @@ import type { ApiError } from "./types";
 import { getPersistedToken, clearPersistedAuth } from "@/utils/persistedAuth";
 
 const axiosInstance = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
+    baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:9000/api/v1",
     headers: {
         "Content-Type": "application/json",
     },
@@ -42,7 +42,7 @@ export interface RequestOptions<T = unknown> {
     data?: T;
     params?: Record<string, unknown>;
     headers?: Record<string, string>;
-    publicApi?: boolean; 
+    publicApi?: boolean;
     ignoreDuplicateCheck?: boolean;
 }
 
@@ -64,7 +64,8 @@ export const request = async <TResponse, TBody = unknown>(
     if (!ignoreDuplicateCheck && activeRequests.has(requestKey)) {
         // Suppress duplicate request logs when working offline
         // Uncomment for debugging: console.log("Duplicate request detected:", url);
-        return activeRequests.get(requestKey) as Promise<TResponse>;
+        const response = await activeRequests.get(requestKey)!;
+        return response.data;
     }
 
     const config: AxiosRequestConfig = {
@@ -84,7 +85,7 @@ export const request = async <TResponse, TBody = unknown>(
 
     try {
         const requestPromise = axiosInstance(config);
-        
+
         if (!ignoreDuplicateCheck) {
             activeRequests.set(requestKey, requestPromise);
         }
@@ -93,9 +94,8 @@ export const request = async <TResponse, TBody = unknown>(
         // Uncomment for debugging: console.log(`%c SUCCESS: ${url}`, "color: #0ffaac");
         return response.data;
     } catch (error) {
-        // Suppress errors when working offline/without backend
         // Uncomment for debugging: console.log(`%c FAILED: ${url}`, "color: #FF0000");
-        
+
         if (axios.isAxiosError(error)) {
             const apiError: ApiError = {
                 message: error.response?.data?.message || error.message || "Request failed",
@@ -103,7 +103,7 @@ export const request = async <TResponse, TBody = unknown>(
             };
             throw apiError;
         }
-        
+
         throw {
             message: "Network error. Please check your connection.",
             status: 0,

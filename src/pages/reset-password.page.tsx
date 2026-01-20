@@ -1,0 +1,7 @@
+import ResetPassword from "@/components/ResetPassword/ResetPassword";
+
+const ResetPasswordPage: React.FC = () => {
+  return <ResetPassword />;
+};
+
+export default ResetPasswordPage;

@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { setFieldValue, setFieldError } from "@/slices/formSlice";
+import { setFieldValue } from "@/slices/formSlice";
 
 interface FormRegistrationInputProps {
     form: string;
@@ -26,7 +26,6 @@ const FormRegistrationInput: React.FC<FormRegistrationInputProps> = ({
     iconSizeClass = "w-[15.16px] h-[11.38px]",
     placeholder = "",
     type = "text",
-    validate,
     onKeyDown,
     autoComplete,
     rightContent,
@@ -36,7 +35,6 @@ const FormRegistrationInput: React.FC<FormRegistrationInputProps> = ({
     const dispatch = useAppDispatch();
     const storedValue = useAppSelector((state) => state.form.forms[form]?.[name]);
     const value = typeof storedValue === 'string' ? storedValue : '';
-    const error = useAppSelector((state) => state.form.errors[form]?.[name]);
 
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
     const [codeDigits, setCodeDigits] = useState<string[]>(
@@ -52,11 +50,7 @@ const FormRegistrationInput: React.FC<FormRegistrationInputProps> = ({
 
     const handleChange = (newValue: string) => {
         dispatch(setFieldValue({ form, name, value: newValue }));
-
-        if (validate) {
-            const validationError = validate(newValue);
-            dispatch(setFieldError({ form, name, error: validationError }));
-        }
+        // Don't validate while typing - only on button click
     };
 
     const handleCodeChange = (index: number, digitValue: string) => {
@@ -114,11 +108,7 @@ const FormRegistrationInput: React.FC<FormRegistrationInputProps> = ({
                         </div>
                     </div>
                 </div>
-                {error && (
-                    <div className="text-red-300 text-sm mt-2 text-center bg-red-900/30 px-4 py-1 rounded">
-                        {error}
-                    </div>
-                )}
+
             </div>
         );
     }
@@ -155,11 +145,7 @@ const FormRegistrationInput: React.FC<FormRegistrationInputProps> = ({
                     </div>
                 </div>
             </div>
-            {error && (
-                <div className="text-red-300 text-sm mt-2 ml-4 bg-red-900/30 px-3 py-1 rounded inline-block">
-                    {error}
-                </div>
-            )}
+
         </div>
     );
 };

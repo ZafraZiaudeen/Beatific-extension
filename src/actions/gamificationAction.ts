@@ -16,12 +16,10 @@ export const fetchGamification = createAsyncThunk<
     const data = await GamificationApi.fetch(targetDate);
     return data;
   } catch {
-    // Fallback to local storage
     const localData = GamificationApi.getLocalData(targetDate);
     if (localData) {
       return { gamification: localData, message: "Loaded from local storage" };
     }
-    // Return default data if nothing exists
     return {
       gamification: GamificationService.getDefaultGamificationData(),
       message: "Using default values",

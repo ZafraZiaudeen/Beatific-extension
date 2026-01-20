@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Tooltip } from "@mui/material";
+import checkMark from "@/assets/images/checkMark.svg";
 
 interface ExcersiceUIProps {
   styles?: Record<string, string>;
@@ -66,7 +67,6 @@ export default function ExcersiceUI({
     if (!parentElem.current) return;
     const elems = Array.from(parentElem.current.children) as HTMLElement[];
     const visibleElems = elems.filter(e => e.getAttribute('data-valid') === 'true');
-    
     if (visibleElems.length === 1) {
       visibleElems[0].style.justifyContent = "flex-start";
     } else if (visibleElems.length === 2) {
@@ -92,7 +92,7 @@ export default function ExcersiceUI({
       style={!plannerToggles?.water?.value && !isMeals ? { marginTop: "36px" } : {}}
     >
       {exercise && (
-        <div 
+        <div
           className={`section-name relative gap-x-[13px] flex items-center w-1/3 gap-[15px] ${exerciseAnim} max-md:!justify-center max-md:w-full`}
           data-valid="true"
           onMouseEnter={() => setExerciseHovered(true)}
@@ -107,19 +107,27 @@ export default function ExcersiceUI({
               onChange={handleExerciseChange}
               className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span 
-              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
-                exerciseValue 
-                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
-                  : 'border-[#2a3a50]'
-              }`}
-            ></span>
+            <span
+              className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
+    ${exerciseValue
+                  ? 'border-none bg-transparent'
+                  : 'border-2 border-[#2a3a50] bg-white'
+                }`}
+            >
+              {exerciseValue && (
+                <img
+                  src={checkMark}
+                  alt="checkmark"
+                  className="w-5 h-5"
+                />
+              )}
+            </span>
             <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               EXERCISE
               {exerciseHovered}
             </span>
           </label>
-          <Tooltip 
+          <Tooltip
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>EXERCISE</div>
@@ -146,7 +154,7 @@ export default function ExcersiceUI({
               },
             }}
           >
-            <button 
+            <button
               className={`question-icon-btn max-md:hidden ${exerciseInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {
@@ -159,7 +167,7 @@ export default function ExcersiceUI({
       )}
 
       {meditation && (
-        <div 
+        <div
           className={`section-name relative flex items-center gap-x-[13px] w-1/3 gap-[15px] ${meditationAnim} max-md:!justify-center max-md:w-full`}
           data-valid="true"
           onMouseEnter={() => setMeditationHovered(true)}
@@ -174,19 +182,27 @@ export default function ExcersiceUI({
               onChange={handleMeditationChange}
               className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span 
-              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
-                meditationValue 
-                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
-                  : 'border-[#2a3a50]'
-              }`}
-            ></span>
+            <span
+              className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
+    ${meditationValue
+                  ? 'border-none bg-transparent'
+                  : 'border-2 border-[#2a3a50] bg-white'
+                }`}
+            >
+              {meditationValue && (
+                <img
+                  src={checkMark}
+                  alt="checkmark"
+                  className="w-5 h-5"
+                />
+              )}
+            </span>
             <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               MEDITATION
               {meditationHovered}
             </span>
           </label>
-          <Tooltip 
+          <Tooltip
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>MEDITATION</div>
@@ -213,7 +229,7 @@ export default function ExcersiceUI({
               },
             }}
           >
-            <button 
+            <button
               className={`question-icon-btn max-md:hidden ${meditationInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {
@@ -226,7 +242,7 @@ export default function ExcersiceUI({
       )}
 
       {relaxation && (
-        <div 
+        <div
           className={`section-name relative flex items-center gap-x-[13px] w-1/3 gap-[15px] ${relaxationAnim} max-md:!justify-center max-md:w-full`}
           data-valid="true"
           onMouseEnter={() => setRelaxationHovered(true)}
@@ -241,19 +257,27 @@ export default function ExcersiceUI({
               onChange={handleRelaxationChange}
               className="!absolute !opacity-0 !w-0 !h-0 !pointer-events-none !invisible !m-0 !p-0"
             />
-            <span 
-              className={`flex justify-center items-center w-[22px] h-[22px] border-2 rounded-full bg-white transition-all duration-200 ease flex-shrink-0 ${
-                relaxationValue 
-                  ? 'border-[#93b0ff] bg-[#93b0ff] after:content-["✓"] after:text-white after:text-xs after:font-bold' 
-                  : 'border-[#2a3a50]'
-              }`}
-            ></span>
+            <span
+              className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
+    ${relaxationValue
+                  ? 'border-none bg-transparent'
+                  : 'border-2 border-[#2a3a50] bg-white'
+                }`}
+            >
+              {relaxationValue && (
+                <img
+                  src={checkMark}
+                  alt="checkmark"
+                  className="w-5 h-5"
+                />
+              )}
+            </span>
             <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
               RELAXATION
               {relaxationHovered}
             </span>
           </label>
-          <Tooltip 
+          <Tooltip
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>RELAXATION</div>
@@ -280,7 +304,7 @@ export default function ExcersiceUI({
               },
             }}
           >
-            <button 
+            <button
               className={`question-icon-btn max-md:hidden ${relaxationInfoOpen ? 'active-icon' : ''}`}
               id="doNotClose"
               onClick={(e) => {

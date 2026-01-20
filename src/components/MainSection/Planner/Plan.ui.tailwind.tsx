@@ -1,4 +1,4 @@
-import { useState, useRef, forwardRef, useMemo, useEffect } from "react";
+import { useState, useRef, forwardRef, useMemo, useEffect, useCallback } from "react";
 import Lottie from "lottie-react";
 import * as animationData from "../../../assets/images/fireworks.json";
 
@@ -14,7 +14,7 @@ import {
 import {
   fetchTodayPlanner,
   fetchPlannerByDate,
-  updatePlannerField,
+  savePlanner,
 } from "@/actions/plannerAction";
 
 import plan from "@/assets/images/plan.svg";
@@ -36,6 +36,8 @@ import MealsUI from "./plannerComponents/Meals.ui.tailwind";
 import WaterScaleUI from "./plannerComponents/WaterScale.ui.tailwind";
 import ExcersiceUI from "./plannerComponents/Excersice.ui.tailwind";
 import DatePickerUI from "./plannerComponents/DatePicker.ui.tailwind";
+import AnimatedSection from "./plannerComponents/AnimatedSection";
+import Spirals from "./Spirals";
 
 import colorThemes, { type ColorTheme } from "../../../constants/themes";
 import { years, monthNames } from "../../../constants/dates";
@@ -50,17 +52,16 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   plannerRef: externalRef,
 }, _ref) => {
   const dispatch = useAppDispatch();
-  
   const planData = useAppSelector((state) => state.planner.planData);
   const plannerToggles = useAppSelector((state) => state.planner.plannerToggles);
   const reduxTheme = useAppSelector((state) => state.planner.selectedTheme);
   const isToday = useAppSelector((state) => state.planner.isToday);
   const currentDate = useAppSelector((state) => state.planner.currentDate);
-  
   // Get UI state from Redux
   const visible = useAppSelector((state) => state.ui.planner.visible);
   const animation = useAppSelector((state) => state.ui.planner.animation);
   const plannerCover = useAppSelector((state) => state.settings.plannerCover);
+  const coverColor = useAppSelector((state) => state.settings.coverColor);
 
   const safeAnimationData = useMemo(
     () => JSON.parse(JSON.stringify(animationData)),
@@ -71,6 +72,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   const [isLoop, setIsLoop] = useState(false);
   const [isDailyLoop, setIsDailyLoop] = useState(false);
   const [isFire, setIsFire] = useState(false);
+  const [winHeight, setWinHeight] = useState(window.innerHeight);
 
   const selectedTheme = useMemo(() => {
     const theme = colorThemes.find((t) => t.name === reduxTheme);
@@ -104,6 +106,15 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
     dispatch(fetchTodayPlanner());
   }, [dispatch]);
 
+  // Track window height for spirals
+  useEffect(() => {
+    const handleResize = () => {
+      setWinHeight(window.innerHeight);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   useEffect(() => {
     setDateState(currentDate);
     setCurrentDay(currentDate.day);
@@ -128,17 +139,62 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
 
   const [mobileCalendarOpen, setMobileCalendarOpen] = useState(false);
 
+  // Debounce timer ref for saving to database
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Accumulate pending changes to save all at once
+  const pendingChangesRef = useRef<Record<string, unknown>>({});
+
   const handleMobileCalendarButton = (e: React.MouseEvent) => {
     e.preventDefault();
     if (window.innerWidth > 768) return;
     setMobileCalendarOpen(!mobileCalendarOpen);
   };
 
-  const updatePlanField = (field: string, value: unknown) => {
-    dispatch(updatePlanDataField({ field: field as keyof typeof planData, value }));
+  // Debounced save function - waits 500ms after last change before saving to database
+  const debouncedSave = useCallback((dateStr: string, field: string, value: unknown) => {
+    // Accumulate changes
+    pendingChangesRef.current = { ...pendingChangesRef.current, [field]: value };
     
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = setTimeout(() => {
+      // Save all accumulated changes at once
+      const changesData = pendingChangesRef.current;
+      if (Object.keys(changesData).length > 0) {
+        pendingChangesRef.current = {}; // Reset pending changes
+        dispatch(savePlanner({ date: dateStr, planData: changesData }));
+      }
+    }, 500);
+  }, [dispatch]);
+
+  // Flush pending changes immediately (for unmount or date change)
+  const flushPendingChanges = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const changesData = pendingChangesRef.current;
+    if (Object.keys(changesData).length > 0) {
+      const dateStr = planData.date;
+      pendingChangesRef.current = {}; // Reset pending changes
+      dispatch(savePlanner({ date: dateStr, planData: changesData }));
+    }
+  }, [dispatch, planData.date]);
+
+  // Cleanup debounce timer and flush changes on unmount
+  useEffect(() => {
+    return () => {
+      flushPendingChanges();
+    };
+  }, [flushPendingChanges]);
+
+  const updatePlanField = (field: string, value: unknown) => {
+    // Immediately update local Redux state (for responsive UI)
+    dispatch(updatePlanDataField({ field: field as keyof typeof planData, value }));
+    // Debounce the API save to prevent excessive requests
     const dateStr = planData.date;
-    dispatch(updatePlannerField({ date: dateStr, field, value }));
+    debouncedSave(dateStr, field, value);
   };
 
   const handleMainFireworks = () => {
@@ -156,13 +212,16 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
   };
 
   const handleDateChange = (day: number, month: string, year: number) => {
+    // Flush any pending changes for the current date before switching
+    flushPendingChanges();
+    
     setFetchingPlanner(true);
-    
+
     dispatch(setCurrentDate({ day, month, year }));
-    
+
     const monthIndex = Array.from(monthNames).indexOf(month as typeof monthNames[number]);
     const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    
+
     dispatch(fetchPlannerByDate(dateStr)).finally(() => {
       setFetchingPlanner(false);
     });
@@ -184,8 +243,8 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
           `}
           style={{
             color: selectedTheme.text,
-            backgroundColor: "transparent",
-            padding: plannerCover ? "0 0 0 48px" : 0,
+            backgroundColor: plannerCover ? (coverColor || "#9D9D9D") : "transparent",
+            padding: plannerCover ? "0 59px 8px 48px" : 0,
             right: plannerCover ? "42px" : "-40px",
             height: "calc(100% - 65px)",
           }}
@@ -226,24 +285,32 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
           {plannerCover && (
             <>
               <div
-                className="h-full w-8 absolute left-[1rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
+                className="absolute top-1/2 -translate-y-1/2 -right-8 h-[80%] w-[87px] z-[1] flex items-center max-md:hidden"
+              >
+                <Spirals winHeight={winHeight} />
+              </div>
+              <div
+                className="w-8 absolute left-[1rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.previousPageThree,
                   boxShadow: "0px 0px 11px #00000015",
+                  height: "calc(100% - 8px)",
                 }}
               />
               <div
-                className="h-full w-8 absolute left-[2rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
+                className="w-8 absolute left-[2rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.previousPageTwo,
                   boxShadow: "0px 0px 11px #00000015",
+                  height: "calc(100% - 8px)",
                 }}
               />
               <div
-                className="h-full w-8 absolute left-[3rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
+                className="w-8 absolute left-[3rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
                 style={{
                   background: selectedTheme.background,
                   boxShadow: "0px 0px 11px #00000015",
+                  height: "calc(100% - 8px)",
                 }}
               />
             </>
@@ -252,20 +319,23 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
           <form
             id="plannerForm"
             className={`
-              h-full pt-[14px] rounded-l-[19px] absolute left-16 top-0
+              pt-[14px] absolute left-16
               text-xs tracking-[0] text-black text-left
               overflow-y-auto transition-all duration-300 ease-in-out
-              planner-scrollbar-hide planner-form-width overscroll-contain
+              planner-scrollbar-hide w-[43.813rem] max-w-[43.813rem] overscroll-contain
               max-md:!w-full max-md:!max-w-full max-md:!min-w-full max-md:!h-full max-md:!left-0 max-md:!right-0 max-md:!rounded-[19px] max-md:!pb-20 max-md:!bottom-0
+              ${plannerCover ? 'rounded-[19px]' : 'rounded-l-[19px]'}
             `}
             style={{
               background: selectedTheme.background,
               boxShadow: "0px 0px 11px #00000015",
               wordSpacing: "1px",
+              height: "calc(100% - 8px)",
+              top: plannerCover ? "0" : "4px",
             }}
             ref={plannerForm}
           >
-            <button 
+            <button
               className={`hidden max-md:!flex justify-center items-center w-10 h-8 rounded-md border border-[#db5454] bg-white fixed top-[15%] z-[1000] font-semibold transition-all duration-300 ${mobileCalendarOpen ? 'max-md:!right-[138px]' : 'max-md:!right-0'}`}
               onClick={handleMobileCalendarButton}
               type="button"
@@ -278,7 +348,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 className="text-[10px] ml-[51px] mt-[14px] w-[180px] h-7 rounded-full flex items-center gap-6 mb-[14px] text-white tracking-[3px] relative max-md:ml-0"
                 style={{ background: selectedTheme.dateContainerFill }}
               >
-                <div 
+                <div
                   className="w-[13px] h-[13px] rounded-full ml-[10px]"
                   style={{
                     background: "linear-gradient(0deg, hsla(21, 88%, 45%, 1) 0%, hsla(49, 76%, 64%, 1) 70%)"
@@ -334,30 +404,33 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
               className="w-full border-t-[0.5px] max-md:hidden"
               style={{
                 borderColor: selectedTheme.dateBorder,
-                marginBottom:
-                  !plannerToggles.sleep.value &&
-                    !plannerToggles.sleepMood.value &&
-                    !plannerToggles.excitedAbout.value
-                    ? "30px"
-                    : 0,
               }}
             />
 
-            {(plannerToggles.excitedAbout.value ||
-              plannerToggles.sleep.value ||
-              plannerToggles.sleepMood.value ||
-              plannerToggles.dreamsJournal.value) && (
-                <DarkTopUI
-                  styles={styles}
-                  selectedTheme={selectedTheme}
-                  planData={planData}
-                  updatePlanField={updatePlanField}
-                  plannerToggles={plannerToggles}
-                />
+            {((plannerToggles.excitedAbout?.value ?? true) ||
+              (plannerToggles.sleep?.value ?? true) ||
+              (plannerToggles.sleepMood?.value ?? true) ||
+              (plannerToggles.dreamsJournal?.value ?? true)) && (
+                <AnimatedSection
+                  isVisible={
+                    (plannerToggles.excitedAbout?.value ?? true) ||
+                    (plannerToggles.sleep?.value ?? true) ||
+                    (plannerToggles.sleepMood?.value ?? true) ||
+                    (plannerToggles.dreamsJournal?.value ?? true)
+                  }
+                >
+                  <DarkTopUI
+                    styles={styles}
+                    selectedTheme={selectedTheme}
+                    planData={planData}
+                    updatePlanField={updatePlanField}
+                    plannerToggles={plannerToggles}
+                  />
+                </AnimatedSection>
               )}
 
             <div className="h-auto max-md:flex max-md:flex-col max-md:justify-center max-md:items-center">
-              {plannerToggles.mainThreeTodo.value && (
+              <AnimatedSection isVisible={plannerToggles.mainThreeTodo?.value ?? true}>
                 <MainThreeTodoUI
                   styles={styles}
                   selectedTheme={selectedTheme}
@@ -367,9 +440,9 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                   setIsFire={setIsFire}
                   customClass="animate-scale-up-center"
                 />
-              )}
+              </AnimatedSection>
 
-              {plannerToggles.dailyTodo.value && (
+              <AnimatedSection isVisible={plannerToggles.dailyTodo?.value ?? true}>
                 <DailyTodoUI
                   styles={styles}
                   selectedTheme={selectedTheme}
@@ -378,22 +451,26 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                   handleDailyFireworks={handleDailyFireworks}
                   customClass="animate-scale-up-center"
                 />
-              )}
+              </AnimatedSection>
             </div>
 
-            {(plannerToggles.breakfast.value ||
-              plannerToggles.lunch.value ||
-              plannerToggles.dinner.value) && (
-                <MealsUI
-                  styles={styles}
-                  selectedTheme={selectedTheme}
-                  planData={planData}
-                  updatePlanField={updatePlanField}
-                  plannerToggles={plannerToggles}
-                />
-              )}
+            <AnimatedSection
+              isVisible={
+                (plannerToggles.breakfast?.value ?? true) ||
+                (plannerToggles.lunch?.value ?? true) ||
+                (plannerToggles.dinner?.value ?? true)
+              }
+            >
+              <MealsUI
+                styles={styles}
+                selectedTheme={selectedTheme}
+                planData={planData}
+                updatePlanField={updatePlanField}
+                plannerToggles={plannerToggles}
+              />
+            </AnimatedSection>
 
-            {plannerToggles.water.value && (
+            <AnimatedSection isVisible={plannerToggles.water?.value ?? true}>
               <WaterScaleUI
                 styles={styles}
                 selectedTheme={selectedTheme}
@@ -402,31 +479,39 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
                 wiggleWiggle={wiggleWiggle}
                 customClass="animate-scale-up-center"
               />
-            )}
+            </AnimatedSection>
 
-            {(plannerToggles.exercise.value ||
-              plannerToggles.meditaion.value ||
-              plannerToggles.relaxation.value) && (
-                <ExcersiceUI
-                  styles={styles}
-                  selectedTheme={selectedTheme}
-                  planData={planData}
-                  updatePlanField={updatePlanField}
-                  plannerToggles={plannerToggles}
-                />
-              )}
+            <AnimatedSection
+              isVisible={
+                (plannerToggles.exercise?.value ?? true) ||
+                (plannerToggles.meditaion?.value ?? true) ||
+                (plannerToggles.relaxation?.value ?? true)
+              }
+            >
+              <ExcersiceUI
+                styles={styles}
+                selectedTheme={selectedTheme}
+                planData={planData}
+                updatePlanField={updatePlanField}
+                plannerToggles={plannerToggles}
+              />
+            </AnimatedSection>
 
-            {(plannerToggles.todayHappyScale.value ||
-              plannerToggles.todayHappyMoment.value ||
-              plannerToggles.todayQuestion.value) && (
-                <DarkBottomUI
-                  styles={styles}
-                  selectedTheme={selectedTheme}
-                  planData={planData}
-                  updatePlanField={updatePlanField}
-                  plannerToggles={plannerToggles}
-                />
-              )}
+            <AnimatedSection
+              isVisible={
+                (plannerToggles.todayHappyScale?.value ?? true) ||
+                (plannerToggles.todayHappyMoment?.value ?? true) ||
+                (plannerToggles.todayQuestion?.value ?? true)
+              }
+            >
+              <DarkBottomUI
+                styles={styles}
+                selectedTheme={selectedTheme}
+                planData={planData}
+                updatePlanField={updatePlanField}
+                plannerToggles={plannerToggles}
+              />
+            </AnimatedSection>
           </form>
 
           <DatePickerUI
@@ -471,8 +556,8 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(({
       >
         {!visible && <img src={plan} alt="settings view toggle" id="doNotClose" className="h-[25.74px] w-[19px]" />}
         {visible && (
-          <div 
-            className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all duration-300 hover:bg-black group shadow-md max-md:shadow-lg" 
+          <div
+            className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all duration-300 hover:bg-black group shadow-md max-md:shadow-lg"
             id="doNotClose"
           >
             <CloseDefault className="max-w-6 max-h-6 group-hover:text-white" id="doNotClose" />
