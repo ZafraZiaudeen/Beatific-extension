@@ -8,13 +8,7 @@ interface ToggleSwitchProps {
   dotColor: "pink" | "yellow" | "lightBlue" | "blue" | "green";
 }
 
-const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
-  checked,
-  onChange,
-  name,
-  id,
-  dotColor,
-}) => {
+const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ checked, onChange, name, id, dotColor }) => {
   const dotColorClass = {
     pink: "bg-[#e765ff]",
     yellow: "bg-[#ffd93b]",
@@ -30,13 +24,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         <p>{name}</p>
       </div>
       <div className="flex">
-        <input
-          type="checkbox"
-          id={id}
-          className="hidden"
-          onChange={onChange}
-          checked={checked}
-        />
+        <input type="checkbox" id={id} className="hidden" onChange={onChange} checked={checked} />
         <label
           htmlFor={id}
           className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${
@@ -47,9 +35,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         >
           <span
             className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${
-              checked
-                ? "left-[54px] bg-[#e765ff]"
-                : "left-[4px] bg-black/15"
+              checked ? "left-[54px] bg-[#e765ff]" : "left-[4px] bg-black/15"
             }`}
           ></span>
         </label>

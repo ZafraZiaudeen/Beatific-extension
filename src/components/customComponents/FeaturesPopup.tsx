@@ -28,9 +28,7 @@ interface FeaturesPopupProps {
 const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
-  const featuresPopupState = useSelector(
-    (state: RootState) => state.ui.featuresPopup
-  );
+  const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
 
   const getData = (): FeatureData | null => {
     switch (featuresPopupState.step) {
@@ -133,23 +131,21 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
         fixed w-[216px] bg-[#141313f2] shadow-[0px_10px_37px_0px_rgba(53,54,54,0.36)]
         p-[30px_12px_10px_12px] flex flex-col justify-center items-center gap-4
         z-[11] animate-fade-in
-        ${data.arrowHeadRight 
-          ? "rounded-tl-[10px] rounded-tr-[10px] rounded-br-none rounded-bl-[10px]" 
-          : "rounded-tl-[10px] rounded-tr-[10px] rounded-br-[10px] rounded-bl-none"
+        ${
+          data.arrowHeadRight
+            ? "rounded-tl-[10px] rounded-tr-[10px] rounded-br-none rounded-bl-[10px]"
+            : "rounded-tl-[10px] rounded-tr-[10px] rounded-br-[10px] rounded-bl-none"
         }
       `}
       style={popupStyle}
     >
       {data.icon}
-      
-      <span 
-        className="text-white text-xs font-['Quicksand'] tracking-normal"
-        id="popupItem"
-      >
+
+      <span className="text-white text-xs font-['Quicksand'] tracking-normal" id="popupItem">
         {data.title}
       </span>
-      
-      <span 
+
+      <span
         className="text-[#9a9a9a] text-xs font-['Quicksand'] tracking-normal text-center"
         id="popupItem"
       >
@@ -203,13 +199,10 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
         </div>
       </div>
 
-      <TailIcon 
+      <TailIcon
         className={`
           absolute w-5 h-5 text-[#141313f2]
-          ${data.arrowHeadRight 
-            ? "bottom-[-20px] right-0" 
-            : "bottom-[-20px] left-0 -scale-x-100"
-          }
+          ${data.arrowHeadRight ? "bottom-[-20px] right-0" : "bottom-[-20px] left-0 -scale-x-100"}
         `}
       />
     </div>

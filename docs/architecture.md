@@ -41,13 +41,11 @@ graph TD
 ## Data Flow
 
 1.  **Initialization**:
-
     - User opens a new tab.
     - React app initializes (`src/main.tsx`).
     - State is hydrated from Redux store / `localStorage`.
 
 2.  **Authentication**:
-
     - Login credentials submitted via UI.
     - `src/api/authApi.ts` POSTs to Backend.
     - Backend returns JWT.

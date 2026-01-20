@@ -46,12 +46,7 @@ interface MainSectionProps {
   fetchQuestion?: () => void;
 }
 
-const MainSection: React.FC<MainSectionProps> = ({
-  setUser,
-  isLoggedIn,
-  wantToSignUp,
-  today,
-}) => {
+const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSignUp, today }) => {
   const dispatch = useDispatch();
   const learnerPopup = useSelector((state: RootState) => state.ui.learnerPopup);
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
@@ -109,41 +104,44 @@ const MainSection: React.FC<MainSectionProps> = ({
     dispatch(togglePlannerVisible());
   }, [plannerVisible, dispatch]);
 
-  const closeIfOutside = useCallback((e: MouseEvent) => {
-    const target = e.target as HTMLElement;
+  const closeIfOutside = useCallback(
+    (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
 
-    if (
-      target.classList.contains("deleteIcon") ||
-      target.classList.contains("addIcon") ||
-      target.classList.contains("previousBtn") ||
-      target.id === "popupItem" ||
-      target.id === "doNotClose" ||
-      target.id === "pattern"
-    ) {
-      return;
-    }
+      if (
+        target.classList.contains("deleteIcon") ||
+        target.classList.contains("addIcon") ||
+        target.classList.contains("previousBtn") ||
+        target.id === "popupItem" ||
+        target.id === "doNotClose" ||
+        target.id === "pattern"
+      ) {
+        return;
+      }
 
-    const gamificationContainer = document.querySelector("#gamification");
-    if (gamificationContainer && gamificationContainer.contains(target)) return;
+      const gamificationContainer = document.querySelector("#gamification");
+      if (gamificationContainer && gamificationContainer.contains(target)) return;
 
-    if (
-      (plannerBtnRef.current && plannerBtnRef.current.contains(target)) ||
-      (settingsBtnRef.current && settingsBtnRef.current.contains(target))
-    ) {
-      return;
-    }
+      if (
+        (plannerBtnRef.current && plannerBtnRef.current.contains(target)) ||
+        (settingsBtnRef.current && settingsBtnRef.current.contains(target))
+      ) {
+        return;
+      }
 
-    if (
-      (plannerRef.current && plannerRef.current.contains(target)) ||
-      (settingsRef.current && settingsRef.current.contains(target)) ||
-      (chatRef.current && chatRef.current.contains(target)) ||
-      (relaxSoundsRef.current && relaxSoundsRef.current.contains(target))
-    ) {
-      return;
-    }
+      if (
+        (plannerRef.current && plannerRef.current.contains(target)) ||
+        (settingsRef.current && settingsRef.current.contains(target)) ||
+        (chatRef.current && chatRef.current.contains(target)) ||
+        (relaxSoundsRef.current && relaxSoundsRef.current.contains(target))
+      ) {
+        return;
+      }
 
-    dispatch(closeAllPanels());
-  }, [dispatch]);
+      dispatch(closeAllPanels());
+    },
+    [dispatch]
+  );
 
   useEffect(() => {
     let timer: number;
@@ -225,21 +223,23 @@ const MainSection: React.FC<MainSectionProps> = ({
     }, 300);
   }, []);
 
-  const handleResend = useCallback(async (e: React.MouseEvent) => {
-    e.preventDefault();
-    handleResendAnimation();
-  }, [handleResendAnimation]);
+  const handleResend = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      handleResendAnimation();
+    },
+    [handleResendAnimation]
+  );
 
   return (
     <div
       className="w-full h-screen max-h-screen max-w-screen fixed flex bg-cover bg-center bg-no-repeat"
       style={{
-        backgroundImage: 'url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)'
+        backgroundImage:
+          "url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)",
       }}
     >
-      {gamification && (
-        <Gamification />
-      )}
+      {gamification && <Gamification />}
 
       <Settings
         setUser={setUser}
@@ -250,30 +250,19 @@ const MainSection: React.FC<MainSectionProps> = ({
         settingsBtnRef={settingsBtnRef}
       />
 
-      <RelaxSounds
-        onToggle={toggleRelaxSounds}
-        relaxSoundsRef={relaxSoundsRef}
-      />
+      <RelaxSounds onToggle={toggleRelaxSounds} relaxSoundsRef={relaxSoundsRef} />
 
-      <Chat
-        chatRef={chatRef}
-        onToggle={toggleChat}
-      />
+      <Chat chatRef={chatRef} onToggle={toggleChat} />
 
       <div className="w-[1267px] h-screen min-h-screen flex flex-col justify-around items-center">
         {displayQuestion && <DailyQuestion />}
-        {quoteOrBible && (
-          <QuoteOrBible quoteOrBible={quoteOrBible} user={user} today={today} />
-        )}
+        {quoteOrBible && <QuoteOrBible quoteOrBible={quoteOrBible} user={user} today={today} />}
       </div>
 
       <div className="z-[11]">
         <WeatherTime />
 
-        <Plan
-          togglePlan={togglePlanner}
-          plannerRef={plannerRef}
-        />
+        <Plan togglePlan={togglePlanner} plannerRef={plannerRef} />
       </div>
 
       {user && user.emailVerified === false && (

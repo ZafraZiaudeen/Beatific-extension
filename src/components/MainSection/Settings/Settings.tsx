@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { setFieldValue, resetForm } from "@/slices/formSlice";
 import { logoutUser } from "@/actions/authAction";
 import { updateUserProfile, updateUserPassword } from "@/actions/settingsAction";
-import { validatePassword,validateSettingEmail } from "@/utils/formValidation";
+import { validatePassword, validateSettingEmail } from "@/utils/formValidation";
 import SettingsInputField from "@/components/InputField/SettingsInputField";
 import SettingsPasswordField from "@/components/InputField/SettingsPasswordField";
 import {
@@ -43,11 +43,7 @@ interface SettingsProps {
   settingsBtnRef: React.RefObject<HTMLDivElement | null>;
 }
 
-const Settings: React.FC<SettingsProps> = ({
-  toggleSettings,
-  settingsRef,
-  settingsBtnRef,
-}) => {
+const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settingsBtnRef }) => {
   const dispatch = useAppDispatch();
   const { loading: authLoading } = useAppSelector((state) => state.auth);
 
@@ -56,7 +52,7 @@ const Settings: React.FC<SettingsProps> = ({
   const visible = useAppSelector((state) => state.ui.settings.visible);
   const animation = useAppSelector((state) => state.ui.settings.animation);
   const plannerVisible = useAppSelector((state) => state.ui.planner.visible);
-  
+
   const displayTime = useAppSelector((state) => state.settings.displayTime);
   const displayWeather = useAppSelector((state) => state.settings.displayWeather);
   const displayQuestion = useAppSelector((state) => state.settings.displayQuestion);
@@ -68,11 +64,11 @@ const Settings: React.FC<SettingsProps> = ({
   const plannerToggles = useAppSelector((state) => state.settings.plannerToggles);
 
   const name = useAppSelector((state) => state.form.forms.settings?.name);
-  const nameValue = typeof name === 'string' ? name : '';
+  const nameValue = typeof name === "string" ? name : "";
   const newPassword = useAppSelector((state) => state.form.forms.settings?.newPassword);
-  const newPasswordValue = typeof newPassword === 'string' ? newPassword : '';
+  const newPasswordValue = typeof newPassword === "string" ? newPassword : "";
   const currentPassword = useAppSelector((state) => state.form.forms.settings?.currentPassword);
-  const currentPasswordValue = typeof currentPassword === 'string' ? currentPassword : '';
+  const currentPasswordValue = typeof currentPassword === "string" ? currentPassword : "";
 
   const [tab, setTab] = useState<"settings" | "profile">("settings");
   const [dob, setDob] = useState<{ day: string; month: string; year: string }>({
@@ -84,7 +80,7 @@ const Settings: React.FC<SettingsProps> = ({
   const [coverSettingsOpen, setCoverSettingsOpen] = useState(false);
   const [faded, setFaded] = useState(false);
   const [saving, setSaving] = useState(false);
-  
+
   const coverColor = useAppSelector((state) => state.settings.coverColor);
   const springIndex = useAppSelector((state) => state.settings.springIndex);
 
@@ -111,15 +107,15 @@ const Settings: React.FC<SettingsProps> = ({
   }, [visible]);
 
   useEffect(() => {
-    dispatch(setFieldValue({ form: 'settings', name: 'name', value: 'test' }));
-    dispatch(setFieldValue({ form: 'settings', name: 'email', value: 'test@gmail.com' }));
+    dispatch(setFieldValue({ form: "settings", name: "name", value: "test" }));
+    dispatch(setFieldValue({ form: "settings", name: "email", value: "test@gmail.com" }));
 
     if (user) {
       if (user.email) {
-        dispatch(setFieldValue({ form: 'settings', name: 'email', value: user.email }));
+        dispatch(setFieldValue({ form: "settings", name: "email", value: user.email }));
       }
       if (user.name) {
-        dispatch(setFieldValue({ form: 'settings', name: 'name', value: user.name }));
+        dispatch(setFieldValue({ form: "settings", name: "name", value: user.name }));
       }
     }
   }, [user, dispatch]);
@@ -159,40 +155,40 @@ const Settings: React.FC<SettingsProps> = ({
       todayHappyMoment: "Today Happy Moment",
       todayQuestion: "Today Question",
     };
-    
+
     const updatedToggles = { ...plannerToggles };
     const currentToggle = updatedToggles[key];
     const newValue = !(currentToggle?.value ?? true);
-      if (key === 'calories' && newValue === true) {
-      const hasAnyMealEnabled = 
-        updatedToggles.breakfast?.value || 
-        updatedToggles.lunch?.value || 
+    if (key === "calories" && newValue === true) {
+      const hasAnyMealEnabled =
+        updatedToggles.breakfast?.value ||
+        updatedToggles.lunch?.value ||
         updatedToggles.dinner?.value;
-      
+
       if (!hasAnyMealEnabled) {
         return;
       }
     }
-    
+
     updatedToggles[key] = {
       text: currentToggle?.text || labelFallback[key] || key,
-      value: newValue
+      value: newValue,
     };
-    
-    if ((key === 'breakfast' || key === 'lunch' || key === 'dinner') && newValue === false) {
-      const remainingMeals = 
-        (key !== 'breakfast' && updatedToggles.breakfast?.value) ||
-        (key !== 'lunch' && updatedToggles.lunch?.value) ||
-        (key !== 'dinner' && updatedToggles.dinner?.value);
-      
+
+    if ((key === "breakfast" || key === "lunch" || key === "dinner") && newValue === false) {
+      const remainingMeals =
+        (key !== "breakfast" && updatedToggles.breakfast?.value) ||
+        (key !== "lunch" && updatedToggles.lunch?.value) ||
+        (key !== "dinner" && updatedToggles.dinner?.value);
+
       if (!remainingMeals && updatedToggles.calories) {
         updatedToggles.calories = {
-          text: updatedToggles.calories.text || labelFallback.calories || 'Calories',
-          value: false
+          text: updatedToggles.calories.text || labelFallback.calories || "Calories",
+          value: false,
         };
       }
     }
-    
+
     dispatch(setPlannerToggles(updatedToggles));
     dispatch(syncPlannerTogglesFromSettings(updatedToggles));
   };
@@ -228,8 +224,8 @@ const Settings: React.FC<SettingsProps> = ({
           return;
         }
 
-        dispatch(setFieldValue({ form: 'settings', name: 'newPassword', value: '' }));
-        dispatch(setFieldValue({ form: 'settings', name: 'currentPassword', value: '' }));
+        dispatch(setFieldValue({ form: "settings", name: "newPassword", value: "" }));
+        dispatch(setFieldValue({ form: "settings", name: "currentPassword", value: "" }));
       }
 
       if (nameValue !== user?.name || dob.day || dob.month || dob.year) {
@@ -266,7 +262,7 @@ const Settings: React.FC<SettingsProps> = ({
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser());
-      dispatch(resetForm('settings'));
+      dispatch(resetForm("settings"));
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -281,22 +277,26 @@ const Settings: React.FC<SettingsProps> = ({
   };
 
   return (
-    <div className={`z-[12] fixed bottom-[5px] left-[10px] flex flex-col justify-end w-[361px] text-black font-[Varela Round] max-md:left-[13px] max-md:bottom-[40px] ${plannerVisible ? 'max-md:hidden' : ''}`}>
+    <div
+      className={`z-[12] fixed bottom-[5px] left-[10px] flex flex-col justify-end w-[361px] text-black font-[Varela Round] max-md:left-[13px] max-md:bottom-[40px] ${plannerVisible ? "max-md:hidden" : ""}`}
+    >
       {visible && (
         <div
-          className={`ml-5 w-[361px] h-[484px] rounded-[20px] bg-[#fefafa] ${animation
-            ? "animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]"
-            : "animate-[scale-out-bl_0.2s_cubic-bezier(0.55,0.085,0.68,0.53)_both]"
-            }`}
+          className={`ml-5 w-[361px] h-[484px] rounded-[20px] bg-[#fefafa] ${
+            animation
+              ? "animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]"
+              : "animate-[scale-out-bl_0.2s_cubic-bezier(0.55,0.085,0.68,0.53)_both]"
+          }`}
           ref={settingsRef}
         >
           <div className="w-full flex items-center justify-around border-b border-black/15">
             <button
               onClick={() => setTab("settings")}
-              className={`w-[180px] h-[52px] ${tab === "settings"
-                ? "shadow-[0px_3px_6px_#FFBFBF] border-[0.5px] border-[#FFBFBF] rounded-tl-[20px] rounded-tr-[12px] rounded-br-[3px] rounded-bl-[3px] bg-[#FFEFEF]"
-                : ""
-                }`}
+              className={`w-[180px] h-[52px] ${
+                tab === "settings"
+                  ? "shadow-[0px_3px_6px_#FFBFBF] border-[0.5px] border-[#FFBFBF] rounded-tl-[20px] rounded-tr-[12px] rounded-br-[3px] rounded-bl-[3px] bg-[#FFEFEF]"
+                  : ""
+              }`}
             >
               <img
                 src={tab === "settings" ? settingsActive : settingsInactive}
@@ -306,10 +306,11 @@ const Settings: React.FC<SettingsProps> = ({
             </button>
             <button
               onClick={() => setTab("profile")}
-              className={`w-[180px] h-[52px] ${tab === "profile"
-                ? "shadow-[0px_3px_6px_#FFBFBF] border-[0.5px] border-[#FFBFBF] rounded-t-[20px] rounded-b-[3px] bg-[#FFEFEF]"
-                : ""
-                }`}
+              className={`w-[180px] h-[52px] ${
+                tab === "profile"
+                  ? "shadow-[0px_3px_6px_#FFBFBF] border-[0.5px] border-[#FFBFBF] rounded-t-[20px] rounded-b-[3px] bg-[#FFEFEF]"
+                  : ""
+              }`}
             >
               <img
                 src={tab === "profile" ? coloredSmile : smile}
@@ -322,8 +323,9 @@ const Settings: React.FC<SettingsProps> = ({
           <div className="flex max-w-[361px] overflow-x-hidden overflow-y-hidden">
             <div
               ref={mainSettingsContainer}
-              className={`flex w-[361px] h-[428px] transition-transform duration-500 ease-in-out ${faded ? "opacity-100 animate-[fadeInOut_0.6s_ease-in-out]" : ""
-                }`}
+              className={`flex w-[361px] h-[428px] transition-transform duration-500 ease-in-out ${
+                faded ? "opacity-100 animate-[fadeInOut_0.6s_ease-in-out]" : ""
+              }`}
             >
               <div className="w-[361px] relative">
                 <p className="text-[19px] font-normal mt-[13px] ml-8 text-left text-black">
@@ -335,8 +337,9 @@ const Settings: React.FC<SettingsProps> = ({
                   <div className="mb-16">
                     <div className="flex flex-col py-[13px] px-[30px]">
                       <div
-                        className={`flex justify-between w-full transition-all ${coverSettingsOpen ? "mb-[14px]" : ""
-                          }`}
+                        className={`flex justify-between w-full transition-all ${
+                          coverSettingsOpen ? "mb-[14px]" : ""
+                        }`}
                       >
                         <div className="flex items-center gap-[12.84px] mr-5 w-[200px]">
                           <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
@@ -349,8 +352,9 @@ const Settings: React.FC<SettingsProps> = ({
                           <img
                             src={downArrow}
                             alt="dropdown"
-                            className={`mx-auto transition-transform translate-y-[1px] ${coverSettingsOpen ? "rotate-180" : ""
-                              }`}
+                            className={`mx-auto transition-transform translate-y-[1px] ${
+                              coverSettingsOpen ? "rotate-180" : ""
+                            }`}
                           />
                         </button>
                       </div>
@@ -371,16 +375,18 @@ const Settings: React.FC<SettingsProps> = ({
                                 />
                                 <label
                                   htmlFor="toggleCover"
-                                  className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${plannerCover
-                                    ? "bg-[#ffefef] border border-[#ffbfbf]"
-                                    : "bg-[#f4f4f4] border border-[#e5e5e5]"
-                                    }`}
+                                  className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${
+                                    plannerCover
+                                      ? "bg-[#ffefef] border border-[#ffbfbf]"
+                                      : "bg-[#f4f4f4] border border-[#e5e5e5]"
+                                  }`}
                                 >
                                   <span
-                                    className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${plannerCover
-                                      ? "left-[54px] bg-[#e765ff]"
-                                      : "left-[4px] bg-black/15"
-                                      }`}
+                                    className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${
+                                      plannerCover
+                                        ? "left-[54px] bg-[#e765ff]"
+                                        : "left-[4px] bg-black/15"
+                                    }`}
                                   ></span>
                                 </label>
                               </div>
@@ -418,7 +424,7 @@ const Settings: React.FC<SettingsProps> = ({
                           <div className="flex justify-start border-t border-b border-[#ffe5e5] items-center gap-[15px]">
                             <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
                             <div className="flex justify-between w-full items-center">
-                                <div className="flex w-[237px] my-3">
+                              <div className="flex w-[237px] my-3">
                                 <div className="grid grid-cols-3 gap-2 w-full justify-items-center">
                                   {springs.map((spring, index) => (
                                     <button
@@ -428,11 +434,7 @@ const Settings: React.FC<SettingsProps> = ({
                                     >
                                       {springIndex === index && (
                                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 p-[0px] bg-white rounded-full flex justify-center z-10">
-                                          <img
-                                            src={checkMark}
-                                            alt="selected"
-                                            className="w-5 h-5"
-                                          />
+                                          <img src={checkMark} alt="selected" className="w-5 h-5" />
                                         </div>
                                       )}
                                       <img
@@ -454,8 +456,9 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <div className="flex flex-col py-[13px] px-[30px]">
                       <div
-                        className={`flex justify-between w-full transition-all ${plannerSettingsOpen ? "mb-[14px]" : ""
-                          }`}
+                        className={`flex justify-between w-full transition-all ${
+                          plannerSettingsOpen ? "mb-[14px]" : ""
+                        }`}
                       >
                         <div className="flex items-center gap-[12.84px] mr-5 w-[200px]">
                           <div className="h-[7px] w-[7px] rounded-full bg-[#ffd93b]"></div>
@@ -468,88 +471,95 @@ const Settings: React.FC<SettingsProps> = ({
                           <img
                             src={downArrow}
                             alt="dropdown"
-                            className={`mx-auto transition-transform translate-y-[1px] ${plannerSettingsOpen ? "rotate-180" : ""
-                              }`}
+                            className={`mx-auto transition-transform translate-y-[1px] ${
+                              plannerSettingsOpen ? "rotate-180" : ""
+                            }`}
                           />
                         </button>
                       </div>
 
                       {plannerSettingsOpen && (
                         <div className="ml-[30px] animate-[scale-in-ver-top_0.5s_cubic-bezier(0.23,1,0.32,1)_both]">
-                          {(Object.keys(plannerToggles) as Array<keyof PlannerToggles>).map((key, index) => {
-                            if (key === "dailyTodo") return null;
-                            const toggle = plannerToggles[key];
-                            // Fallback labels in case text is missing from localStorage
-                            const labelFallback: Record<string, string> = {
-                              excitedAbout: "Grateful For",
-                              sleep: "Sleep",
-                              sleepMood: "Sleep Mood",
-                              mainThreeTodo: "Main Three Todo",
-                              dailyTodo: "Daily To do",
-                              calories: "Calories",
-                              breakfast: "Breakfast",
-                              lunch: "Lunch",
-                              dinner: "Dinner",
-                              water: "Water",
-                              exercise: "Exercise",
-                              meditaion: "Meditation",
-                              relaxation: "Relaxation",
-                              todayHappyScale: "Today Happy Scale",
-                              todayHappyMoment: "Today Happy Moment",
-                              todayQuestion: "Today Question",
-                            };
-                            const labelText = toggle?.text || labelFallback[key] || key;
-                            const isChecked = toggle?.value ?? true;
-                            
-                            // Check if calories toggle should be disabled
-                            const isCaloriesDisabled = key === 'calories' && !(
-                              plannerToggles.breakfast?.value ||
-                              plannerToggles.lunch?.value ||
-                              plannerToggles.dinner?.value
-                            );
-                            
-                            return (
-                              <div
-                                key={index}
-                                className="flex justify-start border-t border-b border-[#ffe5e5] items-center gap-[15px]"
-                              >
-                                <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
-                                <div className="flex justify-between w-full items-center my-3">
-                                  <span className="text-sm">
-                                    {labelText}
-                                  </span>
-                                  <div className="flex">
-                                    <input
-                                      type="checkbox"
-                                      id={labelText}
-                                      className="hidden"
-                                      checked={isChecked}
-                                      onChange={() => !isCaloriesDisabled && handlePlannerToggleChange(key)}
-                                      disabled={isCaloriesDisabled}
-                                    />
-                                    <label
-                                      htmlFor={labelText}
-                                      className={`relative inline-block w-[78px] h-[28px] rounded-[20px] transition-all ${
-                                        isCaloriesDisabled 
-                                          ? 'cursor-not-allowed'
-                                          : 'cursor-pointer'
-                                      } ${isChecked
-                                        ? "bg-[#ffefef] border border-[#ffbfbf]"
-                                        : "bg-[#f4f4f4] border border-[#e5e5e5]"
-                                      }`}
-                                    >
-                                      <span
-                                        className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${isChecked
-                                          ? "left-[54px] bg-[#e765ff]"
-                                          : "left-[4px] bg-black/15"
+                          {(Object.keys(plannerToggles) as Array<keyof PlannerToggles>).map(
+                            (key, index) => {
+                              if (key === "dailyTodo") return null;
+                              const toggle = plannerToggles[key];
+                              // Fallback labels in case text is missing from localStorage
+                              const labelFallback: Record<string, string> = {
+                                excitedAbout: "Grateful For",
+                                sleep: "Sleep",
+                                sleepMood: "Sleep Mood",
+                                mainThreeTodo: "Main Three Todo",
+                                dailyTodo: "Daily To do",
+                                calories: "Calories",
+                                breakfast: "Breakfast",
+                                lunch: "Lunch",
+                                dinner: "Dinner",
+                                water: "Water",
+                                exercise: "Exercise",
+                                meditaion: "Meditation",
+                                relaxation: "Relaxation",
+                                todayHappyScale: "Today Happy Scale",
+                                todayHappyMoment: "Today Happy Moment",
+                                todayQuestion: "Today Question",
+                              };
+                              const labelText = toggle?.text || labelFallback[key] || key;
+                              const isChecked = toggle?.value ?? true;
+
+                              // Check if calories toggle should be disabled
+                              const isCaloriesDisabled =
+                                key === "calories" &&
+                                !(
+                                  plannerToggles.breakfast?.value ||
+                                  plannerToggles.lunch?.value ||
+                                  plannerToggles.dinner?.value
+                                );
+
+                              return (
+                                <div
+                                  key={index}
+                                  className="flex justify-start border-t border-b border-[#ffe5e5] items-center gap-[15px]"
+                                >
+                                  <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
+                                  <div className="flex justify-between w-full items-center my-3">
+                                    <span className="text-sm">{labelText}</span>
+                                    <div className="flex">
+                                      <input
+                                        type="checkbox"
+                                        id={labelText}
+                                        className="hidden"
+                                        checked={isChecked}
+                                        onChange={() =>
+                                          !isCaloriesDisabled && handlePlannerToggleChange(key)
+                                        }
+                                        disabled={isCaloriesDisabled}
+                                      />
+                                      <label
+                                        htmlFor={labelText}
+                                        className={`relative inline-block w-[78px] h-[28px] rounded-[20px] transition-all ${
+                                          isCaloriesDisabled
+                                            ? "cursor-not-allowed"
+                                            : "cursor-pointer"
+                                        } ${
+                                          isChecked
+                                            ? "bg-[#ffefef] border border-[#ffbfbf]"
+                                            : "bg-[#f4f4f4] border border-[#e5e5e5]"
                                         }`}
-                                      ></span>
-                                    </label>
+                                      >
+                                        <span
+                                          className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${
+                                            isChecked
+                                              ? "left-[54px] bg-[#e765ff]"
+                                              : "left-[4px] bg-black/15"
+                                          }`}
+                                        ></span>
+                                      </label>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            );
-                          })}
+                              );
+                            }
+                          )}
                         </div>
                       )}
                     </div>
@@ -682,13 +692,11 @@ const Settings: React.FC<SettingsProps> = ({
                             className="w-[112px] h-[28px] rounded-full border border-[#fddfe0] bg-[#fef4f4] pl-[11px] text-[12px] text-[#9d9797] outline-none appearance-none bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTUiIHZpZXdCb3g9IjAgMCAyNCAxNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3QgeD0iMC41IiB5PSIwLjUiIHdpZHRoPSIyMyIgaGVpZ2h0PSIxNCIgcng9IjciIGZpbGw9IndoaXRlIiBzdHJva2U9IiNGQUU0RTMiLz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzE2MzVfNykiPgo8cGF0aCBkPSJNOSA2TDEyLjUgOUwxNiA2IiBzdHJva2U9ImJsYWNrIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8xNjM1XzciPgo8cmVjdCB3aWR0aD0iNyIgaGVpZ2h0PSI2IiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOSA1KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=')] bg-[calc(100%-5px)] bg-no-repeat"
                           >
                             <option value="">MM</option>
-                            {monthNames.map(
-                              (month, idx) => (
-                                <option key={idx} value={idx + 1}>
-                                  {month}
-                                </option>
-                              )
-                            )}
+                            {monthNames.map((month, idx) => (
+                              <option key={idx} value={idx + 1}>
+                                {month}
+                              </option>
+                            ))}
                           </select>
                           <select
                             value={dob.year}
@@ -696,13 +704,14 @@ const Settings: React.FC<SettingsProps> = ({
                             className="w-[76px] h-[28px] rounded-full border border-[#fddfe0] bg-[#fef4f4] pl-[11px] text-[12px] text-[#9d9797] outline-none appearance-none bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTUiIHZpZXdCb3g9IjAgMCAyNCAxNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3QgeD0iMC41IiB5PSIwLjUiIHdpZHRoPSIyMyIgaGVpZ2h0PSIxNCIgcng9IjciIGZpbGw9IndoaXRlIiBzdHJva2U9IiNGQUU0RTMiLz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzE2MzVfNykiPgo8cGF0aCBkPSJNOSA2TDEyLjUgOUwxNiA2IiBzdHJva2U9ImJsYWNrIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8xNjM1XzciPgo8cmVjdCB3aWR0aD0iNyIgaGVpZ2h0PSI2IiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOSA1KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=')] bg-[calc(100%-5px)] bg-no-repeat"
                           >
                             <option value="">YY</option>
-                            {Array.from({ length: 100 }, (_, i) => new Date().getFullYear() - i).map(
-                              (year) => (
-                                <option key={year} value={year}>
-                                  {year}
-                                </option>
-                              )
-                            )}
+                            {Array.from(
+                              { length: 100 },
+                              (_, i) => new Date().getFullYear() - i
+                            ).map((year) => (
+                              <option key={year} value={year}>
+                                {year}
+                              </option>
+                            ))}
                           </select>
                         </div>
                       </div>
@@ -750,12 +759,10 @@ const Settings: React.FC<SettingsProps> = ({
 
                     <div className="flex flex-col justify-start items-center w-[361px]">
                       <div className="flex flex-col justify-start items-start w-[361px] px-[38px] mt-[22px] border-t border-b border-[#fde5e5] py-[22px]">
-                        <span className="text-[19px] mb-2.5 font-normal">
-                          Update Subscription
-                        </span>
+                        <span className="text-[19px] mb-2.5 font-normal">Update Subscription</span>
                         <span className="font-quicksand text-xs leading-normal text-[#6c6c6c] text-left ml-4">
-                          Send us a message and ill make that magic happen! In the chat or
-                          email hi@beatific.co
+                          Send us a message and ill make that magic happen! In the chat or email
+                          hi@beatific.co
                         </span>
                       </div>
 
@@ -778,14 +785,18 @@ const Settings: React.FC<SettingsProps> = ({
 
       <div
         ref={settingsBtnRef}
-        className={`m-[13px] w-[19px] h-[19px] transition-opacity duration-300 ${buttonFaded ? "opacity-[0.04]" : "opacity-100"
-          } ${visible ? "scale-100" : ""}`}
+        className={`m-[13px] w-[19px] h-[19px] transition-opacity duration-300 ${
+          buttonFaded ? "opacity-[0.04]" : "opacity-100"
+        } ${visible ? "scale-100" : ""}`}
         style={{ transition: "0.3s" }}
       >
         <button onClick={toggleSettings} className="w-full h-full" id="doNotClose">
           {!visible && <img src={screw} alt="settings" id="doNotClose" />}
           {visible && (
-            <div className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all hover:bg-black group" id="doNotClose">
+            <div
+              className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all hover:bg-black group"
+              id="doNotClose"
+            >
               <img
                 src={defaultCloseIcon}
                 alt="close"

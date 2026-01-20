@@ -29,9 +29,7 @@ class LottieErrorBoundary extends React.Component<LottieErrorBoundaryProps, Stat
       return (
         <div>
           {this.props.fallback || (
-            <div style={{ padding: "10px", color: "#999" }}>
-              Animation failed to load
-            </div>
+            <div style={{ padding: "10px", color: "#999" }}>Animation failed to load</div>
           )}
         </div>
       );

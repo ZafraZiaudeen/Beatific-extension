@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import type { ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback } from "react";
+import type { ReactNode } from "react";
 
 interface AlertMessage {
   message: string;
@@ -36,7 +36,7 @@ export const AlertProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 export const useAlert = () => {
   const context = useContext(AlertContext);
   if (context === undefined) {
-    throw new Error('useAlert must be used within an AlertProvider');
+    throw new Error("useAlert must be used within an AlertProvider");
   }
   return context;
 };

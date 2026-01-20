@@ -14,16 +14,19 @@ const AnimatedSection: React.FC<AnimatedSectionProps> = ({
   duration = 300,
 }) => {
   const [shouldRender, setShouldRender] = useState(isVisible);
-  
+
   if (isVisible && !shouldRender) {
     setShouldRender(true);
   }
 
-  const handleTransitionEnd = useCallback((e: React.TransitionEvent) => {
-    if (e.propertyName === 'opacity' && !isVisible) {
-      setShouldRender(false);
-    }
-  }, [isVisible]);
+  const handleTransitionEnd = useCallback(
+    (e: React.TransitionEvent) => {
+      if (e.propertyName === "opacity" && !isVisible) {
+        setShouldRender(false);
+      }
+    },
+    [isVisible]
+  );
 
   if (!shouldRender) {
     return null;
@@ -47,11 +50,7 @@ const AnimatedSection: React.FC<AnimatedSectionProps> = ({
   };
 
   return (
-    <div 
-      className={className} 
-      style={animationStyles}
-      onTransitionEnd={handleTransitionEnd}
-    >
+    <div className={className} style={animationStyles} onTransitionEnd={handleTransitionEnd}>
       {children}
     </div>
   );

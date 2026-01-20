@@ -1,8 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import {
-  CircularProgressbarWithChildren,
-  buildStyles,
-} from "react-circular-progressbar";
+import { CircularProgressbarWithChildren, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { fetchGamification } from "@/actions/gamificationAction";
@@ -53,73 +50,76 @@ interface DailyLevel {
 export default function Gamification() {
   const dispatch = useAppDispatch();
   const { points, progress } = useAppSelector((state) => state.gamification);
-  
+
   const total = 30;
   const difference = 16.6;
   const [open, setOpen] = useState(false);
 
-  const dailyLevels: DailyLevel[] = useMemo(() => [
-    {
-      level: 1,
-      points: 0,
-      name: "Seed",
-      icon: Seed,
-      image: seedPng,
-      video: seedVid,
-      text: "You've planted the seed! 🌱 Keep growing! Next up: nurturing tools!",
-      lineWidth: "10",
-    },
-    {
-      level: 2,
-      points: 16.6,
-      name: "Tools",
-      icon: Rake,
-      image: rakePng,
-      video: rakeVid,
-      text: "You've got the tools! Time to nurture. Organic Fertilizer's coming next! 🌿",
-      lineWidth: "25",
-    },
-    {
-      level: 3,
-      points: 33.2,
-      name: "Fertilizer",
-      icon: Cloud,
-      image: cloudPng,
-      video: cloudVid,
-      text: "Fertilizer applied! 🌿 Growth is happening! Watering is up next! 💧",
-      lineWidth: "45",
-    },
-    {
-      level: 4,
-      points: 49.8,
-      name: "Water",
-      icon: Watering,
-      image: waterPng,
-      video: waterVid,
-      text: "Watering your progress! 💧 Keep it up! Sunlight coming soon! ☀️",
-      lineWidth: "55",
-    },
-    {
-      level: 5,
-      points: 66.4,
-      name: "Sunlight",
-      icon: Sun,
-      image: sunPng,
-      video: sunVid,
-      text: "Sunlight shining!  ☀️ Your tree is thriving. Fruits are coming next! 🍎",
-      lineWidth: "74",
-    },
-    {
-      level: 6,
-      points: 83,
-      name: "Fruits",
-      icon: Fruits,
-      image: fruitsPng,
-      video: fruitsVid,
-      text: "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊",
-      lineWidth: "90",
-    },
-  ], []);
+  const dailyLevels: DailyLevel[] = useMemo(
+    () => [
+      {
+        level: 1,
+        points: 0,
+        name: "Seed",
+        icon: Seed,
+        image: seedPng,
+        video: seedVid,
+        text: "You've planted the seed! 🌱 Keep growing! Next up: nurturing tools!",
+        lineWidth: "10",
+      },
+      {
+        level: 2,
+        points: 16.6,
+        name: "Tools",
+        icon: Rake,
+        image: rakePng,
+        video: rakeVid,
+        text: "You've got the tools! Time to nurture. Organic Fertilizer's coming next! 🌿",
+        lineWidth: "25",
+      },
+      {
+        level: 3,
+        points: 33.2,
+        name: "Fertilizer",
+        icon: Cloud,
+        image: cloudPng,
+        video: cloudVid,
+        text: "Fertilizer applied! 🌿 Growth is happening! Watering is up next! 💧",
+        lineWidth: "45",
+      },
+      {
+        level: 4,
+        points: 49.8,
+        name: "Water",
+        icon: Watering,
+        image: waterPng,
+        video: waterVid,
+        text: "Watering your progress! 💧 Keep it up! Sunlight coming soon! ☀️",
+        lineWidth: "55",
+      },
+      {
+        level: 5,
+        points: 66.4,
+        name: "Sunlight",
+        icon: Sun,
+        image: sunPng,
+        video: sunVid,
+        text: "Sunlight shining!  ☀️ Your tree is thriving. Fruits are coming next! 🍎",
+        lineWidth: "74",
+      },
+      {
+        level: 6,
+        points: 83,
+        name: "Fruits",
+        icon: Fruits,
+        image: fruitsPng,
+        video: fruitsVid,
+        text: "Your tree has fruits! 🍎 Enjoy the rewards. Keep growing for more! 🍇🍊",
+        lineWidth: "90",
+      },
+    ],
+    []
+  );
 
   const { treeImage, fruitsCount } = useMemo(() => {
     let image = treeLevel1;
@@ -162,9 +162,7 @@ export default function Gamification() {
       };
     }
 
-    const level = dailyLevels.find(
-      (lvl) => progress < lvl.points + difference
-    );
+    const level = dailyLevels.find((lvl) => progress < lvl.points + difference);
     if (!level) {
       return { bottomText: "", lineWidth: "0", currentLevel: 1 };
     }
@@ -178,7 +176,7 @@ export default function Gamification() {
   useEffect(() => {
     // Initialize from local storage first
     dispatch(initializeFromLocalStorage());
-    
+
     // Then try to fetch from server
     dispatch(fetchGamification());
 
@@ -200,7 +198,6 @@ export default function Gamification() {
     if (isMobileDevice) return;
     setOpen(true);
   }, [open]);
-
 
   const handleClose = () => {
     setOpen(false);
@@ -243,15 +240,9 @@ export default function Gamification() {
               open ? "text-[26px]" : "text-2xl"
             }`}
           >
-            {points < 10 && points > 0
-              ? "0" + points
-              : points > total
-              ? total
-              : points}
+            {points < 10 && points > 0 ? "0" + points : points > total ? total : points}
           </span>
-          <span className="text-xs mb-1 font-canela font-light tracking-[2px]">
-            /
-          </span>
+          <span className="text-xs mb-1 font-canela font-light tracking-[2px]">/</span>
           <span
             className={`mb-0.5 font-canela font-light tracking-[2px] transition-all duration-300 ease-in-out ${
               open ? "text-sm" : ""
@@ -265,11 +256,7 @@ export default function Gamification() {
           <div
             className={`
             w-px h-10 bg-black
-            ${
-              open
-                ? "bg-[#707070] absolute top-[44px] z-[999] left-0 m-0 h-10"
-                : ""
-            }
+            ${open ? "bg-[#707070] absolute top-[44px] z-[999] left-0 m-0 h-10" : ""}
           `}
           />
 
@@ -291,26 +278,18 @@ export default function Gamification() {
           <div className="w-full flex relative justify-start items-center ml-4">
             {dailyLevels.map((level, index) => {
               const completed = progress >= level.points + difference;
-              const current =
-                progress >= level.points &&
-                progress < level.points + difference;
-              const currentProgress =
-                ((progress - level.points) * 100) / difference;
+              const current = progress >= level.points && progress < level.points + difference;
+              const currentProgress = ((progress - level.points) * 100) / difference;
               const belowPoints = progress < level.points;
 
               const isCurrentLevel =
-                progress >= level.points &&
-                progress < level.points + difference;
+                progress >= level.points && progress < level.points + difference;
 
               return (
                 <div
                   className={`
                     relative group
-                    ${
-                      open
-                        ? "flex flex-col items-center justify-center gap-[18px]"
-                        : ""
-                    }
+                    ${open ? "flex flex-col items-center justify-center gap-[18px]" : ""}
                   `}
                   onClick={handleClick}
                   key={level.level}
@@ -353,25 +332,25 @@ export default function Gamification() {
                           rotation: 0.74,
                         })}
                       >
-                      {(!isCurrentLevel || !open) && (
-                        <img
-                          src={level.image}
-                          alt={level.name}
-                          className={open ? "w-6 h-6 text-black" : "w-8 h-8"}
-                          id="doNotClose"
-                        />
-                      )}
+                        {(!isCurrentLevel || !open) && (
+                          <img
+                            src={level.image}
+                            alt={level.name}
+                            className={open ? "w-6 h-6 text-black" : "w-8 h-8"}
+                            id="doNotClose"
+                          />
+                        )}
 
-                      {isCurrentLevel && open && (
-                        <video
-                          autoPlay
-                          loop
-                          muted
-                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex w-7 h-7 text-black scale-150 rounded-full"
-                        >
-                          <source src={level.video} type="video/mp4" />
-                        </video>
-                      )}
+                        {isCurrentLevel && open && (
+                          <video
+                            autoPlay
+                            loop
+                            muted
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex w-7 h-7 text-black scale-150 rounded-full"
+                          >
+                            <source src={level.video} type="video/mp4" />
+                          </video>
+                        )}
 
                         {completed && (
                           <img
@@ -390,18 +369,10 @@ export default function Gamification() {
                     opacity-0 tracking-normal bg-black px-2 py-1.5 rounded-md min-w-16 w-auto h-auto -bottom-[58px]
                     left-1/2 -translate-x-1/2 z-[9999] pointer-events-none
                     transition-opacity duration-300
-                    ${
-                      isCurrentLevel && open
-                        ? "!opacity-100"
-                        : "group-hover:opacity-100"
-                    }
+                    ${isCurrentLevel && open ? "!opacity-100" : "group-hover:opacity-100"}
                   `}
                   >
-                    <img
-                      className="absolute -top-3 left-1/2 -translate-x-1/2"
-                      src={tail}
-                      alt=""
-                    />
+                    <img className="absolute -top-3 left-1/2 -translate-x-1/2" src={tail} alt="" />
                     {level.name}
                   </div>
                 </div>

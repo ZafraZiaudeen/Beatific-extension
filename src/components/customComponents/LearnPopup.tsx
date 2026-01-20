@@ -30,16 +30,19 @@ const LearnPopup: React.FC<LearnPopupProps> = ({
 }) => {
   const popupRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
-  
+
   const plannerState = useSelector((state: RootState) => state.ui.planner);
   const learnerPopupState = useSelector((state: RootState) => state.ui.learnerPopup);
 
   const isVisible = visible && plannerState.visible && learnerPopupState.popupVisible;
 
-  const handleClose = useCallback((e?: React.MouseEvent) => {
-    e?.preventDefault();
-    dispatch(updateLearnerPopup({ popupVisible: false, section: null }));
-  }, [dispatch]);
+  const handleClose = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.preventDefault();
+      dispatch(updateLearnerPopup({ popupVisible: false, section: null }));
+    },
+    [dispatch]
+  );
 
   if (!isVisible) return null;
 
@@ -65,28 +68,22 @@ const LearnPopup: React.FC<LearnPopupProps> = ({
       style={popupStyle}
     >
       <QuestionMarkIcon className="w-6 h-6 text-white" />
-      
-      <span 
-        className="text-white text-xs font-['Quicksand'] tracking-normal"
-        id="popupItem"
-      >
+
+      <span className="text-white text-xs font-['Quicksand'] tracking-normal" id="popupItem">
         {title || "LEARN MORE"}
       </span>
-      
-      <span 
+
+      <span
         className="text-[#9a9a9a] text-xs font-['Quicksand'] tracking-normal pb-6 text-center"
         id="popupItem"
       >
         {text}
       </span>
 
-      <TailIcon 
+      <TailIcon
         className={`
           absolute w-5 h-5 text-black
-          ${bottomArrowHead 
-            ? "top-[-20px] right-0 rotate-180" 
-            : "bottom-[-20px] right-0"
-          }
+          ${bottomArrowHead ? "top-[-20px] right-0 rotate-180" : "bottom-[-20px] right-0"}
         `}
       />
     </div>

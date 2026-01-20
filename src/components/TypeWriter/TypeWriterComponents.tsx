@@ -65,7 +65,6 @@ export function WritePassword() {
   );
 }
 
-
 export function WriteNewPassword() {
   return (
     <div className="typewriter-container">

@@ -11,11 +11,11 @@ interface DatePickerUIProps {
   setDisplayMonthsOrYears: (value: string) => void;
   daysInMonths: Record<string, number>;
   currentDay: number;
-  setCurrentDay: ((day: number) => void);
+  setCurrentDay: (day: number) => void;
   currentMonth: string;
-  setCurrentMonth: ((month: string) => void);
+  setCurrentMonth: (month: string) => void;
   currentYear: number;
-  setCurrentYear: ((year: number) => void);
+  setCurrentYear: (year: number) => void;
   monthNames: readonly string[];
   years: readonly number[];
   setIsToday?: (value: boolean) => void;
@@ -104,7 +104,7 @@ export default function DatePickerUI({
         rounded-tr-[19px] rounded-br-[19px]
         max-md:!right-0 max-md:fixed max-md:z-[1000] max-md:!h-screen max-md:scrollbar-hide
         max-md:!overflow-hidden max-md:!overscroll-contain
-        ${mobileVisible ? 'max-md:!flex' : 'max-md:!hidden'}
+        ${mobileVisible ? "max-md:!flex" : "max-md:!hidden"}
       `}
       style={{
         background: selectedTheme.datePickerBg,
@@ -117,8 +117,7 @@ export default function DatePickerUI({
       <button
         className="max-h-[55px] w-[5vh] h-[5vh] max-w-[55px] border border-[#ffcece] rounded-full self-end mr-[9px] flex justify-center items-center relative hover:shadow-[0px_3px_2px_#ffb1b1] hover:border-[#ffb1b1] focus:border-[0.5px] focus:border-[#ffb1b1] focus:shadow-[0px_3px_2px_#ffb7b7] focus:mb-[5px] active:border-[0.5px] active:border-[#ffb1b1] active:shadow-[0px_3px_2px_#ffb7b7] active:mb-[5px]"
         onClick={() => {
-          const current =
-            displayMonthsOrYears === "months" ? "years" : "months";
+          const current = displayMonthsOrYears === "months" ? "years" : "months";
           setDisplayMonthsOrYears(current);
         }}
       >
@@ -134,48 +133,44 @@ export default function DatePickerUI({
           className="flex flex-col items-center justify-between text-black ml-[15px] mr-[15px] overflow-y-auto overflow-x-hidden h-full min-w-[45px] gap-y-[2.8px] planner-scrollbar-hide overscroll-contain"
           ref={daysScrollRef}
         >
-          {Array.from(Array(daysInMonths[dateState.month] || 31).keys()).map(
-            (day, idx) => {
-              const dayNum = day + 1;
-              const isCurrentDay = dayNum === parseInt(String(currentDay));
-              return (
-                <div
-                  className={`
+          {Array.from(Array(daysInMonths[dateState.month] || 31).keys()).map((day, idx) => {
+            const dayNum = day + 1;
+            const isCurrentDay = dayNum === parseInt(String(currentDay));
+            return (
+              <div
+                className={`
                     w-[45px] flex justify-between items-center
                     transition-opacity duration-200 ease-in-out
-                    ${isCurrentDay ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+                    ${isCurrentDay ? "opacity-100" : "opacity-0 group-hover:opacity-100"}
                   `}
-                  key={idx}
-                >
-                  <span
-                    className={`
+                key={idx}
+              >
+                <span
+                  className={`
                       text-[8px] text-[#dc60a8]
-                      ${getWeekDay2(dayNum).index === 0 ? '' : 'opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100'}
+                      ${getWeekDay2(dayNum).index === 0 ? "" : "opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100"}
                     `}
-                  >
-                    {getWeekDay2(dayNum).text}
-                  </span>
-                  <button
-                    id={`date${idx}`}
-                    key={idx}
-                    onClick={() => handleDayClick(dayNum)}
-                    className="w-[18px] h-[23px] text-[10px] text-[#dc60a8] rounded-[90px] p-[2px] transition-all duration-300 ease-in-out font-quicksand hover:shadow-[0px_2px_4px_#ffbfbf] hover:border-[0.5px] hover:border-[#ffd3d3]"
-                    style={{
-                      border: isCurrentDay
-                        ? "0.5px solid #FFEFEF"
-                        : `0.5px solid ${selectedTheme.dateBorder}`,
-                      backgroundColor: isCurrentDay
-                        ? "#000000"
-                        : selectedTheme.dateBg,
-                      color: isCurrentDay ? "white" : "#dc60a8",
-                    }}
-                  >
-                    {dayNum}
-                  </button>
-                </div>
-              );
-            }
-          )}
+                >
+                  {getWeekDay2(dayNum).text}
+                </span>
+                <button
+                  id={`date${idx}`}
+                  key={idx}
+                  onClick={() => handleDayClick(dayNum)}
+                  className="w-[18px] h-[23px] text-[10px] text-[#dc60a8] rounded-[90px] p-[2px] transition-all duration-300 ease-in-out font-quicksand hover:shadow-[0px_2px_4px_#ffbfbf] hover:border-[0.5px] hover:border-[#ffd3d3]"
+                  style={{
+                    border: isCurrentDay
+                      ? "0.5px solid #FFEFEF"
+                      : `0.5px solid ${selectedTheme.dateBorder}`,
+                    backgroundColor: isCurrentDay ? "#000000" : selectedTheme.dateBg,
+                    color: isCurrentDay ? "white" : "#dc60a8",
+                  }}
+                >
+                  {dayNum}
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         <div className="flex flex-col items-center justify-between gap-[10px] w-[5vh] max-w-[55px] h-full">
@@ -196,14 +191,12 @@ export default function DatePickerUI({
                       flex items-center justify-center w-[4vh] max-w-[45px] h-[6.65vh]
                       mb-[3.5px] rounded-[90px] text-[#d94f9f] text-[10px]
                       font-['Varela_Round'] transition-all duration-300 ease-in-out
-                      ${isCurrentMonth ? 'opacity-100' : 'opacity-30 group-hover:opacity-100'}
+                      ${isCurrentMonth ? "opacity-100" : "opacity-30 group-hover:opacity-100"}
                       hover:shadow-[0px_3px_2px_#ffb1b1] hover:border-[#ffb1b1]
                     `}
                     style={{
                       border: isCurrentMonth ? "1px solid #FFEFEF" : "",
-                      backgroundColor: isCurrentMonth
-                        ? "#000000"
-                        : selectedTheme.dateBg,
+                      backgroundColor: isCurrentMonth ? "#000000" : selectedTheme.dateBg,
                       color: isCurrentMonth ? "white" : "#dc60a8",
                     }}
                     key={idx}
@@ -231,14 +224,12 @@ export default function DatePickerUI({
                      flex items-center justify-center w-[4vh] max-w-[50px] h-[7vh]
                       mb-[3.5px] rounded-[90px] text-[#d94f9f] text-[12px]
                       font-quicksand transition-all duration-300 ease-in-out
-                      ${isCurrentYear ? 'opacity-100' : 'opacity-30 group-hover:opacity-100'}
+                      ${isCurrentYear ? "opacity-100" : "opacity-30 group-hover:opacity-100"}
                       hover:shadow-[0px_3px_2px_#ffb1b1] hover:border-[#ffb1b1]
                     `}
                     style={{
                       border: isCurrentYear ? "1px solid #FFEFEF" : "",
-                      backgroundColor: isCurrentYear
-                        ? "#000000"
-                        : selectedTheme.dateBg,
+                      backgroundColor: isCurrentYear ? "#000000" : selectedTheme.dateBg,
                       color: isCurrentYear ? "white" : "#dc60a8",
                     }}
                   >

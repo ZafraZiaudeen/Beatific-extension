@@ -26,8 +26,8 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const emailValue = typeof email === 'string' ? email : '';
-    const passwordValue = typeof password === 'string' ? password : '';
+    const emailValue = typeof email === "string" ? email : "";
+    const passwordValue = typeof password === "string" ? password : "";
 
     if (!emailValue.trim()) {
       showAlert("Email is required", true, true);
@@ -54,13 +54,19 @@ const Login: React.FC = () => {
     dispatch(clearError());
 
     try {
-      const resultAction = await dispatch(loginUser({ email: emailValue, password: passwordValue }));
+      const resultAction = await dispatch(
+        loginUser({ email: emailValue, password: passwordValue })
+      );
 
       if (loginUser.fulfilled.match(resultAction)) {
-        showAlert(`Login successful! Welcome back, ${resultAction.payload.user.email} 🎉`, false, false);
+        showAlert(
+          `Login successful! Welcome back, ${resultAction.payload.user.email} 🎉`,
+          false,
+          false
+        );
         console.log("Login successful:", resultAction.payload);
 
-        dispatch(resetForm('login'));
+        dispatch(resetForm("login"));
 
         navigate("/");
       } else if (loginUser.rejected.match(resultAction)) {
@@ -101,9 +107,7 @@ const Login: React.FC = () => {
             Hi Amazing!
           </h1>
 
-          <h2
-            className="m-0 text-center font-canela text-[4rem] leading-[4rem] font-light text-white text-shadow-md max-md:text-[60px]"
-          >
+          <h2 className="m-0 text-center font-canela text-[4rem] leading-[4rem] font-light text-white text-shadow-md max-md:text-[60px]">
             Login
           </h2>
 
@@ -155,7 +159,9 @@ const Login: React.FC = () => {
         className="fixed left-1/2 transform -translate-x-1/2 bottom-8 flex items-center justify-center gap-5 text-xs tracking-widest font-semibold text-white z-10 max-md:flex-col max-md:gap-3 max-md:bottom-6 max-md:w-[90vw]"
         style={{ textShadow: "0px 4px 7px rgba(0, 0, 0, 0.6)" }}
       >
-        <p className="max-md:text-center max-md:text-[11px] max-md:mb-1">{"DON'T"} HAVE AN ACCOUNT?</p>
+        <p className="max-md:text-center max-md:text-[11px] max-md:mb-1">
+          {"DON'T"} HAVE AN ACCOUNT?
+        </p>
         <div className="flex items-center gap-5 max-md:flex-row max-md:gap-3">
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button

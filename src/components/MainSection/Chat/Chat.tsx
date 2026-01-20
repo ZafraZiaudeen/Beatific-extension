@@ -28,7 +28,9 @@ const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
 
   return (
     <div ref={chatRef}>
-      <div className={`absolute bottom-[13px] left-[120px] z-[9999] max-md:left-[13px] max-md:bottom-[140px] ${plannerVisible ? 'max-md:hidden' : ''}`}>
+      <div
+        className={`absolute bottom-[13px] left-[120px] z-[9999] max-md:left-[13px] max-md:bottom-[140px] ${plannerVisible ? "max-md:hidden" : ""}`}
+      >
         <button
           onClick={onToggle}
           className={`flex justify-center items-center mb-[5px] rounded-full border-none outline-none transition-all duration-300 ease-in-out transform ${
@@ -62,16 +64,18 @@ const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
               <div className="flex flex-col justify-start items-center mt-[18px] px-5">
                 <div className="relative mb-4">
                   <div className="w-[60px] h-[60px] rounded-full overflow-hidden relative">
-                    <div 
+                    <div
                       className="absolute inset-0 rounded-full"
                       style={{
-                        background: "radial-gradient(circle at 50% 0%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 93% 7%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 100% 50%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 93% 93%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 50% 100%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 7% 93%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 0% 50%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 7% 7%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%)",
-                        clipPath: "polygon(50% 0%, 61% 5%, 71% 3%, 79% 9%, 85% 15%, 91% 21%, 95% 29%, 97% 39%, 100% 50%, 97% 61%, 95% 71%, 91% 79%, 85% 85%, 79% 91%, 71% 95%, 61% 97%, 50% 100%, 39% 97%, 29% 95%, 21% 91%, 15% 85%, 9% 79%, 5% 71%, 3% 61%, 0% 50%, 3% 39%, 5% 29%, 9% 21%, 15% 15%, 21% 9%, 29% 5%, 39% 3%)"
+                        background:
+                          "radial-gradient(circle at 50% 0%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 93% 7%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 100% 50%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 93% 93%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 50% 100%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 7% 93%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 0% 50%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%), radial-gradient(circle at 7% 7%, #4a7c59 0%, #4a7c59 20%, transparent 20%, transparent 100%)",
+                        clipPath:
+                          "polygon(50% 0%, 61% 5%, 71% 3%, 79% 9%, 85% 15%, 91% 21%, 95% 29%, 97% 39%, 100% 50%, 97% 61%, 95% 71%, 91% 79%, 85% 85%, 79% 91%, 71% 95%, 61% 97%, 50% 100%, 39% 97%, 29% 95%, 21% 91%, 15% 85%, 9% 79%, 5% 71%, 3% 61%, 0% 50%, 3% 39%, 5% 29%, 9% 21%, 15% 15%, 21% 9%, 29% 5%, 39% 3%)",
                       }}
                     />
-                    <img 
-                      src={gvan} 
-                      alt="Gvan" 
+                    <img
+                      src={gvan}
+                      alt="Gvan"
                       className="absolute inset-[3px] w-[54px] h-[54px] rounded-full object-cover"
                     />
                   </div>
@@ -91,8 +95,8 @@ const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
                     Text
                   </span>
                   <span className="text-black text-base tracking-normal font-canela font-light">
-                    <a 
-                      href="sms:+1(863)582-5477" 
+                    <a
+                      href="sms:+1(863)582-5477"
                       className="no-underline text-black hover:text-gray-700 pointer-events-auto"
                     >
                       US +1 (863) 582-5477
@@ -105,8 +109,8 @@ const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
                     Email
                   </span>
                   <span className="text-black text-base tracking-normal font-canela font-light">
-                    <a 
-                      href="mailto:hi@beatific.co" 
+                    <a
+                      href="mailto:hi@beatific.co"
                       className="no-underline text-black hover:text-gray-700 pointer-events-auto"
                     >
                       hi@beatific.co
@@ -115,10 +119,8 @@ const Chat: React.FC<ChatProps> = ({ chatRef, onToggle }) => {
                 </div>
               </div>
             </div>
-
           </div>
         )}
-
       </div>
     </div>
   );

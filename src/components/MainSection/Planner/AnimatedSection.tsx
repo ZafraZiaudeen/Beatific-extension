@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 
 interface AnimatedSectionProps {
   show: boolean;
@@ -6,10 +6,10 @@ interface AnimatedSectionProps {
   animationDuration?: number;
 }
 
-export default function AnimatedSection({ 
-  show, 
-  children, 
-  animationDuration = 200 
+export default function AnimatedSection({
+  show,
+  children,
+  animationDuration = 200,
 }: AnimatedSectionProps) {
   const [shouldRender, setShouldRender] = useState(show);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -19,36 +19,38 @@ export default function AnimatedSection({
     if (show) {
       setShouldRender(true);
       setIsAnimating(true);
-      
+
       const timer = setTimeout(() => {
         setIsAnimating(false);
       }, animationDuration);
-      
+
       return () => clearTimeout(timer);
     } else {
       setIsAnimating(true);
-      
+
       const timer = setTimeout(() => {
         setShouldRender(false);
         setIsAnimating(false);
       }, animationDuration);
-      
+
       return () => clearTimeout(timer);
     }
   }, [show, animationDuration]);
 
   if (!shouldRender) return null;
 
-  const animationClass = show 
-    ? (isAnimating ? 'animate-scale-up-center' : '') 
-    : 'animate-scale-out-center';
+  const animationClass = show
+    ? isAnimating
+      ? "animate-scale-up-center"
+      : ""
+    : "animate-scale-out-center";
 
   return (
-    <div 
+    <div
       ref={elementRef}
       className={animationClass}
       style={{
-        transformOrigin: 'center',
+        transformOrigin: "center",
       }}
     >
       {children}

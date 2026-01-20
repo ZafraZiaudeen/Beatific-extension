@@ -30,9 +30,7 @@ const WeatherTime: React.FC = () => {
   const [location, setLocation] = useState("");
   const [temperature, setTemperature] = useState("");
   const [icon, setIcon] = useState("");
-  const [currDate, setCurrDate] = useState(() => 
-    moment().format("YYYY-MM-DD")
-  );
+  const [currDate, setCurrDate] = useState(() => moment().format("YYYY-MM-DD"));
 
   const weatherIcons: Record<string, WeatherIcon> = {
     "01d": { icon: clearDay, title: "Clear sky" },
@@ -118,13 +116,15 @@ const WeatherTime: React.FC = () => {
           style={{ textShadow: "0 4px 36px rgba(53, 54, 54, 0.68)" }}
         >
           <div className="font-thin">
-            {date
-              .toLocaleString("en-US", {
-                hour: "numeric",
-                minute: "numeric",
-                hourCycle: twentyFourHours ? "h12" : "h23",
-              })
-              .split(" ")[0]}
+            {
+              date
+                .toLocaleString("en-US", {
+                  hour: "numeric",
+                  minute: "numeric",
+                  hourCycle: twentyFourHours ? "h12" : "h23",
+                })
+                .split(" ")[0]
+            }
           </div>
           <div className="text-[14px] tracking-[5px]">
             {date

@@ -9,8 +9,7 @@
 }
 
 .scaleOutBl {
-  -webkit-animation: scale-out-bl 0.3s cubic-bezier(0.55, 0.055, 0.675, 0.19)
-    both;
+  -webkit-animation: scale-out-bl 0.3s cubic-bezier(0.55, 0.055, 0.675, 0.19) both;
   animation: scale-out-bl 0.3s cubic-bezier(0.55, 0.055, 0.675, 0.19) both;
 }
 .scaleInVerTop {
@@ -18,18 +17,15 @@
   animation: scale-in-ver-top 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 .scaleOut {
-  -webkit-animation: scale-out-br 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53)
-    both;
+  -webkit-animation: scale-out-br 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
   animation: scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
 }
 .scaleUpCenter {
-  -webkit-animation: scale-up-center 0.2s cubic-bezier(0.39, 0.575, 0.565, 1)
-    both;
+  -webkit-animation: scale-up-center 0.2s cubic-bezier(0.39, 0.575, 0.565, 1) both;
   animation: scale-up-center 0.2s cubic-bezier(0.39, 0.575, 0.565, 1) both;
 }
 .scaleOutCenter {
-  -webkit-animation: scale-out-center 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53)
-    both;
+  -webkit-animation: scale-out-center 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
   animation: scale-out-center 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
 }
 
@@ -46,8 +42,7 @@
   animation: scale-up-br 0.3s cubic-bezier(0.39, 0.575, 0.565, 1) both;
 }
 .scaleOutBr {
-  -webkit-animation: scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53)
-    both;
+  -webkit-animation: scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
   animation: scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both;
 }
 .fadeIn {
@@ -56,8 +51,7 @@
 }
 .slideInTop {
   top: 10px;
-  animation: slide-in-top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) alternate
-    both;
+  animation: slide-in-top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) alternate both;
 }
 
 @-webkit-keyframes scale-up-center {
