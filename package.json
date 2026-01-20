@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:dev": "tsc -b && vite build --mode development",
+    "build:prod": "tsc -b && vite build --mode production",
+    "bump-version": "node scripts/bump-version.js",
+    "zip": "node scripts/zip-dist.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write .",

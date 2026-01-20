@@ -5,27 +5,38 @@ import svgr from "vite-plugin-svgr";
 import path from "path";
 
 import manifest from "./public/manifest.json";
+import packageJson from "./package.json";
 
-export default defineConfig({
-  plugins: [react(), svgr(), crx({ manifest })],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  base: "./",
-  server: {
-    cors: true,
-    port: 3000,
-    proxy: {
-      "/api": {
-        target: "http://localhost:9000",
-        changeOrigin: true,
-        secure: false,
+export default defineConfig(({ mode }) => {
+  const isDev = mode === "development";
+
+  const modifiedManifest = {
+    ...manifest,
+    version: packageJson.version,
+    name: isDev ? "Beatific Extension (Dev)" : "Beatific Extension",
+  };
+
+  return {
+    plugins: [react(), svgr(), crx({ manifest: modifiedManifest })],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
       },
     },
-  },
-  build: {
-    outDir: "dist",
-  },
+    base: "./",
+    server: {
+      cors: true,
+      port: 3000,
+      proxy: {
+        "/api": {
+          target: "http://localhost:9000",
+          changeOrigin: true,
+          secure: false,
+        },
+      },
+    },
+    build: {
+      outDir: "dist",
+    },
+  };
 });
