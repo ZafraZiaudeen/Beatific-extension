@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { loginUser } from "@/actions/authAction";
@@ -11,22 +11,15 @@ import smile from "../../assets/images/520464@2x.png";
 import mail from "../../assets/images/482947.svg";
 import lock from "../../assets/images/2886699.svg";
 import arrowBtnSignUp from "../../assets/images/arrowBtnLoginTransparent.svg";
-import arrowForward from "../../assets/images/arrowOnly.svg";
+import NextButton from "../Button/NextButton";
 import veniceBackground from "../../assets/images/venice-background.jpg";
 
-interface LoginProps {
-  onForgotPasswordClick?: () => void;
-}
-
-const Login: React.FC<LoginProps> = ({
-  onForgotPasswordClick = () => { },
-}) => {
+const Login: React.FC = () => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.auth);
 
-  // Get form values from Redux
   const email = useAppSelector((state) => state.form.forms.login?.email);
   const password = useAppSelector((state) => state.form.forms.login?.password);
 
@@ -109,8 +102,7 @@ const Login: React.FC<LoginProps> = ({
           </h1>
 
           <h2
-            className="font-canela-light text-8xl leading-[80px] m-0 text-center font-light text-white"
-            style={{ textShadow: "0px 4px 10px rgba(0, 0, 0, 0.5)" }}
+            className="m-0 text-center font-canela text-[4rem] leading-[4rem] font-light text-white text-shadow-md max-md:text-[60px]"
           >
             Login
           </h2>
@@ -122,7 +114,7 @@ const Login: React.FC<LoginProps> = ({
             <FormInputField
               form="login"
               name="email"
-              type="email"
+              type="text"
               icon={mail}
               iconAlt="mail icon"
               iconClassName="w-[15.16px] h-[11.38px]"
@@ -143,39 +135,18 @@ const Login: React.FC<LoginProps> = ({
               id="password"
             />
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-20 h-20 border-2 border-white rounded-full transition-colors duration-300 ease-in-out hover:bg-[#55b72e] flex items-center justify-center cursor-pointer max-md:w-[70px] max-md:h-[70px] max-md:mt-0 disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
-              style={{
-                boxShadow: "0px 4px 36px 0px rgba(53, 54, 54, 0.45)",
-              }}
-            >
-              {loading ? (
-                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin max-md:w-5 max-md:h-5" />
-              ) : (
-                <img
-                  src={arrowForward}
-                  className="ml-[-27px] mb-[-4px] max-md:ml-[-18px] max-md:mb-[-3px] max-md:w-[50px]"
-                  alt="Arrow"
-                />
-              )}
-            </button>
+            <NextButton type="submit" loading={loading} disabled={loading} />
           </form>
 
           <div className="text-center">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                onForgotPasswordClick();
-              }}
+            <Link
+              to="/forgot-password"
               id="forgotPassBtn"
               className="relative cursor-pointer text-white font-semibold tracking-widest text-xs hover:underline inline-block max-md:text-[11px]"
               style={{ textShadow: "0px 4px 7px rgba(0, 0, 0, 0.43)" }}
             >
               FORGOT PASSWORD
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -189,7 +160,7 @@ const Login: React.FC<LoginProps> = ({
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button
             onClick={() => {
-              window.location.href = "/sign-up";
+              navigate("/sign-up");
             }}
             className="w-[89px] h-[30px] rounded-full flex justify-center items-center transition-colors duration-300 ease-in-out hover:bg-[#55b72e] hover:cursor-pointer flex-shrink-0"
             style={{

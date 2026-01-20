@@ -19,8 +19,11 @@ import {
   setAutoPushToTomorrow,
   setPlannerCover,
   setPlannerToggles,
+  setCoverColor,
+  setSpringIndex,
   type PlannerToggles,
 } from "@/slices/settingsSlice";
+import { syncPlannerTogglesFromSettings } from "@/slices/plannerSlice";
 
 import screw from "@/assets/images/screw.svg";
 import settingsInactive from "@/assets/images/toggleInactive.svg";
@@ -79,10 +82,11 @@ const Settings: React.FC<SettingsProps> = ({
   });
   const [plannerSettingsOpen, setPlannerSettingsOpen] = useState(false);
   const [coverSettingsOpen, setCoverSettingsOpen] = useState(false);
-  const [coverColor, setCoverColor] = useState<string>(coverColors[0]);
-  const [springIndex, setSpringIndex] = useState<number>(0);
   const [faded, setFaded] = useState(false);
   const [saving, setSaving] = useState(false);
+  
+  const coverColor = useAppSelector((state) => state.settings.coverColor);
+  const springIndex = useAppSelector((state) => state.settings.springIndex);
 
   const mainSettingsContainer = useRef<HTMLDivElement>(null);
 
@@ -137,12 +141,60 @@ const Settings: React.FC<SettingsProps> = ({
   };
 
   const handlePlannerToggleChange = (key: keyof PlannerToggles) => {
-    const updatedToggles = { ...plannerToggles };
-    updatedToggles[key] = {
-      ...updatedToggles[key],
-      value: !updatedToggles[key].value
+    const labelFallback: Record<string, string> = {
+      excitedAbout: "Grateful For",
+      sleep: "Sleep",
+      sleepMood: "Sleep Mood",
+      mainThreeTodo: "Main Three Todo",
+      dailyTodo: "Daily To do",
+      calories: "Calories",
+      breakfast: "Breakfast",
+      lunch: "Lunch",
+      dinner: "Dinner",
+      water: "Water",
+      exercise: "Exercise",
+      meditaion: "Meditation",
+      relaxation: "Relaxation",
+      todayHappyScale: "Today Happy Scale",
+      todayHappyMoment: "Today Happy Moment",
+      todayQuestion: "Today Question",
     };
+    
+    const updatedToggles = { ...plannerToggles };
+    const currentToggle = updatedToggles[key];
+    const newValue = !(currentToggle?.value ?? true);
+      if (key === 'calories' && newValue === true) {
+      const hasAnyMealEnabled = 
+        updatedToggles.breakfast?.value || 
+        updatedToggles.lunch?.value || 
+        updatedToggles.dinner?.value;
+      
+      if (!hasAnyMealEnabled) {
+        return;
+      }
+    }
+    
+    updatedToggles[key] = {
+      text: currentToggle?.text || labelFallback[key] || key,
+      value: newValue
+    };
+    
+    if ((key === 'breakfast' || key === 'lunch' || key === 'dinner') && newValue === false) {
+      const remainingMeals = 
+        (key !== 'breakfast' && updatedToggles.breakfast?.value) ||
+        (key !== 'lunch' && updatedToggles.lunch?.value) ||
+        (key !== 'dinner' && updatedToggles.dinner?.value);
+      
+      if (!remainingMeals && updatedToggles.calories) {
+        updatedToggles.calories = {
+          text: updatedToggles.calories.text || labelFallback.calories || 'Calories',
+          value: false
+        };
+      }
+    }
+    
     dispatch(setPlannerToggles(updatedToggles));
+    dispatch(syncPlannerTogglesFromSettings(updatedToggles));
   };
 
   const handleSave = async () => {
@@ -221,25 +273,12 @@ const Settings: React.FC<SettingsProps> = ({
   };
 
   const handleColorChange = (color: string) => {
-    setCoverColor(color);
-    localStorage.setItem("coverColor", color);
+    dispatch(setCoverColor(color));
   };
 
   const handleSpringChange = (index: number) => {
-    setSpringIndex(index);
-    localStorage.setItem("spring", index.toString());
+    dispatch(setSpringIndex(index));
   };
-
-  useEffect(() => {
-    const savedColor = localStorage.getItem("coverColor");
-    const savedSpring = localStorage.getItem("spring");
-    if (savedColor) {
-      setCoverColor(savedColor);
-    }
-    if (savedSpring) {
-      setSpringIndex(parseInt(savedSpring));
-    }
-  }, []);
 
   return (
     <div className={`z-[12] fixed bottom-[5px] left-[10px] flex flex-col justify-end w-[361px] text-black font-[Varela Round] max-md:left-[13px] max-md:bottom-[40px] ${plannerVisible ? 'max-md:hidden' : ''}`}>
@@ -379,12 +418,12 @@ const Settings: React.FC<SettingsProps> = ({
                           <div className="flex justify-start border-t border-b border-[#ffe5e5] items-center gap-[15px]">
                             <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
                             <div className="flex justify-between w-full items-center">
-                              <div className="flex w-[237px] my-3">
-                                <div className="flex justify-between w-full">
+                                <div className="flex w-[237px] my-3">
+                                <div className="grid grid-cols-3 gap-2 w-full justify-items-center">
                                   {springs.map((spring, index) => (
                                     <button
                                       key={index}
-                                      className="w-[30px] h-[30px] relative flex items-center justify-center"
+                                      className="w-[56px] h-[56px] relative flex items-center justify-center"
                                       onClick={() => handleSpringChange(index)}
                                     >
                                       {springIndex === index && (
@@ -392,14 +431,14 @@ const Settings: React.FC<SettingsProps> = ({
                                           <img
                                             src={checkMark}
                                             alt="selected"
-                                            className="w-18 h-4"
+                                            className="w-5 h-5"
                                           />
                                         </div>
                                       )}
                                       <img
                                         src={spring.preview}
                                         alt={`Spring ${index + 1}`}
-                                        className="max-w-full max-h-full object-contain"
+                                        className="max-w-[48px] max-h-[48px] object-contain"
                                       />
                                     </button>
                                   ))}
@@ -440,6 +479,35 @@ const Settings: React.FC<SettingsProps> = ({
                           {(Object.keys(plannerToggles) as Array<keyof PlannerToggles>).map((key, index) => {
                             if (key === "dailyTodo") return null;
                             const toggle = plannerToggles[key];
+                            // Fallback labels in case text is missing from localStorage
+                            const labelFallback: Record<string, string> = {
+                              excitedAbout: "Grateful For",
+                              sleep: "Sleep",
+                              sleepMood: "Sleep Mood",
+                              mainThreeTodo: "Main Three Todo",
+                              dailyTodo: "Daily To do",
+                              calories: "Calories",
+                              breakfast: "Breakfast",
+                              lunch: "Lunch",
+                              dinner: "Dinner",
+                              water: "Water",
+                              exercise: "Exercise",
+                              meditaion: "Meditation",
+                              relaxation: "Relaxation",
+                              todayHappyScale: "Today Happy Scale",
+                              todayHappyMoment: "Today Happy Moment",
+                              todayQuestion: "Today Question",
+                            };
+                            const labelText = toggle?.text || labelFallback[key] || key;
+                            const isChecked = toggle?.value ?? true;
+                            
+                            // Check if calories toggle should be disabled
+                            const isCaloriesDisabled = key === 'calories' && !(
+                              plannerToggles.breakfast?.value ||
+                              plannerToggles.lunch?.value ||
+                              plannerToggles.dinner?.value
+                            );
+                            
                             return (
                               <div
                                 key={index}
@@ -448,28 +516,33 @@ const Settings: React.FC<SettingsProps> = ({
                                 <div className="h-[7px] w-[7px] rounded-full bg-[#e765ff]"></div>
                                 <div className="flex justify-between w-full items-center my-3">
                                   <span className="text-sm">
-                                    {toggle.text}
+                                    {labelText}
                                   </span>
                                   <div className="flex">
                                     <input
                                       type="checkbox"
-                                      id={toggle.text}
+                                      id={labelText}
                                       className="hidden"
-                                      checked={toggle.value}
-                                      onChange={() => handlePlannerToggleChange(key)}
+                                      checked={isChecked}
+                                      onChange={() => !isCaloriesDisabled && handlePlannerToggleChange(key)}
+                                      disabled={isCaloriesDisabled}
                                     />
                                     <label
-                                      htmlFor={toggle.text}
-                                      className={`relative inline-block w-[78px] h-[28px] rounded-[20px] cursor-pointer transition-all ${toggle.value
+                                      htmlFor={labelText}
+                                      className={`relative inline-block w-[78px] h-[28px] rounded-[20px] transition-all ${
+                                        isCaloriesDisabled 
+                                          ? 'cursor-not-allowed'
+                                          : 'cursor-pointer'
+                                      } ${isChecked
                                         ? "bg-[#ffefef] border border-[#ffbfbf]"
                                         : "bg-[#f4f4f4] border border-[#e5e5e5]"
-                                        }`}
+                                      }`}
                                     >
                                       <span
-                                        className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${toggle.value
+                                        className={`absolute w-[18px] h-[18px] rounded-full top-[4px] transition-all ${isChecked
                                           ? "left-[54px] bg-[#e765ff]"
                                           : "left-[4px] bg-black/15"
-                                          }`}
+                                        }`}
                                       ></span>
                                     </label>
                                   </div>

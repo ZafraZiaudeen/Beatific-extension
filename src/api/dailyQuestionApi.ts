@@ -1,53 +1,32 @@
-import type { DailyQuestionResponse, ApiError } from "./types";
+import Api from "./api";
+import type { DailyQuestionResponse } from "./types";
 
-export const fetchDailyQuestionApi = async (): Promise<DailyQuestionResponse> => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
+interface BackendQuestionResponse {
+    _id: string;
+    text: string;
+    author: string;
+    date: string;
+}
 
-    const headers: HeadersInit = {
-        "Content-Type": "application/json",
-    };
+const DailyQuestionApi = {
+    fetchDailyQuestion: async (date?: string): Promise<DailyQuestionResponse> => {
+        const targetDate = date || new Date().toISOString().split("T")[0] + "T00:00:00.000Z";
+        const url = `/questions/${targetDate}`;
+        const method = "GET";
 
-    if (token) {
-        headers.Authorization = `Bearer ${token}`;
-    }
+        const response = await Api.request<BackendQuestionResponse>({ url, method });
 
-    const response = await fetch("/api/daily-question", {
-        method: "GET",
-        headers,
-    });
+        return {
+            id: response?._id,
+            question: response?.text || "",
+            date: response?.date,
+        };
+    },
 
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw {
-            message: error.message || "Failed to fetch daily question",
-            status: response.status
-        } as ApiError;
-    }
-
-    return response.json();
+    saveAnswer: async (answer: string, questionId?: string): Promise<void> => {
+ 
+        console.log("Answer saved through planner API", { answer, questionId });
+    },
 };
 
-export const saveDailyAnswerApi = async (answer: string, questionId?: string): Promise<void> => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("authToken") : null;
-
-    if (!token) {
-        return;
-    }
-
-    const response = await fetch("/api/daily-question/answer", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ answer, questionId }),
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        throw {
-            message: error.message || "Failed to save answer",
-            status: response.status
-        } as ApiError;
-    }
-};
+export default DailyQuestionApi;

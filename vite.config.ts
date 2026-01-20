@@ -19,7 +19,15 @@ export default defineConfig({
   },
   base: './',
   server: {
-    cors: true, 
+    cors: true,
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:9000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
   build: {
     outDir: 'dist',

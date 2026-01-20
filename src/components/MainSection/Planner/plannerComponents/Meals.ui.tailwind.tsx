@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from "react";
+import { useAppSelector } from "@/api/hooks";
 import { Tooltip } from "@mui/material";
 import TrashIcon from "@/assets/images/trashIcon.svg?react";
 import PlusIcon from "@/assets/images/plusIcon.svg?react";
@@ -19,6 +20,7 @@ interface PlanData {
   breakfast?: MealItem | MealItem[];
   lunch?: MealItem | MealItem[];
   dinner?: MealItem | MealItem[];
+  [key: string]: unknown;
 }
 
 interface MealsUIProps {
@@ -61,6 +63,8 @@ export default function MealsUI({
   const breakfast = plannerToggles?.breakfast?.value;
   const lunch = plannerToggles?.lunch?.value;
   const dinner = plannerToggles?.dinner?.value;
+  const settingsDisplayCalories = useAppSelector((state) => state.settings.displayCalories);
+  const showCalories = (plannerToggles?.calories?.value ?? true) && settingsDisplayCalories;
 
   const childrenCount = useMemo(() => {
     let count = 0;
@@ -71,90 +75,108 @@ export default function MealsUI({
   }, [breakfast, lunch, dinner]);
 
   const handleBreakfastTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...breakfastValues];
-    list[idx].meal = e.target.value;
+    const list = breakfastValues.map((item, i) => 
+      i === idx ? { ...item, meal: e.target.value } : { ...item }
+    );
     updatePlanField("breakfast", list);
   };
 
   const handleLunchTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...lunchValues];
-    list[idx].meal = e.target.value;
+    const list = lunchValues.map((item, i) => 
+      i === idx ? { ...item, meal: e.target.value } : { ...item }
+    );
     updatePlanField("lunch", list);
   };
 
   const handleDinnerTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...dinnerValues];
-    list[idx].meal = e.target.value;
+    const list = dinnerValues.map((item, i) => 
+      i === idx ? { ...item, meal: e.target.value } : { ...item }
+    );
     updatePlanField("dinner", list);
   };
 
   const handleBreakfastCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...breakfastValues];
-    list[idx].calories = e.target.value;
+    const list = breakfastValues.map((item, i) => 
+      i === idx ? { ...item, calories: e.target.value } : { ...item }
+    );
     updatePlanField("breakfast", list);
   };
 
   const handleLunchCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...lunchValues];
-    list[idx].calories = e.target.value;
+    const list = lunchValues.map((item, i) => 
+      i === idx ? { ...item, calories: e.target.value } : { ...item }
+    );
     updatePlanField("lunch", list);
   };
 
   const handleDinnerCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = [...dinnerValues];
-    list[idx].calories = e.target.value;
+    const list = dinnerValues.map((item, i) => 
+      i === idx ? { ...item, calories: e.target.value } : { ...item }
+    );
     updatePlanField("dinner", list);
   };
 
   const handleBreakfastAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [...breakfastValues, { meal: "", calories: "" }];
+    const list = [
+      ...breakfastValues.map(item => ({ ...item })),
+      { meal: "", calories: "" }
+    ];
     updatePlanField("breakfast", list);
   };
 
   const handleLunchMealAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [...lunchValues, { meal: "", calories: "" }];
+    const list = [
+      ...lunchValues.map(item => ({ ...item })),
+      { meal: "", calories: "" }
+    ];
     updatePlanField("lunch", list);
   };
 
   const handleDinnerMealAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [...dinnerValues, { meal: "", calories: "" }];
+    const list = [
+      ...dinnerValues.map(item => ({ ...item })),
+      { meal: "", calories: "" }
+    ];
     updatePlanField("dinner", list);
   };
 
   const handleBreakfastDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
-    const list = [...breakfastValues];
-    if (list.length > 1) {
-      list.splice(idx, 1);
+    if (breakfastValues.length > 1) {
+      const list = breakfastValues
+        .filter((_, i) => i !== idx)
+        .map(item => ({ ...item }));
+      updatePlanField("breakfast", list);
     } else {
-      list[idx] = { meal: "", calories: "" };
+      updatePlanField("breakfast", [{ meal: "", calories: "" }]);
     }
-    updatePlanField("breakfast", list);
   };
 
   const handleLunchDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
-    const list = [...lunchValues];
-    if (list.length > 1) {
-      list.splice(idx, 1);
+    if (lunchValues.length > 1) {
+      const list = lunchValues
+        .filter((_, i) => i !== idx)
+        .map(item => ({ ...item }));
+      updatePlanField("lunch", list);
     } else {
-      list[idx] = { meal: "", calories: "" };
+      updatePlanField("lunch", [{ meal: "", calories: "" }]);
     }
-    updatePlanField("lunch", list);
   };
 
   const handleDinnerDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
-    const list = [...dinnerValues];
-    if (list.length > 1) {
-      list.splice(idx, 1);
+    if (dinnerValues.length > 1) {
+      const list = dinnerValues
+        .filter((_, i) => i !== idx)
+        .map(item => ({ ...item }));
+      updatePlanField("dinner", list);
     } else {
-      list[idx] = { meal: "", calories: "" };
+      updatePlanField("dinner", [{ meal: "", calories: "" }]);
     }
-    updatePlanField("dinner", list);
   };
 
   return (
@@ -206,9 +228,11 @@ export default function MealsUI({
                 }}
               />
             </Tooltip>
-            <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
-              CAL
-            </label>
+            {showCalories && (
+              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+                CAL
+              </label>
+            )}
           </div>
           {breakfastValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
@@ -225,20 +249,24 @@ export default function MealsUI({
                 onChange={(e) => handleBreakfastTextChange(e, idx)}
                 className="w-full h-[30.5px] border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
               />
-              <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
-              <input
-                type="text"
-                name="breakfastCalories"
-                id="breakfastCalories"
-                value={item?.calories || ""}
-                onChange={(e) => handleBreakfastCalChange(e, idx)}
-                style={{
-                  background: selectedTheme.background,
-                  borderBottom: selectedTheme.borders,
-                  color: selectedTheme.inputText,
-                }}
-                className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
-              />
+              {showCalories && (
+                <>
+                  <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
+                  <input
+                    type="text"
+                    name="breakfastCalories"
+                    id="breakfastCalories"
+                    value={item?.calories || ""}
+                    onChange={(e) => handleBreakfastCalChange(e, idx)}
+                    style={{
+                      background: selectedTheme.background,
+                      borderBottom: selectedTheme.borders,
+                      color: selectedTheme.inputText,
+                    }}
+                    className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
+                  />
+                </>
+              )}
               <button
                 onClick={(e) => handleBreakfastDelete(e, idx)}
                 className="deleteIcon opacity-0 group-hover/input:opacity-100 transition-opacity duration-300"
@@ -301,9 +329,11 @@ export default function MealsUI({
                 }}
               />
             </Tooltip>
-            <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
-              CAL
-            </label>
+            {showCalories && (
+              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+                CAL
+              </label>
+            )}
           </div>
           {lunchValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
@@ -320,20 +350,24 @@ export default function MealsUI({
                 onChange={(e) => handleLunchTextChange(e, idx)}
                 className="w-full h-[30.5px] border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
               />
-              <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
-              <input
-                type="text"
-                name="lunchCalories"
-                id="lunchCalories"
-                value={item?.calories || ""}
-                onChange={(e) => handleLunchCalChange(e, idx)}
-                style={{
-                  background: selectedTheme.background,
-                  borderBottom: selectedTheme.borders,
-                  color: selectedTheme.inputText,
-                }}
-                className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
-              />
+              {showCalories && (
+                <>
+                  <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
+                  <input
+                    type="text"
+                    name="lunchCalories"
+                    id="lunchCalories"
+                    value={item?.calories || ""}
+                    onChange={(e) => handleLunchCalChange(e, idx)}
+                    style={{
+                      background: selectedTheme.background,
+                      borderBottom: selectedTheme.borders,
+                      color: selectedTheme.inputText,
+                    }}
+                    className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
+                  />
+                </>
+              )}
               <button
                 onClick={(e) => handleLunchDelete(e, idx)}
                 className="deleteIcon opacity-0 group-hover/input:opacity-100 transition-opacity duration-300"
@@ -396,9 +430,11 @@ export default function MealsUI({
                 }}
               />
             </Tooltip>
-            <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
-              CAL
-            </label>
+            {showCalories && (
+              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+                CAL
+              </label>
+            )}
           </div>
           {dinnerValues?.map((item: MealItem, idx: number) => (
             <div key={idx} className="group/input flex items-end">
@@ -415,20 +451,24 @@ export default function MealsUI({
                 onChange={(e) => handleDinnerTextChange(e, idx)}
                 className="w-full h-[30.5px] border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
               />
-              <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
-              <input
-                type="text"
-                name="dinnerCalories"
-                id="dinnerCalories"
-                value={item?.calories || ""}
-                onChange={(e) => handleDinnerCalChange(e, idx)}
-                style={{
-                  background: selectedTheme.background,
-                  borderBottom: selectedTheme.borders,
-                  color: selectedTheme.inputText,
-                }}
-                className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
-              />
+              {showCalories && (
+                <>
+                  <div className="text-[#e5e5e5] ml-1 mr-[1px]">/</div>
+                  <input
+                    type="text"
+                    name="dinnerCalories"
+                    id="dinnerCalories"
+                    value={item?.calories || ""}
+                    onChange={(e) => handleDinnerCalChange(e, idx)}
+                    style={{
+                      background: selectedTheme.background,
+                      borderBottom: selectedTheme.borders,
+                      color: selectedTheme.inputText,
+                    }}
+                    className="w-[45px] h-[30.5px] text-center border-l-0 border-r-0 border-t-0 outline-none font-sans text-sm p-[3px] transition-all duration-300 ease-in-out"
+                  />
+                </>
+              )}
               <button
                 onClick={(e) => handleDinnerDelete(e, idx)}
                 className="deleteIcon opacity-0 group-hover/input:opacity-100 transition-opacity duration-300"

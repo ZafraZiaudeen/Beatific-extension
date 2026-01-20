@@ -94,13 +94,14 @@ export default function DatePickerUI({
   return (
     <div
       className={`
-        border-l-[0.5px] border-l-[#ffefef] w-[133px] min-w-[133px]
-        flex flex-col items-center gap-[15px] min-h-full
-        pt-[14px] pb-[14px] absolute right-0 top-0
-        overflow-y-auto bg-[#fdf8f8] rounded-r-[19px]
+        border-l-[0.5px] border-l-[#ffefef] w-[133px] min-w-[7.063rem]
+        flex flex-col items-center gap-[15px]
+        pt-[14px] pb-[14px] absolute bottom-1/2 translate-y-1/2
+        overflow-y-scroll bg-[#fdf8f8]
         transition-all duration-300 ease-in-out
         border-r border-t border-b border-[#fde3e4]
-        planner-scrollbar-hide
+        planner-scrollbar-hide right-[3.89rem]
+        rounded-tr-[19px] rounded-br-[19px]
         max-md:!right-0 max-md:fixed max-md:z-[1000] max-md:!h-screen max-md:scrollbar-hide
         max-md:!overflow-hidden max-md:!overscroll-contain
         ${mobileVisible ? 'max-md:!flex' : 'max-md:!hidden'}
@@ -129,7 +130,7 @@ export default function DatePickerUI({
       </button>
 
       <div className="flex justify-end pr-[9px] items-start h-full w-full group overflow-hidden max-md:flex-1 max-md:min-h-0">
-        <div 
+        <div
           className="flex flex-col items-center justify-between text-black ml-[15px] mr-[15px] overflow-y-auto overflow-x-hidden h-full min-w-[45px] gap-y-[2.8px] planner-scrollbar-hide overscroll-contain"
           ref={daysScrollRef}
         >

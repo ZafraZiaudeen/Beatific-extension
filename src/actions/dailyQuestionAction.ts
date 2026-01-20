@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { fetchDailyQuestionApi, saveDailyAnswerApi } from "../api/dailyQuestionApi";
+import DailyQuestionService from "../services/dailyQuestionService";
 import type { DailyQuestionResponse, ApiError } from "@/api/types";
 import { serializeError } from "@/utils/errorSerializer";
 
@@ -9,7 +9,7 @@ export const fetchDailyQuestion = createAsyncThunk<
     { rejectValue: ApiError }
 >("dailyQuestion/fetch", async (_, { rejectWithValue }) => {
     try {
-        const data = await fetchDailyQuestionApi();
+        const data = await DailyQuestionService.fetchDailyQuestion();
         return data;
     } catch (error) {
         return rejectWithValue(serializeError(error));
@@ -22,9 +22,8 @@ export const saveDailyAnswer = createAsyncThunk<
     { rejectValue: ApiError }
 >("dailyQuestion/saveAnswer", async ({ answer, questionId }) => {
     try {
-        await saveDailyAnswerApi(answer, questionId);
+        await DailyQuestionService.saveAnswer(answer, questionId);
     } catch (error) {
-      
         console.warn("Failed to save answer to API:", error);
     }
 });

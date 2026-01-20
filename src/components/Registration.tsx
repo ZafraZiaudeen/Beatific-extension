@@ -6,22 +6,14 @@ import { registerUser } from "@/actions/authAction";
 import { clearError } from "@/slices/authSlice";
 import { resetForm } from "@/slices/formSlice";
 import { validateEmail, validatePassword, validateName, validateConfirmCode } from "@/utils/formValidation";
-import {
-  WriteName,
-  WriteEmail,
-  WriteEmailConfirmation,
-  WritePassword,
-} from "./TypeWriter/TypeWriterComponents";
-
-import ArrowButton from "@/components/Button/ArrowButton";
-import BackButton from "@/components/Button/BackButton";
-import FormRegistrationInput from "@/components/InputField/FormRegistrationInput";
+import AuthApi from "@/api/authApi";
+import RegistrationStep1 from "./RegistrationSteps/RegistrationStep1";
+import RegistrationStep2 from "./RegistrationSteps/RegistrationStep2";
+import RegistrationStep3 from "./RegistrationSteps/RegistrationStep3";
+import RegistrationStep4 from "./RegistrationSteps/RegistrationStep4";
 
 import smile from "../assets/images/520464@2x.png";
-import smallSmile from "../assets/images/smallsmiley.png";
-import mail from "../assets/images/482947.svg";
-import lock from "../assets/images/2886699.svg";
-import padlock from "../assets/images/padlock.svg";
+import locked from "../assets/images/locked.png";
 import badge from "../assets/images/badgeMark.svg";
 import arrowBtnSignUp from "../assets/images/arrowBtnLoginTransparent.svg";
 import bgImage from "../assets/bgImages/3.jpg";
@@ -44,6 +36,9 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
 
   const [step, setStep] = useState<"1" | "2" | "3" | "4">("1");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [registrationCompleted, setRegistrationCompleted] = useState(false);
+  const [isCodeVerified, setIsCodeVerified] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
 
   const nameValue = typeof name === 'string' ? name : '';
   const emailValue = typeof email === 'string' ? email : '';
@@ -62,12 +57,13 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
   }, [dispatch]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && registrationCompleted) {
       dispatch(resetForm('registration'));
       showAlert("Registration successful! Welcome to Beatific! 🎉", false, false);
+      setRegistrationCompleted(false); // Reset for future registrations
       // navigate("/dashboard");
     }
-  }, [isAuthenticated, showAlert, navigate, dispatch]);
+  }, [isAuthenticated, registrationCompleted, showAlert, navigate, dispatch]);
 
   useEffect(() => {
     if (error) {
@@ -86,8 +82,6 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
   };
 
   const setSteps = () => {
-    // This setter is used by TypeWriter components to track progress
-    // Step progression is handled by setStep instead
   };
 
   const handleNameNext = () => {
@@ -99,30 +93,80 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
     setStep("2");
   };
 
-  const handleEmailNext = (e: React.FormEvent) => {
+  const handleEmailNext = async (e: React.FormEvent) => {
     e.preventDefault();
     const error = validateEmail(emailValue);
     if (error) {
       showAlert(error, true, true);
       return;
     }
-    setStep("3");
+
+    // Send confirmation code to email
+    try {
+      setIsSendingCode(true);
+      const response = await AuthApi.sendConfirmEmailCode(emailValue.trim());
+      if (response.success) {
+        showAlert("Verification code sent to your email! Please check your inbox.", false, false);
+        setStep("3");
+      } else {
+        showAlert(response.message || "Failed to send verification code", true, true);
+      }
+    } catch (err: any) {
+      showAlert(err?.message || "Failed to send verification code. Please try again.", true, true);
+    } finally {
+      setIsSendingCode(false);
+    }
   };
 
-  const handleConfirmCodeNext = (e: React.FormEvent) => {
+  const handleConfirmCodeNext = async (e: React.FormEvent) => {
     e.preventDefault();
     const error = validateConfirmCode(confirmCodeValue);
     if (error) {
       showAlert(error, true, true);
       return;
     }
-    setStep("4");
+
+    // Verify the confirmation code
+    try {
+      const response = await AuthApi.verifyEmailCode(emailValue.trim(), confirmCodeValue.trim());
+      if (response.success) {
+        setIsCodeVerified(true);
+        showAlert("Email verified successfully!", false, false);
+        setStep("4");
+      } else {
+        showAlert(response.message || "Invalid verification code", true, true);
+      }
+    } catch (err: any) {
+      showAlert(err?.message || "Failed to verify code. Please try again.", true, true);
+    }
+  };
+
+  const handleResendCode = async () => {
+    try {
+      setIsSendingCode(true);
+      const response = await AuthApi.sendConfirmEmailCode(emailValue.trim());
+      if (response.success) {
+        showAlert("Verification code resent to your email!", false, false);
+      } else {
+        showAlert(response.message || "Failed to resend verification code", true, true);
+      }
+    } catch (err: any) {
+      showAlert(err?.message || "Failed to resend verification code. Please try again.", true, true);
+    } finally {
+      setIsSendingCode(false);
+    }
   };
 
   const handlePasswordSubmit = async () => {
     const error = validatePassword(passwordValue);
     if (error) {
       showAlert(error, true, true);
+      return;
+    }
+
+    if (!isCodeVerified) {
+      showAlert("Please verify your email first", true, true);
+      setStep("3");
       return;
     }
 
@@ -134,6 +178,8 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
         password: passwordValue.trim(),
       })).unwrap();
 
+      setRegistrationCompleted(true);
+      setIsCodeVerified(false);
       dispatch(resetForm('registration'));
       setStep("1");
     } catch (err) {
@@ -166,169 +212,47 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
   let formContent;
   if (step === "1") {
     formContent = (
-      <div className="flex flex-col items-center w-full">
-        <div className="w-full mb-8 min-h-[80px] flex items-center justify-center max-md:mb-6 max-md:min-h-[38px]">
-          <WriteName steps={steps} setSteps={setSteps} />
-        </div>
-
-        <div className="hidden md:flex items-center gap-4">
-          <FormRegistrationInput
-            form="registration"
-            name="name"
-            iconSrc={smallSmile}
-            iconAlt="smile icon"
-            iconSizeClass="w-[24px] h-[24px]"
-            placeholder="Name"
-            validate={validateName}
-            onKeyDown={(e) => e.code === "Enter" && handleNameNext()}
-            autoComplete="off"
-          />
-          <ArrowButton onClick={handleNameNext} disabled={loading} />
-        </div>
-
-        <div className="md:hidden w-full flex flex-col items-center gap-4">
-          <FormRegistrationInput
-            form="registration"
-            name="name"
-            iconSrc={smallSmile}
-            iconAlt="smile icon"
-            iconSizeClass="w-[24px] h-[24px]"
-            placeholder="Name"
-            validate={validateName}
-            onKeyDown={(e) => e.code === "Enter" && handleNameNext()}
-            autoComplete="off"
-          />
-          <ArrowButton onClick={handleNameNext} disabled={loading} isMobile />
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-8">
-          <img src={badge} className="w-[30px] h-[30px] scale-110 transition-transform duration-200" alt="badge" />
-          <div className="w-[10px] h-[10px] rounded-full bg-white/30" />
-          <div className="w-[10px] h-[10px] rounded-full bg-white/30" />
-          <div className="w-[10px] h-[10px] rounded-full bg-white/30" />
-        </div>
-      </div>
+      <RegistrationStep1
+        steps={steps}
+        setSteps={setSteps}
+        loading={loading}
+        validateName={validateName}
+        handleNameNext={handleNameNext}
+      />
     );
   } else if (step === "2") {
     formContent = (
-      <div className="flex flex-col items-center w-full">
-        <div className="w-full mb-8 min-h-[80px] flex items-center justify-center max-md:mb-6 max-md:min-h-[38px]">
-          <WriteEmail />
-        </div>
-        <BackButton onClick={() => setStep("1")} isMobileTopLeft />
-
-        <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
-          <BackButton onClick={() => setStep("1")} />
-          <FormRegistrationInput
-            form="registration"
-            name="email"
-            iconSrc={mail}
-            iconAlt="mail icon"
-            iconSizeClass="w-[15.16px] h-[11.38px]"
-            placeholder="email"
-            type="email"
-            validate={validateEmail}
-            onKeyDown={(e) => e.code === "Enter" && handleEmailNext(e as unknown as React.FormEvent)}
-            autoComplete="email"
-          />
-          <ArrowButton
-            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)}
-            disabled={loading}
-          />
-          <ArrowButton
-            onClick={() => handleEmailNext(new Event("submit") as unknown as React.FormEvent)}
-            disabled={loading}
-            isMobile
-          />
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-8">{progressBadges}</div>
-      </div>
+      <RegistrationStep2
+        setStep={setStep}
+        loading={loading || isSendingCode}
+        handleEmailNext={handleEmailNext}
+        progressBadges={progressBadges}
+      />
     );
   } else if (step === "3") {
     formContent = (
-      <div className="flex flex-col items-center w-full">
-        <div className="w-full mb-8 min-h-[80px] flex items-center justify-center max-md:mb-6 max-md:min-h-[38px]">
-          <WriteEmailConfirmation />
-        </div>
-        <BackButton onClick={() => setStep("2")} isMobileTopLeft />
-
-        <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
-          <BackButton onClick={() => setStep("2")} />
-          <FormRegistrationInput
-            form="registration"
-            name="confirmCode"
-            isCodeField
-            validate={validateConfirmCode}
-            onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleConfirmCodeNext(e as unknown as React.FormEvent)}
-          />
-          <ArrowButton
-            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)}
-            disabled={loading}
-          />
-          <ArrowButton
-            onClick={() => handleConfirmCodeNext(new Event("submit") as unknown as React.FormEvent)}
-            disabled={loading}
-            isMobile
-          />
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-8">{progressBadges}</div>
-
-        <div className="mt-6 text-center">
-          <p className="text-white text-sm" style={{ textShadow: "0px 2px 4px rgba(0, 0, 0, 0.6)" }}>
-            Can't find it?{" "}
-            <button
-              type="button"
-              onClick={() => showAlert("Verification code resent to your email", false, false)}
-              className="underline hover:opacity-80"
-              disabled={loading}
-            >
-              Resend the secret code
-            </button>
-          </p>
-        </div>
-      </div>
+      <RegistrationStep3
+        setStep={setStep}
+        loading={loading}
+        handleConfirmCodeNext={handleConfirmCodeNext}
+        handleResendCode={handleResendCode}
+        showAlert={showAlert}
+        progressBadges={progressBadges}
+        isSendingCode={isSendingCode}
+      />
     );
   } else if (step === "4") {
     formContent = (
-      <div className="flex flex-col items-center w-full">
-        <div className="w-full mb-8 min-h-[80px] flex items-center justify-center max-md:mb-6 max-md:min-h-[38px]">
-          <WritePassword />
-        </div>
-        <BackButton onClick={() => setStep("3")} isMobileTopLeft />
-
-        <div className="flex flex-col md:flex-row items-center gap-4 w-full max-w-[90vw] md:w-auto">
-          <BackButton onClick={() => setStep("3")} />
-          <FormRegistrationInput
-            form="registration"
-            name="password"
-            iconSrc={lock}
-            iconAlt="lock icon"
-            iconSizeClass="w-[13.36px] h-[17.76px]"
-            placeholder="password"
-            type={passwordVisible ? "text" : "password"}
-            validate={validatePassword}
-            onKeyDown={(e) => e.code === "Enter" && handlePasswordSubmit()}
-            autoComplete="current-password"
-            rightContent={eyeIcon}
-            onRightClick={togglePasswordVisibility}
-          />
-          <ArrowButton
-            onClick={handlePasswordSubmit}
-            disabled={!password || loading}
-            loading={loading}
-          />
-          <ArrowButton
-            onClick={handlePasswordSubmit}
-            disabled={!password || loading}
-            loading={loading}
-            isMobile
-          />
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-8">{progressBadges}</div>
-      </div>
+      <RegistrationStep4
+        setStep={setStep}
+        loading={loading}
+        passwordVisible={passwordVisible}
+        togglePasswordVisibility={togglePasswordVisibility}
+        password={password}
+        handlePasswordSubmit={handlePasswordSubmit}
+        progressBadges={progressBadges}
+        eyeIcon={eyeIcon}
+      />
     );
   }
 
@@ -339,34 +263,32 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
     >
       <div className="absolute inset-0 bg-black/30 z-0" />
 
-      <section className="relative z-10 text-white w-full max-w-[95vw] mx-auto" style={{ paddingTop: "10vh", paddingBottom: "20vh" }}>
+      <section className="relative z-10 text-white w-full max-w-[95vw] mx-auto mt-8">
         <div className="w-full flex flex-col items-center justify-start">
-          <div className="flex justify-center mb-4">
+          <div className="flex justify-center items-center">
             <img
               width={step === "2" ? 65 : 68}
               height={step === "2" ? 65 : 68}
-              src={step === "2" ? padlock : smile}
+              src={step === "2" ? locked : smile}
               className={step === "2" ? "w-[65px] h-[65px]" : "w-[68px] h-[68px]"}
               alt={step === "2" ? "Padlock" : "Smiling face"}
             />
           </div>
 
           <h1
-            className="font-quicksand text-xl md:text-2xl mb-3 text-center tracking-normal text-white max-md:px-4"
-            style={{ textShadow: "0px 4px 10px rgba(0, 0, 0, 0.5)" }}
+            className={`font-quicksand font-[200] text-[2rem] leading-none mt-[24.5px] text-center tracking-normal text-white max-md:px-4`}
+            style={{ textShadow: "0px 4px 10px rgba(0,0,0,0.5)" }}
           >
-            Hi Amazing{nameValue ? `, ${nameValue.split(" ")[0]}!` : ""}{" "}
+            Hi Amazing{nameValue ? `, ${nameValue.split(" ")[0]}!` : ""}
           </h1>
 
-          <form className="w-full flex flex-col items-center">{formContent}</form>
+          <form className="w-full flex flex-col items-center gap-4 min-h-[450px] justify-start">
+            {formContent}
+          </form>
         </div>
       </section>
 
       <div className="fixed left-1/2 transform -translate-x-1/2 bottom-4 md:bottom-8 flex flex-col items-center justify-center text-white z-10 w-full px-4">
-        <p className="text-xs md:text-sm text-center mb-3 md:mb-4 max-w-[800px] opacity-90 leading-relaxed max-md:px-2" style={{ textShadow: "0px 2px 4px rgba(0, 0, 0, 0.6)" }}>
-          By continuing, you agree to Beatific Consumer Terms and Acceptable Use Policy, and acknowledge our{" "}
-          <a href="#" className="underline hover:opacity-100">Privacy Policy.</a>
-        </p>
 
         <div className="flex items-center justify-center gap-3 md:gap-5 text-xs md:text-sm tracking-widest font-semibold max-md:flex-col max-md:gap-2" style={{ textShadow: "0px 4px 7px rgba(0, 0, 0, 0.6)" }}>
           <p className="max-md:text-center">HAVE AN ACCOUNT?</p>

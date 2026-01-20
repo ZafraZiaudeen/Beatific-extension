@@ -15,21 +15,9 @@ export const useDailyQuestion = () => {
     const { question, questionId, answer, fadedOut, isFocused, loading, error } = useAppSelector(
         (state) => state.dailyQuestion
     );
+    const authUser = useAppSelector((state) => state.auth.user);
 
-    const getUserName = useCallback(() => {
-        try {
-            const user = localStorage.getItem("user");
-            if (user) {
-                const parsedUser = JSON.parse(user);
-                return parsedUser?.name || "Test";
-            }
-        } catch (e) {
-            console.error("Error getting user name:", e);
-        }
-        return "Test";
-    }, []);
-
-    const userName = getUserName();
+    const userName = authUser?.name || "Test";
 
     useEffect(() => {
         dispatch(initializeDailyQuestion());
