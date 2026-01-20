@@ -32,18 +32,17 @@ export const registerUser = createAsyncThunk<
   }
 });
 
-export const fetchUserProfile = createAsyncThunk<
-  LoginResponse,
-  void,
-  { rejectValue: ApiError }
->("auth/fetchProfile", async (_, { rejectWithValue }) => {
-  try {
-    const data = await AuthApi.fetchProfile();
-    return data;
-  } catch (error) {
-    return rejectWithValue(serializeError(error));
+export const fetchUserProfile = createAsyncThunk<LoginResponse, void, { rejectValue: ApiError }>(
+  "auth/fetchProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      const data = await AuthApi.fetchProfile();
+      return data;
+    } catch (error) {
+      return rejectWithValue(serializeError(error));
+    }
   }
-});
+);
 
 export const logoutUser = createAsyncThunk<void, void>("auth/logout", async () => {
   await AuthApi.logout();

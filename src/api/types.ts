@@ -130,16 +130,18 @@ export interface PlannerData {
   mainThreeTodo: PlannerTodo[];
   dailyToDo: PlannerTodo[];
   excitedAbout: string;
-  gratefulForMorning: string;
   sleep: PlannerSleep;
-  meals: PlannerMeals;
-  water: number;
+  dreamsJournal: string;
+  breakfast: PlannerMeal[];
+  lunch: PlannerMeal[];
+  dinner: PlannerMeal[];
+  waterLevel: number;
   exercise: boolean;
   meditation: boolean;
   relaxation: boolean;
   happyScale: number;
   happyMoment: string;
-  gratefulForTonight: string;
+  gratefulFor: string;
   dailyQuestion: PlannerDailyQuestion;
 }
 

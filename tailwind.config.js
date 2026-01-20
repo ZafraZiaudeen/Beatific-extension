@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       fontFamily: {
@@ -29,7 +26,7 @@ export default {
           "0%": { opacity: "1" },
           "100%": { opacity: "0" },
         },
-        "fadeInOut": {
+        fadeInOut: {
           "0%": { opacity: "1" },
           "50%": { opacity: "0" },
           "100%": { opacity: "1" },
@@ -130,7 +127,7 @@ export default {
             opacity: "1",
           },
         },
-        "bump": {
+        bump: {
           "0%, 100%": {
             transform: "translateY(0)",
             boxShadow: "0 0 0 rgba(0, 0, 0, 0)",
@@ -140,11 +137,11 @@ export default {
             boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)",
           },
         },
-        "delay": {
+        delay: {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
         },
-        "lineAnimation": {
+        lineAnimation: {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
         },
@@ -162,11 +159,11 @@ export default {
         "scale-up-bl": "scale-up-bl 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both",
         "scale-up-br": "scale-up-br 0.3s cubic-bezier(0.39, 0.575, 0.565, 1) both",
         "scale-out-br": "scale-out-br 0.2s cubic-bezier(0.55, 0.085, 0.68, 0.53) both",
-        "bump": "bump 1s ease-in-out 5",
-        "delay": "delay 0.5s forwards",
-        "lineAnimation": "lineAnimation 1s ease-in-out",
+        bump: "bump 1s ease-in-out 5",
+        delay: "delay 0.5s forwards",
+        lineAnimation: "lineAnimation 1s ease-in-out",
       },
     },
   },
   plugins: [],
-}
+};

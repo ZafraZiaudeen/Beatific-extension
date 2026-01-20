@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/api/store";
+import type { RootState } from "@/api/store";
 import { updateLabelPopup } from "@/slices/uiSlice";
 import TailIcon from "@/assets/images/tailIcon.svg?react";
 import LabelBgIcon from "@/assets/images/labelBgIcon.svg?react";
@@ -34,11 +34,12 @@ const LabelPopup: React.FC = () => {
   };
 
   return (
-    <div 
+    <div
       className={`
-        ${labelPopup.visible 
-          ? "opacity-100 transition-opacity duration-300 z-[99999999]" 
-          : "opacity-0 transition-opacity duration-300 z-[99999999] pointer-events-none"
+        ${
+          labelPopup.visible
+            ? "opacity-100 transition-opacity duration-300 z-[99999999]"
+            : "opacity-0 transition-opacity duration-300 z-[99999999] pointer-events-none"
         }
       `}
     >
@@ -52,9 +53,10 @@ const LabelPopup: React.FC = () => {
             className={`
               transition-all duration-300 bg-[#0A0A0A] text-white p-2 min-w-[25px] 
               tracking-normal text-left
-              ${labelPopup.rightArrowHead 
-                ? "rounded-tl rounded-tr rounded-br-none rounded-bl" 
-                : "rounded"
+              ${
+                labelPopup.rightArrowHead
+                  ? "rounded-tl rounded-tr rounded-br-none rounded-bl"
+                  : "rounded"
               }
             `}
           >
@@ -63,9 +65,10 @@ const LabelPopup: React.FC = () => {
           <TailIcon
             className={`
               absolute h-[15px] text-[#0A0A0A]
-              ${labelPopup.rightArrowHead 
-                ? "right-[-2px] left-auto -scale-x-100 rotate-180 -translate-x-1/2 bottom-[-14px]" 
-                : "-scale-x-100 rotate-180 translate-x-[-50%] bottom-[-14px] left-1/2"
+              ${
+                labelPopup.rightArrowHead
+                  ? "right-[-2px] left-auto -scale-x-100 rotate-180 -translate-x-1/2 bottom-[-14px]"
+                  : "-scale-x-100 rotate-180 translate-x-[-50%] bottom-[-14px] left-1/2"
               }
             `}
           />

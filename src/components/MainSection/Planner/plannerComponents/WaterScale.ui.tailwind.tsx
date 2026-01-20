@@ -28,7 +28,7 @@ export default function WaterScaleUI({
   const handleWaterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newLevel = e.target.value;
     updatePlanField("waterLevel", newLevel);
-    
+
     if (newLevel === "8") {
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 600);
@@ -46,15 +46,21 @@ export default function WaterScaleUI({
       }}
       id="waterScale"
     >
-      <span className="tracking-[1px] font-medium relative" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+      <span
+        className="tracking-[1px] font-medium relative"
+        style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}
+      >
         WATER
       </span>
 
-      <Tooltip 
+      <Tooltip
         title={
           <div style={{ padding: "8px 12px" }}>
             <div style={{ fontWeight: 600, marginBottom: "4px" }}>WATER</div>
-            <div style={{ fontSize: "12px" }}>Stay hydrated throughout the day! Click on the buttons to keep track of the glasses of water you drink.</div>
+            <div style={{ fontSize: "12px" }}>
+              Stay hydrated throughout the day! Click on the buttons to keep track of the glasses of
+              water you drink.
+            </div>
           </div>
         }
         open={waterInfoOpen}
@@ -63,22 +69,22 @@ export default function WaterScaleUI({
         arrow
         PopperProps={{
           sx: {
-            '& .MuiTooltip-tooltip': {
-              backgroundColor: '#000',
-              color: '#fff',
-              fontSize: '11px',
-              maxWidth: '250px',
-              borderRadius: '4px',
+            "& .MuiTooltip-tooltip": {
+              backgroundColor: "#000",
+              color: "#fff",
+              fontSize: "11px",
+              maxWidth: "250px",
+              borderRadius: "4px",
               padding: 0,
             },
-            '& .MuiTooltip-arrow': {
-              color: '#000',
+            "& .MuiTooltip-arrow": {
+              color: "#000",
             },
           },
         }}
       >
         <button
-          className={`question-icon-btn max-md:hidden ${waterInfoOpen ? 'active-icon' : ''}`}
+          className={`question-icon-btn max-md:hidden ${waterInfoOpen ? "active-icon" : ""}`}
           id="doNotClose"
           onClick={(e) => {
             e.preventDefault();
@@ -130,7 +136,10 @@ export default function WaterScaleUI({
           </React.Fragment>
         ))}
 
-        <hr className="border-none h-[2px] flex-1 bg-gradient-to-r from-[#93b0ff] to-[#c6e0ff] -mx-[5px] max-md:hidden" style={{ background: selectedTheme.waterHrBg }} />
+        <hr
+          className="border-none h-[2px] flex-1 bg-gradient-to-r from-[#93b0ff] to-[#c6e0ff] -mx-[5px] max-md:hidden"
+          style={{ background: selectedTheme.waterHrBg }}
+        />
 
         <div className="w-9 h-9 flex justify-center items-center rounded-full bg-white border border-[#c6e0ff] flex-shrink-0">
           <svg
@@ -142,10 +151,7 @@ export default function WaterScaleUI({
             xmlns="http://www.w3.org/2000/svg"
             ref={wiggleWiggle}
           >
-            <path
-              d="M2.5 19.5L1 2H13L11 19.5H2.5Z"
-              fill="url(#paint0_linear_601_30)"
-            />
+            <path d="M2.5 19.5L1 2H13L11 19.5H2.5Z" fill="url(#paint0_linear_601_30)" />
             <path
               d="M4.25562 18.4125V11.0785C4.25562 10.3535 4.84862 9.7605 5.57362 9.7605H5.67262C6.39762 9.7605 6.99062 10.3535 6.99062 11.0785V18.4125"
               stroke="#628CFF"

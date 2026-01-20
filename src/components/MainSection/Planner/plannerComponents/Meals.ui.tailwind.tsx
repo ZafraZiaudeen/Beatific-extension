@@ -52,13 +52,19 @@ export default function MealsUI({
 
   const breakfastValues = Array.isArray(planData.breakfast)
     ? planData.breakfast
-    : (planData.breakfast ? [planData.breakfast] : [{ meal: "", calories: "" }]);
+    : planData.breakfast
+      ? [planData.breakfast]
+      : [{ meal: "", calories: "" }];
   const lunchValues = Array.isArray(planData.lunch)
     ? planData.lunch
-    : (planData.lunch ? [planData.lunch] : [{ meal: "", calories: "" }]);
+    : planData.lunch
+      ? [planData.lunch]
+      : [{ meal: "", calories: "" }];
   const dinnerValues = Array.isArray(planData.dinner)
     ? planData.dinner
-    : (planData.dinner ? [planData.dinner] : [{ meal: "", calories: "" }]);
+    : planData.dinner
+      ? [planData.dinner]
+      : [{ meal: "", calories: "" }];
 
   const breakfast = plannerToggles?.breakfast?.value;
   const lunch = plannerToggles?.lunch?.value;
@@ -75,42 +81,42 @@ export default function MealsUI({
   }, [breakfast, lunch, dinner]);
 
   const handleBreakfastTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = breakfastValues.map((item, i) => 
+    const list = breakfastValues.map((item, i) =>
       i === idx ? { ...item, meal: e.target.value } : { ...item }
     );
     updatePlanField("breakfast", list);
   };
 
   const handleLunchTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = lunchValues.map((item, i) => 
+    const list = lunchValues.map((item, i) =>
       i === idx ? { ...item, meal: e.target.value } : { ...item }
     );
     updatePlanField("lunch", list);
   };
 
   const handleDinnerTextChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = dinnerValues.map((item, i) => 
+    const list = dinnerValues.map((item, i) =>
       i === idx ? { ...item, meal: e.target.value } : { ...item }
     );
     updatePlanField("dinner", list);
   };
 
   const handleBreakfastCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = breakfastValues.map((item, i) => 
+    const list = breakfastValues.map((item, i) =>
       i === idx ? { ...item, calories: e.target.value } : { ...item }
     );
     updatePlanField("breakfast", list);
   };
 
   const handleLunchCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = lunchValues.map((item, i) => 
+    const list = lunchValues.map((item, i) =>
       i === idx ? { ...item, calories: e.target.value } : { ...item }
     );
     updatePlanField("lunch", list);
   };
 
   const handleDinnerCalChange = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const list = dinnerValues.map((item, i) => 
+    const list = dinnerValues.map((item, i) =>
       i === idx ? { ...item, calories: e.target.value } : { ...item }
     );
     updatePlanField("dinner", list);
@@ -118,37 +124,26 @@ export default function MealsUI({
 
   const handleBreakfastAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [
-      ...breakfastValues.map(item => ({ ...item })),
-      { meal: "", calories: "" }
-    ];
+    const list = [...breakfastValues.map((item) => ({ ...item })), { meal: "", calories: "" }];
     updatePlanField("breakfast", list);
   };
 
   const handleLunchMealAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [
-      ...lunchValues.map(item => ({ ...item })),
-      { meal: "", calories: "" }
-    ];
+    const list = [...lunchValues.map((item) => ({ ...item })), { meal: "", calories: "" }];
     updatePlanField("lunch", list);
   };
 
   const handleDinnerMealAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [
-      ...dinnerValues.map(item => ({ ...item })),
-      { meal: "", calories: "" }
-    ];
+    const list = [...dinnerValues.map((item) => ({ ...item })), { meal: "", calories: "" }];
     updatePlanField("dinner", list);
   };
 
   const handleBreakfastDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
     if (breakfastValues.length > 1) {
-      const list = breakfastValues
-        .filter((_, i) => i !== idx)
-        .map(item => ({ ...item }));
+      const list = breakfastValues.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("breakfast", list);
     } else {
       updatePlanField("breakfast", [{ meal: "", calories: "" }]);
@@ -158,9 +153,7 @@ export default function MealsUI({
   const handleLunchDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
     if (lunchValues.length > 1) {
-      const list = lunchValues
-        .filter((_, i) => i !== idx)
-        .map(item => ({ ...item }));
+      const list = lunchValues.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("lunch", list);
     } else {
       updatePlanField("lunch", [{ meal: "", calories: "" }]);
@@ -170,9 +163,7 @@ export default function MealsUI({
   const handleDinnerDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
     if (dinnerValues.length > 1) {
-      const list = dinnerValues
-        .filter((_, i) => i !== idx)
-        .map(item => ({ ...item }));
+      const list = dinnerValues.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("dinner", list);
     } else {
       updatePlanField("dinner", [{ meal: "", calories: "" }]);
@@ -191,12 +182,16 @@ export default function MealsUI({
           style={{ width: `${100 / childrenCount}%` }}
         >
           <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>BREAKFAST</span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>
+              BREAKFAST
+            </span>
             <Tooltip
               title={
                 <div style={{ padding: "8px 12px" }}>
                   <div style={{ fontWeight: 600, marginBottom: "4px" }}>BREAKFAST</div>
-                  <div style={{ fontSize: "12px" }}>Start your day right! Log your breakfast meals and track your calorie intake.</div>
+                  <div style={{ fontSize: "12px" }}>
+                    Start your day right! Log your breakfast meals and track your calorie intake.
+                  </div>
                 </div>
               }
               open={breakfastInfoOpen}
@@ -205,22 +200,22 @@ export default function MealsUI({
               arrow
               PopperProps={{
                 sx: {
-                  '& .MuiTooltip-tooltip': {
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    fontSize: '11px',
-                    maxWidth: '250px',
-                    borderRadius: '4px',
+                  "& .MuiTooltip-tooltip": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    fontSize: "11px",
+                    maxWidth: "250px",
+                    borderRadius: "4px",
                     padding: 0,
                   },
-                  '& .MuiTooltip-arrow': {
-                    color: '#000',
+                  "& .MuiTooltip-arrow": {
+                    color: "#000",
                   },
                 },
               }}
             >
               <button
-                className={`question-icon-btn ${breakfastInfoOpen ? 'active-icon' : ''}`}
+                className={`question-icon-btn ${breakfastInfoOpen ? "active-icon" : ""}`}
                 id="doNotClose"
                 onClick={(e) => {
                   e.preventDefault();
@@ -229,7 +224,10 @@ export default function MealsUI({
               />
             </Tooltip>
             {showCalories && (
-              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+              <label
+                className="w-[45px] transition-opacity duration-300 ease-in-out"
+                style={{ color: selectedTheme.text }}
+              >
                 CAL
               </label>
             )}
@@ -273,7 +271,10 @@ export default function MealsUI({
                 onMouseEnter={() => setOnHover(true)}
                 onMouseLeave={() => setOnHover(false)}
               >
-                <TrashIcon style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }} className="deleteIcon" />
+                <TrashIcon
+                  style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }}
+                  className="deleteIcon"
+                />
               </button>
             </div>
           ))}
@@ -292,12 +293,17 @@ export default function MealsUI({
           style={{ width: `${100 / childrenCount}%` }}
         >
           <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>LUNCH</span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>
+              LUNCH
+            </span>
             <Tooltip
               title={
                 <div style={{ padding: "8px 12px" }}>
                   <div style={{ fontWeight: 600, marginBottom: "4px" }}>LUNCH</div>
-                  <div style={{ fontSize: "12px" }}>Keep fueled during the day! Record your lunch meals and monitor your calorie intake.</div>
+                  <div style={{ fontSize: "12px" }}>
+                    Keep fueled during the day! Record your lunch meals and monitor your calorie
+                    intake.
+                  </div>
                 </div>
               }
               open={lunchInfoOpen}
@@ -306,22 +312,22 @@ export default function MealsUI({
               arrow
               PopperProps={{
                 sx: {
-                  '& .MuiTooltip-tooltip': {
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    fontSize: '11px',
-                    maxWidth: '250px',
-                    borderRadius: '4px',
+                  "& .MuiTooltip-tooltip": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    fontSize: "11px",
+                    maxWidth: "250px",
+                    borderRadius: "4px",
                     padding: 0,
                   },
-                  '& .MuiTooltip-arrow': {
-                    color: '#000',
+                  "& .MuiTooltip-arrow": {
+                    color: "#000",
                   },
                 },
               }}
             >
               <button
-                className={`question-icon-btn ${lunchInfoOpen ? 'active-icon' : ''}`}
+                className={`question-icon-btn ${lunchInfoOpen ? "active-icon" : ""}`}
                 id="doNotClose"
                 onClick={(e) => {
                   e.preventDefault();
@@ -330,7 +336,10 @@ export default function MealsUI({
               />
             </Tooltip>
             {showCalories && (
-              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+              <label
+                className="w-[45px] transition-opacity duration-300 ease-in-out"
+                style={{ color: selectedTheme.text }}
+              >
                 CAL
               </label>
             )}
@@ -374,7 +383,10 @@ export default function MealsUI({
                 onMouseEnter={() => setOnHover(true)}
                 onMouseLeave={() => setOnHover(false)}
               >
-                <TrashIcon style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }} className="deleteIcon" />
+                <TrashIcon
+                  style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }}
+                  className="deleteIcon"
+                />
               </button>
             </div>
           ))}
@@ -393,12 +405,16 @@ export default function MealsUI({
           style={{ width: `${100 / childrenCount}%` }}
         >
           <div className="section-name relative flex items-center gap-x-[13px] w-full pr-[15px] justify-between">
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>DINNER</span>
+            <span className="tracking-[1px]" style={{ color: selectedTheme.text }}>
+              DINNER
+            </span>
             <Tooltip
               title={
                 <div style={{ padding: "8px 12px" }}>
                   <div style={{ fontWeight: 600, marginBottom: "4px" }}>DINNER</div>
-                  <div style={{ fontSize: "12px" }}>End your day well! Log your dinner meals and track your daily calorie intake.</div>
+                  <div style={{ fontSize: "12px" }}>
+                    End your day well! Log your dinner meals and track your daily calorie intake.
+                  </div>
                 </div>
               }
               open={dinnerInfoOpen}
@@ -407,22 +423,22 @@ export default function MealsUI({
               arrow
               PopperProps={{
                 sx: {
-                  '& .MuiTooltip-tooltip': {
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    fontSize: '11px',
-                    maxWidth: '250px',
-                    borderRadius: '4px',
+                  "& .MuiTooltip-tooltip": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    fontSize: "11px",
+                    maxWidth: "250px",
+                    borderRadius: "4px",
                     padding: 0,
                   },
-                  '& .MuiTooltip-arrow': {
-                    color: '#000',
+                  "& .MuiTooltip-arrow": {
+                    color: "#000",
                   },
                 },
               }}
             >
               <button
-                className={`question-icon-btn ${dinnerInfoOpen ? 'active-icon' : ''}`}
+                className={`question-icon-btn ${dinnerInfoOpen ? "active-icon" : ""}`}
                 id="doNotClose"
                 onClick={(e) => {
                   e.preventDefault();
@@ -431,7 +447,10 @@ export default function MealsUI({
               />
             </Tooltip>
             {showCalories && (
-              <label className="w-[45px] transition-opacity duration-300 ease-in-out" style={{ color: selectedTheme.text }}>
+              <label
+                className="w-[45px] transition-opacity duration-300 ease-in-out"
+                style={{ color: selectedTheme.text }}
+              >
                 CAL
               </label>
             )}
@@ -475,7 +494,10 @@ export default function MealsUI({
                 onMouseEnter={() => setOnHover(true)}
                 onMouseLeave={() => setOnHover(false)}
               >
-                <TrashIcon style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }} className="deleteIcon" />
+                <TrashIcon
+                  style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }}
+                  className="deleteIcon"
+                />
               </button>
             </div>
           ))}

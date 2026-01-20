@@ -1,0 +1,19 @@
+#!/bin/zsh
+
+# Debugging: Log environment to help identify path issues
+echo "Husky Debug: $(date)" > /tmp/husky-debug.log
+echo "PATH before load: $PATH" >> /tmp/husky-debug.log
+
+# Load user configuration
+if [ -f "$HOME/.zshrc" ]; then
+    source "$HOME/.zshrc"
+fi
+
+# Explicitly load NVM if .zshrc didn't do it
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+echo "PATH after load: $PATH" >> /tmp/husky-debug.log
+echo "Yarn location: $(which yarn)" >> /tmp/husky-debug.log
+
+yarn lint-staged

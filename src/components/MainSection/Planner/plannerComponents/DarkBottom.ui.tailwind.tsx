@@ -58,7 +58,7 @@ export default function DarkBottomUI({
 }: DarkBottomUIProps) {
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
-  
+
   const [dailyQuestionValue, setDailyQuestionValue] = useState(() => {
     if (planData.dailyQuestion?.question?.trim()) {
       return planData.dailyQuestion;
@@ -125,22 +125,27 @@ export default function DarkBottomUI({
       className="bg-[#fbfbfb] py-[45px] border-t border-b border-[#f1f1f157]"
       style={{
         background: selectedTheme.darkBottomBg,
-        borderTopColor:
-          selectedTheme.name === "black" ? "#f1f1f157" : "#EBEBEB",
+        borderTopColor: selectedTheme.name === "black" ? "#f1f1f157" : "#EBEBEB",
         marginTop: isExercise ? 0 : 45,
       }}
     >
       {happinessScale && (
         <div className="mb-[71px] max-h-[83px] animate-scale-up-center" id="happinessScale">
-            <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
-            {!moonColor && <MoonIcon style={{ fill: "white", opacity: 0, width: "15px", height: "15px" }} />}
-            {moonColor && <MoonIcon style={{ fill: "black", opacity: 0, width: "15px", height: "15px" }} />}
+          <div className="flex items-center gap-[23px] ml-5 mb-[41px] relative w-fit section-name max-md:justify-center max-md:-ml-5">
+            {!moonColor && (
+              <MoonIcon style={{ fill: "white", opacity: 0, width: "15px", height: "15px" }} />
+            )}
+            {moonColor && (
+              <MoonIcon style={{ fill: "black", opacity: 0, width: "15px", height: "15px" }} />
+            )}
             <span className="pl-5 tracking-[1px]">TODAY'S HAPPY SCALE</span>
             <Tooltip
               title={
                 <div style={{ padding: "8px 12px" }}>
                   <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S HAPPY SCALE</div>
-                  <div style={{ fontSize: "12px" }}>Select a number to indicate how happy you feel today.</div>
+                  <div style={{ fontSize: "12px" }}>
+                    Select a number to indicate how happy you feel today.
+                  </div>
                 </div>
               }
               open={happyScaleInfoOpen}
@@ -149,22 +154,22 @@ export default function DarkBottomUI({
               arrow
               PopperProps={{
                 sx: {
-                  '& .MuiTooltip-tooltip': {
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    fontSize: '11px',
-                    maxWidth: '250px',
-                    borderRadius: '4px',
+                  "& .MuiTooltip-tooltip": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    fontSize: "11px",
+                    maxWidth: "250px",
+                    borderRadius: "4px",
                     padding: 0,
                   },
-                  '& .MuiTooltip-arrow': {
-                    color: '#000',
+                  "& .MuiTooltip-arrow": {
+                    color: "#000",
                   },
                 },
               }}
             >
               <button
-                className={`question-icon-btn max-md:hidden ${happyScaleInfoOpen ? 'active-icon' : ''}`}
+                className={`question-icon-btn max-md:hidden ${happyScaleInfoOpen ? "active-icon" : ""}`}
                 id="doNotClose"
                 onClick={(e) => {
                   e.preventDefault();
@@ -174,18 +179,14 @@ export default function DarkBottomUI({
             </Tooltip>
           </div>
           <div className="ml-[69px] flex flex-row-reverse items-center w-[576px] max-md:w-full max-md:max-w-full max-md:px-5 max-md:ml-0">
-            {happyScaleInt <= 3 && (
-              <img src={happy} alt="smiley 10" className="max-w-[30px]" />
-            )}
-            {happyScaleInt > 3 && (
-              <img src={happyGif} alt="smiley 10" className="max-w-[30px]" />
-            )}
+            {happyScaleInt <= 3 && <img src={happy} alt="smiley 10" className="max-w-[30px]" />}
+            {happyScaleInt > 3 && <img src={happyGif} alt="smiley 10" className="max-w-[30px]" />}
 
             {scaleItems.map((num) => {
               const numValue = parseInt(num);
               const isActive = happyScaleInt > 0 && numValue <= happyScaleInt;
               const isSelected = happyScaleValue === num;
-              
+
               return (
                 <React.Fragment key={num}>
                   <hr
@@ -258,8 +259,12 @@ export default function DarkBottomUI({
                 <Tooltip
                   title={
                     <div style={{ padding: "8px 12px" }}>
-                      <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S HAPPY MOMENT</div>
-                      <div style={{ fontSize: "12px" }}>Share a brief moment that made you happy today.</div>
+                      <div style={{ fontWeight: 600, marginBottom: "4px" }}>
+                        TODAY'S HAPPY MOMENT
+                      </div>
+                      <div style={{ fontSize: "12px" }}>
+                        Share a brief moment that made you happy today.
+                      </div>
                     </div>
                   }
                   open={happyMomentInfoOpen}
@@ -268,22 +273,22 @@ export default function DarkBottomUI({
                   arrow
                   PopperProps={{
                     sx: {
-                      '& .MuiTooltip-tooltip': {
-                        backgroundColor: '#000',
-                        color: '#fff',
-                        fontSize: '11px',
-                        maxWidth: '250px',
-                        borderRadius: '4px',
+                      "& .MuiTooltip-tooltip": {
+                        backgroundColor: "#000",
+                        color: "#fff",
+                        fontSize: "11px",
+                        maxWidth: "250px",
+                        borderRadius: "4px",
                         padding: 0,
                       },
-                      '& .MuiTooltip-arrow': {
-                        color: '#000',
+                      "& .MuiTooltip-arrow": {
+                        color: "#000",
                       },
                     },
                   }}
                 >
                   <button
-                    className={`question-icon-btn max-md:hidden ${happyMomentInfoOpen ? 'active-icon' : ''}`}
+                    className={`question-icon-btn max-md:hidden ${happyMomentInfoOpen ? "active-icon" : ""}`}
                     id="doNotClose"
                     onClick={(e) => {
                       e.preventDefault();
@@ -316,7 +321,9 @@ export default function DarkBottomUI({
               title={
                 <div style={{ padding: "8px 12px" }}>
                   <div style={{ fontWeight: 600, marginBottom: "4px" }}>TODAY'S QUESTION</div>
-                  <div style={{ fontSize: "12px" }}>Answer a quick reflective question for today.</div>
+                  <div style={{ fontSize: "12px" }}>
+                    Answer a quick reflective question for today.
+                  </div>
                 </div>
               }
               open={todayQuestionInfoOpen}
@@ -325,22 +332,22 @@ export default function DarkBottomUI({
               arrow
               PopperProps={{
                 sx: {
-                  '& .MuiTooltip-tooltip': {
-                    backgroundColor: '#000',
-                    color: '#fff',
-                    fontSize: '11px',
-                    maxWidth: '250px',
-                    borderRadius: '4px',
+                  "& .MuiTooltip-tooltip": {
+                    backgroundColor: "#000",
+                    color: "#fff",
+                    fontSize: "11px",
+                    maxWidth: "250px",
+                    borderRadius: "4px",
                     padding: 0,
                   },
-                  '& .MuiTooltip-arrow': {
-                    color: '#000',
+                  "& .MuiTooltip-arrow": {
+                    color: "#000",
                   },
                 },
               }}
             >
               <button
-                className={`question-icon-btn max-md:hidden ${todayQuestionInfoOpen ? 'active-icon' : ''}`}
+                className={`question-icon-btn max-md:hidden ${todayQuestionInfoOpen ? "active-icon" : ""}`}
                 style={{ marginLeft: -34, marginTop: 0 }}
                 id="doNotClose"
                 onClick={(e) => {
@@ -365,9 +372,8 @@ export default function DarkBottomUI({
             id="todayQuestion"
             className="border-l-0 border-r-0 border-t-0 outline-none overflow-hidden font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full max-w-full h-[22px] text-[#4e1f77] mt-[7px] p-0 min-h-[22px] inline-block overflow-y-hidden max-md:w-full"
             html={
-              dailyQuestionValue?.answer
-                ?.replaceAll("\n", "<br>")
-                ?.replaceAll("undefined", "") || ""
+              dailyQuestionValue?.answer?.replaceAll("\n", "<br>")?.replaceAll("undefined", "") ||
+              ""
             }
             disabled={false}
             onChange={handleDailyQuestionChange}

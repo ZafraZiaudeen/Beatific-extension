@@ -37,7 +37,7 @@ export default function MainThreeTodoUI({
   };
 
   const handleRadioButtonChange = (idx: number) => {
-    const list = planData.mainThreeTodo.map((item, i) => 
+    const list = planData.mainThreeTodo.map((item, i) =>
       i === idx ? { ...item, checked: !item.checked } : { ...item }
     );
     updatePlanField("mainThreeTodo", list);
@@ -50,7 +50,7 @@ export default function MainThreeTodoUI({
   };
 
   const handleMainThreeTodoChange = (e: { target: { value: string } }, idx: number) => {
-    const list = planData.mainThreeTodo.map((item, i) => 
+    const list = planData.mainThreeTodo.map((item, i) =>
       i === idx ? { ...item, text: e.target.value } : { ...item }
     );
     updatePlanField("mainThreeTodo", list);
@@ -59,9 +59,7 @@ export default function MainThreeTodoUI({
   const handleMainThreeTodoDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
     if (planData.mainThreeTodo.length > 1) {
-      const list = planData.mainThreeTodo
-        .filter((_, i) => i !== idx)
-        .map(item => ({ ...item }));
+      const list = planData.mainThreeTodo.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("mainThreeTodo", list);
     } else {
       const list = [{ ...planData.mainThreeTodo[0], text: "", checked: false }];
@@ -72,8 +70,8 @@ export default function MainThreeTodoUI({
   const handleMainThreeTodoAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     const list = [
-      ...planData.mainThreeTodo.map(item => ({ ...item })),
-      { _id: Date.now().toString(), text: "", checked: false }
+      ...planData.mainThreeTodo.map((item) => ({ ...item })),
+      { _id: Date.now().toString(), text: "", checked: false },
     ];
     updatePlanField("mainThreeTodo", list);
 
@@ -95,7 +93,7 @@ export default function MainThreeTodoUI({
     handleMouseUp(e);
     if (dragRef.current === null || dragOverItem.current === null) return;
 
-    const items = planData.mainThreeTodo.map(item => ({ ...item }));
+    const items = planData.mainThreeTodo.map((item) => ({ ...item }));
     const dragItemContent = items[dragRef.current];
     items.splice(dragRef.current, 1);
     items.splice(dragOverItem.current, 0, dragItemContent);
@@ -150,10 +148,7 @@ export default function MainThreeTodoUI({
             style={{ color: selectedTheme.text }}
           >
             <span className="tracking-[1px]">MAIN THREE GOALS</span>
-            <button
-              className="question-icon-btn max-md:hidden"
-              id="doNotClose"
-            />
+            <button className="question-icon-btn max-md:hidden" id="doNotClose" />
           </div>
           <div className="mt-[14px]">
             {planData.mainThreeTodo?.map((item, idx) => {
@@ -166,14 +161,14 @@ export default function MainThreeTodoUI({
                   onDragOver={(e) => e.preventDefault()}
                   key={item._id || idx}
                 >
-                  <div 
+                  <div
                     className="inline-flex items-center justify-center min-w-[18px] min-h-[18px] cursor-pointer"
                     onClick={() => handleRadioButtonChange(idx)}
                   >
                     {planData.mainThreeTodo[idx].checked ? (
                       <img src={checkMark} alt="checked" className="w-[18px] h-[18px]" />
                     ) : (
-                      <div 
+                      <div
                         className="w-[18px] h-[18px] rounded-full bg-transparent"
                         style={{
                           border: `2px solid ${selectedTheme.name === "black" ? "#fff" : "#000"}`,
@@ -195,8 +190,8 @@ export default function MainThreeTodoUI({
                       whitespace-pre-line border-l-0 border-r-0 border-t-0 outline-none overflow-hidden
                       font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full text-[#4e1f77]
                       order-3 py-2 flex items-center
-                      ${planData.mainThreeTodo[idx]?.checked ? 'line-through !text-[rgb(193,193,193)]' : ''}
-                      ${selectedTheme.name === "black" ? '!text-white' : ''}
+                      ${planData.mainThreeTodo[idx]?.checked ? "line-through !text-[rgb(193,193,193)]" : ""}
+                      ${selectedTheme.name === "black" ? "!text-white" : ""}
                     `}
                     html={
                       planData.mainThreeTodo[idx].text
@@ -219,7 +214,13 @@ export default function MainThreeTodoUI({
                     onMouseEnter={() => setOnHover(true)}
                     onMouseLeave={() => setOnHover(false)}
                   >
-                    <TrashIcon style={{ fill: onHover ? "#000" : "#fff", stroke: onHover ? "black" : "#888888" }} className="deleteIcon" />
+                    <TrashIcon
+                      style={{
+                        fill: onHover ? "#000" : "#fff",
+                        stroke: onHover ? "black" : "#888888",
+                      }}
+                      className="deleteIcon"
+                    />
                   </button>
                   <div
                     className="cursor-grab"
@@ -233,9 +234,7 @@ export default function MainThreeTodoUI({
                       draggable="false"
                     />
                   </div>
-                  <span className="w-2 order-2">
-                    {idx + 1}
-                  </span>
+                  <span className="w-2 order-2">{idx + 1}</span>
                 </div>
               );
             })}

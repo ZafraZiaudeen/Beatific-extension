@@ -6,10 +6,7 @@ interface BackButtonProps {
   isMobileTopLeft?: boolean;
 }
 
-const BackButton: React.FC<BackButtonProps> = ({
-  onClick,
-  isMobileTopLeft = false,
-}) => {
+const BackButton: React.FC<BackButtonProps> = ({ onClick, isMobileTopLeft = false }) => {
   if (isMobileTopLeft) {
     return (
       <div className="md:hidden fixed top-4 left-4 z-20">
@@ -36,11 +33,7 @@ const BackButton: React.FC<BackButtonProps> = ({
         boxShadow: "0px 4px 36px 0px rgba(53, 54, 54, 0.25)",
       }}
     >
-      <img
-        src={arrowForward}
-        className="rotate-180 w-[60px]"
-        alt="Back"
-      />
+      <img src={arrowForward} className="rotate-180 w-[60px]" alt="Back" />
     </button>
   );
 };

@@ -30,12 +30,9 @@ class GamificationService {
     return 1;
   }
 
-  static async addPlannerPoints(
-    hasValue: boolean,
-  ): Promise<GamificationResponse> {
+  static async addPlannerPoints(hasValue: boolean): Promise<GamificationResponse> {
     const today = new Date().toISOString().split("T")[0] as string;
-    let currentData =
-      GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
+    let currentData = GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
 
     const pointsToAdd = hasValue ? 1 : 0;
 
@@ -46,8 +43,7 @@ class GamificationService {
         lastActivityDate: today,
         dailyProgress: {
           ...currentData.dailyProgress,
-          plannerFieldsFilled:
-            currentData.dailyProgress.plannerFieldsFilled + 1,
+          plannerFieldsFilled: currentData.dailyProgress.plannerFieldsFilled + 1,
         },
       };
 
@@ -63,24 +59,17 @@ class GamificationService {
         date: today,
       });
     } catch (error) {
-      console.warn(
-        "Failed to sync planner points to API, saved locally:",
-        error,
-      );
+      console.warn("Failed to sync planner points to API, saved locally:", error);
       return { gamification: currentData, message: "Saved locally (offline)" };
     }
   }
 
-  static async addDailyQuestionPoints(
-    answer: string,
-  ): Promise<GamificationResponse> {
+  static async addDailyQuestionPoints(answer: string): Promise<GamificationResponse> {
     const today = new Date().toISOString().split("T")[0] as string;
-    let currentData =
-      GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
+    let currentData = GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
 
     const shouldAwardPoints =
-      answer.trim().length > 0 &&
-      !currentData.dailyProgress.dailyQuestionAnswered;
+      answer.trim().length > 0 && !currentData.dailyProgress.dailyQuestionAnswered;
     const pointsToAdd = shouldAwardPoints ? 3 : 0;
 
     if (pointsToAdd > 0) {
@@ -106,10 +95,7 @@ class GamificationService {
         date: today,
       });
     } catch (error) {
-      console.warn(
-        "Failed to sync daily question points to API, saved locally:",
-        error,
-      );
+      console.warn("Failed to sync daily question points to API, saved locally:", error);
       return { gamification: currentData, message: "Saved locally (offline)" };
     }
   }

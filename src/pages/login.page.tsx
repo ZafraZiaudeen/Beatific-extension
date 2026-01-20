@@ -1,9 +1,7 @@
 import Login from "../components/Login/Login";
 
 const LoginPage: React.FC = () => {
- 
-
-  return <Login/>;
+  return <Login />;
 };
 
 export default LoginPage;

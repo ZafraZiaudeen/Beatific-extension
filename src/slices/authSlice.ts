@@ -1,14 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-import {
-  loginUser,
-  registerUser,
-  fetchUserProfile,
-  logoutUser,
-} from "@/actions/authAction";
+import { loginUser, registerUser, fetchUserProfile, logoutUser } from "@/actions/authAction";
 
-import type { AuthState, LoginResponse } from "../types";
+import type { AuthState, LoginResponse } from "@/api/types";
 
 const initialState: AuthState = {
   user: null,
@@ -53,23 +48,23 @@ const authSlice = createSlice({
       });
 
     if (registerUser) {
-     builder
-      .addCase(registerUser.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(registerUser.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
-        state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-        state.isAuthenticated = true;
-        state.error = null;
-      })
-      .addCase(registerUser.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload?.message || "Registration failed";
-        state.isAuthenticated = false;
-      });
+      builder
+        .addCase(registerUser.pending, (state) => {
+          state.loading = true;
+          state.error = null;
+        })
+        .addCase(registerUser.fulfilled, (state, action: PayloadAction<LoginResponse>) => {
+          state.loading = false;
+          state.user = action.payload.user;
+          state.token = action.payload.token;
+          state.isAuthenticated = true;
+          state.error = null;
+        })
+        .addCase(registerUser.rejected, (state, action) => {
+          state.loading = false;
+          state.error = action.payload?.message || "Registration failed";
+          state.isAuthenticated = false;
+        });
     }
 
     builder

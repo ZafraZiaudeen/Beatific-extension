@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { useAlert } from '@/contexts/AlertContext';
-import ErrorBell from '@/assets/images/errorBell.svg?react';
-import SuccessBell from '@/assets/images/successNotificationIcon.svg?react';
-import XSmall from '@/assets/images/xSmall.svg?react';
-import animatedBell from '@/assets/images/gifBell.gif';
+import { useEffect, useRef } from "react";
+import { useAlert } from "@/contexts/AlertContext";
+import ErrorBell from "@/assets/images/errorBell.svg?react";
+import SuccessBell from "@/assets/images/successNotificationIcon.svg?react";
+import XSmall from "@/assets/images/xSmall.svg?react";
+import animatedBell from "@/assets/images/gifBell.gif";
 
 interface AlertProps {
   timer?: number;
@@ -15,7 +15,7 @@ const Alert: React.FC<AlertProps> = ({ timer = 10000 }) => {
 
   const handleClose = () => {
     if (alertRef.current) {
-      alertRef.current.classList.add('animate-slide-out');
+      alertRef.current.classList.add("animate-slide-out");
       setTimeout(() => {
         clearAlert();
       }, 450);

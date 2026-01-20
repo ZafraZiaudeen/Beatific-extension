@@ -5,7 +5,12 @@ import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { registerUser } from "@/actions/authAction";
 import { clearError } from "@/slices/authSlice";
 import { resetForm } from "@/slices/formSlice";
-import { validateEmail, validatePassword, validateName, validateConfirmCode } from "@/utils/formValidation";
+import {
+  validateEmail,
+  validatePassword,
+  validateName,
+  validateConfirmCode,
+} from "@/utils/formValidation";
 import AuthApi from "@/api/authApi";
 import RegistrationStep1 from "./RegistrationSteps/RegistrationStep1";
 import RegistrationStep2 from "./RegistrationSteps/RegistrationStep2";
@@ -22,7 +27,7 @@ interface RegistrationProps {
   onLoginClick?: () => void;
 }
 
-const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } }) => {
+const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => {} }) => {
   const { showAlert } = useAlert();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -40,10 +45,10 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
   const [isCodeVerified, setIsCodeVerified] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
 
-  const nameValue = typeof name === 'string' ? name : '';
-  const emailValue = typeof email === 'string' ? email : '';
-  const confirmCodeValue = typeof confirmCode === 'string' ? confirmCode : '';
-  const passwordValue = typeof password === 'string' ? password : '';
+  const nameValue = typeof name === "string" ? name : "";
+  const emailValue = typeof email === "string" ? email : "";
+  const confirmCodeValue = typeof confirmCode === "string" ? confirmCode : "";
+  const passwordValue = typeof password === "string" ? password : "";
 
   const steps = {
     stepOne: step >= "2",
@@ -58,7 +63,7 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
 
   useEffect(() => {
     if (isAuthenticated && registrationCompleted) {
-      dispatch(resetForm('registration'));
+      dispatch(resetForm("registration"));
       showAlert("Registration successful! Welcome to Beatific! 🎉", false, false);
       setRegistrationCompleted(false); // Reset for future registrations
       // navigate("/dashboard");
@@ -72,17 +77,14 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
     }
   }, [error, showAlert, dispatch]);
 
-
-
   const handleLoginRedirect = () => {
-    dispatch(resetForm('registration'));
+    dispatch(resetForm("registration"));
     dispatch(clearError());
     onLoginClick?.();
     navigate("/sign-in");
   };
 
-  const setSteps = () => {
-  };
+  const setSteps = () => {};
 
   const handleNameNext = () => {
     const error = validateName(nameValue);
@@ -151,7 +153,11 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
         showAlert(response.message || "Failed to resend verification code", true, true);
       }
     } catch (err: any) {
-      showAlert(err?.message || "Failed to resend verification code. Please try again.", true, true);
+      showAlert(
+        err?.message || "Failed to resend verification code. Please try again.",
+        true,
+        true
+      );
     } finally {
       setIsSendingCode(false);
     }
@@ -171,16 +177,18 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
     }
 
     try {
-      await dispatch(registerUser({
-        name: nameValue.trim(),
-        email: emailValue.trim(),
-        confirmCode: confirmCodeValue.trim(),
-        password: passwordValue.trim(),
-      })).unwrap();
+      await dispatch(
+        registerUser({
+          name: nameValue.trim(),
+          email: emailValue.trim(),
+          confirmCode: confirmCodeValue.trim(),
+          password: passwordValue.trim(),
+        })
+      ).unwrap();
 
       setRegistrationCompleted(true);
       setIsCodeVerified(false);
-      dispatch(resetForm('registration'));
+      dispatch(resetForm("registration"));
       setStep("1");
     } catch (err) {
       console.error("Registration failed:", err);
@@ -199,13 +207,35 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
   ));
 
   const eyeIcon = passwordVisible ? (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-[30px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-[30px] h-[22px]"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={2}
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+      />
     </svg>
   ) : (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-[30px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-[30px] h-[22px]"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+      />
     </svg>
   );
 
@@ -289,8 +319,10 @@ const Registration: React.FC<RegistrationProps> = ({ onLoginClick = () => { } })
       </section>
 
       <div className="fixed left-1/2 transform -translate-x-1/2 bottom-4 md:bottom-8 flex flex-col items-center justify-center text-white z-10 w-full px-4">
-
-        <div className="flex items-center justify-center gap-3 md:gap-5 text-xs md:text-sm tracking-widest font-semibold max-md:flex-col max-md:gap-2" style={{ textShadow: "0px 4px 7px rgba(0, 0, 0, 0.6)" }}>
+        <div
+          className="flex items-center justify-center gap-3 md:gap-5 text-xs md:text-sm tracking-widest font-semibold max-md:flex-col max-md:gap-2"
+          style={{ textShadow: "0px 4px 7px rgba(0, 0, 0, 0.6)" }}
+        >
           <p className="max-md:text-center">HAVE AN ACCOUNT?</p>
           <div className="flex items-center gap-3 md:gap-5 max-md:flex-row">
             <p>LOG IN</p>

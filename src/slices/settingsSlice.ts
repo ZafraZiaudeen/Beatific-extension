@@ -37,7 +37,7 @@ interface SettingsState {
   plannerCover: boolean;
   coverColor: string;
   springIndex: number;
-  
+
   plannerToggles: PlannerToggles;
 }
 
@@ -63,7 +63,7 @@ const getDefaultPlannerToggles = (): PlannerToggles => {
   } catch {
     // Fall through to default
   }
-  
+
   return {
     excitedAbout: { text: "Grateful For", value: true },
     sleep: { text: "Sleep", value: true },
@@ -143,7 +143,10 @@ const settingsSlice = createSlice({
       state.plannerToggles = action.payload;
       localStorage.setItem("plannerToggles", JSON.stringify(action.payload));
     },
-    updatePlannerToggle: (state, action: PayloadAction<{ key: keyof PlannerToggles; value: boolean }>) => {
+    updatePlannerToggle: (
+      state,
+      action: PayloadAction<{ key: keyof PlannerToggles; value: boolean }>
+    ) => {
       const { key, value } = action.payload;
       state.plannerToggles[key].value = value;
       localStorage.setItem("plannerToggles", JSON.stringify(state.plannerToggles));
