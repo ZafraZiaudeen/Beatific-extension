@@ -10,7 +10,10 @@ export interface Quote {
 export interface BibleVerse {
     _id: string;
     text: string;
-    reference?: string;
+    bibleBook: string;
+    chapter: number;
+    verse: number;
+    reference?: string; // Optional, in case we want to support legacy/virtual
     date: string;
 }
 

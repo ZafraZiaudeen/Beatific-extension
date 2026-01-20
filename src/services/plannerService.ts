@@ -34,22 +34,16 @@ class PlannerService {
         date: string,
         planData: Partial<PlannerData>
     ): Promise<PlannerResponse> {
-        try {
-            // Optimistic update locally
-            const existingLocal = PlannerApi.getLocalData(date);
-            const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
-            PlannerApi.saveLocalData(date, mergedData);
+        // Get existing local data and merge with new changes
+        const existingLocal = PlannerApi.getLocalData(date);
+        const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
+        
+        // Always save locally first (optimistic update)
+        PlannerApi.saveLocalData(date, mergedData);
 
-            const data = await PlannerApi.save(date, planData);
-            return data;
-        } catch (error) {
-            console.warn("Failed to sync planner to API, saved locally:", error);
-            const localData = PlannerApi.getLocalData(date);
-            if (localData) {
-                return { planner: localData, message: "Saved locally (offline)" };
-            }
-            throw error;
-        }
+        // Send the full merged data to the API
+        const data = await PlannerApi.save(date, mergedData);
+        return data;
     }
 
     static async updateField(
@@ -57,45 +51,32 @@ class PlannerService {
         field: string,
         value: unknown
     ): Promise<PlannerResponse> {
-        try {
-            // Optimistic update locally
-            const existingLocal =
-                PlannerApi.getLocalData(date) || ({} as PlannerData);
-            Object.assign(existingLocal, { [field]: value });
-            PlannerApi.saveLocalData(date, existingLocal);
+        // Get existing local data and update the field
+        const existingLocal = PlannerApi.getLocalData(date) || ({} as PlannerData);
+        Object.assign(existingLocal, { [field]: value });
+        
+        // Save locally first (optimistic update)
+        PlannerApi.saveLocalData(date, existingLocal);
 
-            const data = await PlannerApi.updateField(date, field, value);
-            return data;
-        } catch (error) {
-            console.warn("Failed to sync field update to API, saved locally:", error);
-            const localData = PlannerApi.getLocalData(date);
-            if (localData) {
-                return { planner: localData, message: "Updated locally (offline)" };
-            }
-            throw error;
-        }
+        // Send to API
+        const data = await PlannerApi.updateField(date, field, value);
+        return data;
     }
 
     static async autoSave(
         date: string,
         planData: Partial<PlannerData>
     ): Promise<PlannerResponse> {
-        try {
-            // Optimistic update locally
-            const existingLocal = PlannerApi.getLocalData(date);
-            const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
-            PlannerApi.saveLocalData(date, mergedData);
+        // Get existing local data and merge with new changes
+        const existingLocal = PlannerApi.getLocalData(date);
+        const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
+        
+        // Always save locally first (optimistic update)
+        PlannerApi.saveLocalData(date, mergedData);
 
-            const data = await PlannerApi.save(date, planData);
-            return data;
-        } catch (error) {
-            console.warn("Auto-save to API failed, data preserved locally");
-            const localData = PlannerApi.getLocalData(date);
-            if (localData) {
-                return { planner: localData, message: "Auto-saved locally" };
-            }
-            throw error;
-        }
+        // Send the full merged data to the API
+        const data = await PlannerApi.save(date, mergedData);
+        return data;
     }
 }
 

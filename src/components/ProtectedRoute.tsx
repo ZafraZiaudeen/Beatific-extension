@@ -18,7 +18,6 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       const token = getPersistedToken();
       
       if (token && !user) {
-        // We have a token but no user, try to fetch profile
         try {
           await dispatch(fetchUserProfile()).unwrap();
         } catch {
@@ -31,7 +30,6 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     checkAuth();
   }, [dispatch, user]);
 
-  // Show nothing while checking authentication
   if (isChecking || loading) {
     return (
       <div className="w-full h-screen flex items-center justify-center bg-black/50">
@@ -40,7 +38,6 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     );
   }
 
-  // Not authenticated, redirect to login
   if (!isAuthenticated) {
     return <Navigate to="/sign-in" replace />;
   }

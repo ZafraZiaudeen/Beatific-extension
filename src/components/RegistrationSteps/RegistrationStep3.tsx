@@ -9,16 +9,20 @@ interface RegistrationStep3Props {
     setStep: (step: "1" | "2" | "3" | "4") => void;
     loading: boolean;
     handleConfirmCodeNext: (e: React.FormEvent) => void;
+    handleResendCode: () => void;
     showAlert: (message: string, isError: boolean, isSticky: boolean) => void;
     progressBadges: React.ReactNode;
+    isSendingCode: boolean;
 }
 
 const RegistrationStep3: React.FC<RegistrationStep3Props> = ({
     setStep,
     loading,
     handleConfirmCodeNext,
+    handleResendCode,
     showAlert,
     progressBadges,
+    isSendingCode,
 }) => {
     return (
         <div className="flex flex-col items-center w-full">
@@ -70,13 +74,11 @@ const RegistrationStep3: React.FC<RegistrationStep3Props> = ({
                     Can't find it?{" "}
                     <button
                         type="button"
-                        onClick={() =>
-                            showAlert("Verification code resent to your email", false, false)
-                        }
-                        className="underline hover:opacity-80"
-                        disabled={loading}
+                        onClick={handleResendCode}
+                        className="underline hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={loading || isSendingCode}
                     >
-                        Resend the secret code
+                        {isSendingCode ? "Sending..." : "Resend the secret code"}
                     </button>
                 </p>
             </div>

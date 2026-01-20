@@ -19,6 +19,8 @@ import uiReducer from "../slices/uiSlice";
 import gamificationReducer from "../slices/gamificationSlice";
 import settingsReducer from "../slices/settingsSlice";
 
+import contentReducer from "../slices/contentSlice";
+
 const authPersistConfig = {
   key: "auth",
   storage,
@@ -34,6 +36,7 @@ const rootReducer = combineReducers({
   ui: uiReducer,
   gamification: gamificationReducer,
   settings: settingsReducer,
+  content: contentReducer,
 });
 
 export const store = configureStore({

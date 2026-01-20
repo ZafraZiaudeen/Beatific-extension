@@ -37,8 +37,9 @@ export default function MainThreeTodoUI({
   };
 
   const handleRadioButtonChange = (idx: number) => {
-    const list = [...planData.mainThreeTodo];
-    list[idx].checked = !list[idx].checked;
+    const list = planData.mainThreeTodo.map((item, i) => 
+      i === idx ? { ...item, checked: !item.checked } : { ...item }
+    );
     updatePlanField("mainThreeTodo", list);
     handleMainFireworks();
 
@@ -49,26 +50,31 @@ export default function MainThreeTodoUI({
   };
 
   const handleMainThreeTodoChange = (e: { target: { value: string } }, idx: number) => {
-    const list = [...planData.mainThreeTodo];
-    list[idx].text = e.target.value;
+    const list = planData.mainThreeTodo.map((item, i) => 
+      i === idx ? { ...item, text: e.target.value } : { ...item }
+    );
     updatePlanField("mainThreeTodo", list);
   };
 
   const handleMainThreeTodoDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
-    const list = [...planData.mainThreeTodo];
-    if (list.length > 1) {
-      list.splice(idx, 1);
+    if (planData.mainThreeTodo.length > 1) {
+      const list = planData.mainThreeTodo
+        .filter((_, i) => i !== idx)
+        .map(item => ({ ...item }));
+      updatePlanField("mainThreeTodo", list);
     } else {
-      list[idx] = { ...list[idx], text: "", checked: false };
+      const list = [{ ...planData.mainThreeTodo[0], text: "", checked: false }];
+      updatePlanField("mainThreeTodo", list);
     }
-    updatePlanField("mainThreeTodo", list);
   };
 
   const handleMainThreeTodoAdd = (e: React.MouseEvent) => {
     e.preventDefault();
-    const list = [...planData.mainThreeTodo];
-    list.push({ _id: Date.now().toString(), text: "", checked: false });
+    const list = [
+      ...planData.mainThreeTodo.map(item => ({ ...item })),
+      { _id: Date.now().toString(), text: "", checked: false }
+    ];
     updatePlanField("mainThreeTodo", list);
 
     setTimeout(() => {
@@ -89,13 +95,13 @@ export default function MainThreeTodoUI({
     handleMouseUp(e);
     if (dragRef.current === null || dragOverItem.current === null) return;
 
-    const copyListItems = [...planData.mainThreeTodo];
-    const dragItemContent = copyListItems[dragRef.current];
-    copyListItems.splice(dragRef.current, 1);
-    copyListItems.splice(dragOverItem.current, 0, dragItemContent);
+    const items = planData.mainThreeTodo.map(item => ({ ...item }));
+    const dragItemContent = items[dragRef.current];
+    items.splice(dragRef.current, 1);
+    items.splice(dragOverItem.current, 0, dragItemContent);
     dragRef.current = null;
     dragOverItem.current = null;
-    updatePlanField("mainThreeTodo", copyListItems);
+    updatePlanField("mainThreeTodo", items);
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {

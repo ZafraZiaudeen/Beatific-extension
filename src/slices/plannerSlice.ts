@@ -245,15 +245,15 @@ const plannerSlice = createSlice({
         ) => {
             const settingsToggles = action.payload;
             const updatedToggles: PlannerToggles = { ...state.plannerToggles };
-            
+
             (Object.keys(settingsToggles) as Array<keyof PlannerToggles>).forEach((key) => {
                 if (key in updatedToggles && settingsToggles[key]) {
                     updatedToggles[key] = { value: settingsToggles[key].value };
                 }
             });
-            
+
             state.plannerToggles = updatedToggles;
-        
+
         },
 
         setSelectedTheme: (state, action: PayloadAction<string>) => {
@@ -305,6 +305,12 @@ const plannerSlice = createSlice({
                 state.planData = action.payload.planner;
                 state.error = null;
                 state.lastSyncDate = new Date().toISOString();
+
+                // Sync with local storage so API layer has access to current data
+                const dateStr = action.payload.planner.date;
+                if (dateStr) {
+                    localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
+                }
             })
             .addCase(fetchTodayPlanner.rejected, (state, action) => {
                 state.loading = false;
@@ -321,6 +327,12 @@ const plannerSlice = createSlice({
                 state.planData = action.payload.planner;
                 state.error = null;
                 state.lastSyncDate = new Date().toISOString();
+
+                // Sync with local storage so API layer has access to current data
+                const dateStr = action.payload.planner.date;
+                if (dateStr) {
+                    localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
+                }
             })
             .addCase(fetchPlannerByDate.rejected, (state, action) => {
                 state.loading = false;
@@ -338,40 +350,49 @@ const plannerSlice = createSlice({
             })
             .addCase(savePlanner.fulfilled, (state, action) => {
                 state.saving = false;
-                state.planData = action.payload.planner;
+                // Don't overwrite planData - keep local state to prevent losing user changes
+                // Only update lastSyncDate to track successful sync
                 state.error = null;
                 state.lastSyncDate = new Date().toISOString();
+                
+                // Sync localStorage with the confirmed saved data
+                const dateStr = action.payload.planner.date;
+                if (dateStr) {
+                    localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+                }
             })
             .addCase(savePlanner.rejected, (state, action) => {
                 state.saving = false;
                 state.error = action.payload?.message || "Failed to save planner";
+                console.error("Failed to save planner to database:", action.payload);
             });
 
         builder
             .addCase(updatePlannerField.pending, (state) => {
                 state.saving = true;
             })
-            .addCase(updatePlannerField.fulfilled, (state, action) => {
+            .addCase(updatePlannerField.fulfilled, (state) => {
                 state.saving = false;
-                state.planData = action.payload.planner;
+                // Don't overwrite planData - keep local state to prevent losing user changes
                 state.lastSyncDate = new Date().toISOString();
             })
             .addCase(updatePlannerField.rejected, (state, action) => {
                 state.saving = false;
-                console.warn("Field update sync failed:", action.payload?.message);
+                console.error("Field update sync failed:", action.payload?.message);
             });
 
         builder
             .addCase(autoSavePlanner.pending, (state) => {
                 state.saving = true;
             })
-            .addCase(autoSavePlanner.fulfilled, (state, action) => {
+            .addCase(autoSavePlanner.fulfilled, (state) => {
                 state.saving = false;
-                state.planData = action.payload.planner;
+                // Don't overwrite planData - keep local state to prevent losing user changes
                 state.lastSyncDate = new Date().toISOString();
             })
-            .addCase(autoSavePlanner.rejected, (state) => {
+            .addCase(autoSavePlanner.rejected, (state, action) => {
                 state.saving = false;
+                console.error("Auto-save failed:", action.payload);
             });
     },
 });
