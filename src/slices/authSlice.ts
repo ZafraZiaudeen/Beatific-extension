@@ -3,7 +3,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { loginUser, registerUser, fetchUserProfile, logoutUser } from "@/actions/authAction";
 
-import type { AuthState, LoginResponse } from "../types";
+import type { AuthState, LoginResponse } from "@/api/types";
 
 const initialState: AuthState = {
   user: null,

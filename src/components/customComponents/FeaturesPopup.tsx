@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@/api/store";
+import type { RootState } from "@/api/store";
 import { updateFeaturesPopup } from "@/slices/uiSlice";
 
 import SettingsIcon from "@/assets/images/settingsIcon.svg?react";

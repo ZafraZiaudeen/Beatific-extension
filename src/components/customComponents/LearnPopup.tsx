@@ -1,6 +1,6 @@
 import React, { useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@/api/store";
+import type { RootState } from "@/api/store";
 import { updateLearnerPopup } from "@/slices/uiSlice";
 import QuestionMarkIcon from "@/assets/images/questionMarkIcon.svg?react";
 import TailIcon from "@/assets/images/tailIcon.svg?react";
@@ -63,7 +63,7 @@ const LearnPopup: React.FC<LearnPopupProps> = ({
         fixed w-[216px] bg-black p-4 flex flex-col justify-center items-center gap-4
         z-[9999] transition-all duration-300
         ${bottomArrowHead ? "rounded-tl-[10px] rounded-tr-none rounded-br-[10px] rounded-bl-[10px]" : "rounded-tl-[10px] rounded-tr-[10px] rounded-br-none rounded-bl-[10px]"}
-        ${isAnimatingOut ? "animate-scale-out-br opacity-0 scale-95" : "animate-scale-up-br"}
+        animate-scale-up-br"
       `}
       style={popupStyle}
     >

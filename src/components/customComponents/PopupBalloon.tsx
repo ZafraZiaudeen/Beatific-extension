@@ -65,7 +65,7 @@ const PopupBalloon: React.FC<PopupBalloonProps> = ({
     >
       <button
         className="absolute top-3 right-3 text-[10px] text-[#7c7c7c] hover:text-white transition-colors uppercase tracking-wider"
-        onClick={handleSkipButton()}
+        onClick={handleSkipButton}
       >
         Skip All
       </button>

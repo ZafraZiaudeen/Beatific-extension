@@ -20,7 +20,7 @@ const RegistrationStep3: React.FC<RegistrationStep3Props> = ({
   loading,
   handleConfirmCodeNext,
   handleResendCode,
-  showAlert,
+
   progressBadges,
   isSendingCode,
 }) => {

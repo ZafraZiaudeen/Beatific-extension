@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/api/store";
+import type { RootState } from "@/api/store";
 import { updateLabelPopup } from "@/slices/uiSlice";
 import TailIcon from "@/assets/images/tailIcon.svg?react";
 import LabelBgIcon from "@/assets/images/labelBgIcon.svg?react";

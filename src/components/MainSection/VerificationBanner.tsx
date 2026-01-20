@@ -3,7 +3,7 @@ import React from "react";
 interface VerificationBannerProps {
   handleResend: (e: React.MouseEvent) => void;
   resendAnimating: boolean;
-  resendText: React.RefObject<HTMLSpanElement>;
+  resendText: React.RefObject<HTMLSpanElement | null>;
 }
 
 const VerificationBanner: React.FC<VerificationBannerProps> = ({

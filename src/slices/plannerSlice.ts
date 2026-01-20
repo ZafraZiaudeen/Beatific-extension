@@ -36,7 +36,7 @@ const INITIAL_PLAN_DATA: PlannerData = {
   exercise: false,
   meditation: false,
   relaxation: false,
-  happyScale: "",
+  happyScale: 0,
   happyMoment: "",
   gratefulFor: "",
   dailyQuestion: {
@@ -191,9 +191,9 @@ const plannerSlice = createSlice({
       }>
     ) => {
       const { mealType, index, meal } = action.payload;
-      if (state.planData[mealType][index]) {
-        state.planData[mealType][index] = {
-          ...state.planData[mealType][index],
+      if ((state.planData[mealType] as PlannerMeal[])[index]) {
+        (state.planData[mealType] as PlannerMeal[])[index] = {
+          ...(state.planData[mealType] as PlannerMeal[])[index],
           ...meal,
         };
       }
@@ -202,15 +202,21 @@ const plannerSlice = createSlice({
     },
 
     addMealItem: (state, action: PayloadAction<"breakfast" | "lunch" | "dinner">) => {
-      state.planData[action.payload].push({ meal: "", calories: "" });
+      (state.planData[action.payload] as PlannerMeal[]).push({
+        meal: "",
+        calories: "",
+      });
     },
 
     removeMealItem: (
       state,
-      action: PayloadAction<{ mealType: "breakfast" | "lunch" | "dinner"; index: number }>
+      action: PayloadAction<{
+        mealType: "breakfast" | "lunch" | "dinner";
+        index: number;
+      }>
     ) => {
       const { mealType, index } = action.payload;
-      state.planData[mealType].splice(index, 1);
+      (state.planData[mealType] as PlannerMeal[]).splice(index, 1);
     },
 
     setWaterLevel: (state, action: PayloadAction<number>) => {
