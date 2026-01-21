@@ -17,7 +17,6 @@ const SettingsPasswordField: React.FC<SettingsPasswordFieldProps> = ({
   form,
   name,
   placeholder = "",
-  validate,
   dotColor = "#65d6ff",
   className = "",
 }) => {

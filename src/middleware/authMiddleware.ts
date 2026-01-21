@@ -8,7 +8,7 @@ export const authListenerMiddleware = createListenerMiddleware();
 
 authListenerMiddleware.startListening({
   matcher: isAnyOf(loginUser.fulfilled, registerUser.fulfilled, fetchUserProfile.fulfilled),
-  effect: (action, listenerApi) => {
+  effect: (_action, listenerApi) => {
     const state = listenerApi.getState() as RootState;
     const token = state.auth.token;
 
@@ -20,7 +20,7 @@ authListenerMiddleware.startListening({
 
 authListenerMiddleware.startListening({
   matcher: isAnyOf(logoutUser.fulfilled, logoutUser.rejected),
-  effect: (action, listenerApi) => {
+  effect: (_action, listenerApi) => {
     setAuthToken(null);
     try {
       listenerApi.dispatch(closeAllPanels());

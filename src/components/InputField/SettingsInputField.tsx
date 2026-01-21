@@ -17,7 +17,6 @@ const SettingsInputField: React.FC<SettingsInputFieldProps> = ({
   name,
   type = "text",
   placeholder = "",
-  validate,
   disabled = false,
   dotColor = "#ffd93b",
   className = "",
