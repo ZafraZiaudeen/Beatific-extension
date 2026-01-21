@@ -1,111 +1,101 @@
 import GamificationApi, {
   type GamificationData,
   type GamificationResponse,
+  type UpdatePointsRequest,
 } from "../api/gamificationApi";
+import { calculateLevel } from "../utils/calculateLevel";
 
-class GamificationService {
-  private static readonly MAX_POINTS_PER_DAY = 30;
+export const getDefaultGamificationData = (): GamificationData => {
+  return {
+    points: 0,
+    level: 1,
+    streak: 0,
+    lastActivityDate: null,
+    dailyProgress: {
+      plannerFieldsFilled: 0,
+      dailyQuestionAnswered: false,
+    },
+  };
+};
 
-  static getDefaultGamificationData(): GamificationData {
-    return {
-      points: 0,
-      level: 1,
-      streak: 0,
-      lastActivityDate: null,
+const processPointUpdate = async (
+  pointsToAdd: number,
+  updateStateFn: (data: GamificationData) => GamificationData,
+  source: UpdatePointsRequest["source"]
+): Promise<GamificationResponse> => {
+  const today = new Date().toISOString().split("T")[0] as string;
+  let currentData = GamificationApi.getLocalData(today) || getDefaultGamificationData();
+
+  if (pointsToAdd > 0) {
+    currentData = updateStateFn(currentData);
+    currentData.points += pointsToAdd;
+    currentData.lastActivityDate = today;
+    currentData.level = calculateLevel(currentData.points);
+
+    GamificationApi.saveLocalData(today, currentData);
+    window.dispatchEvent(new CustomEvent("togglesSaved"));
+  }
+
+  try {
+    return await GamificationApi.updatePoints({
+      points: pointsToAdd,
+      source,
+      date: today,
+    });
+  } catch {
+    return { gamification: currentData, message: "Saved locally (offline)" };
+  }
+};
+
+export const addPlannerPoints = async (hasValue: boolean): Promise<GamificationResponse> => {
+  const pointsToAdd = hasValue ? 1 : 0;
+
+  return processPointUpdate(
+    pointsToAdd,
+    (data) => ({
+      ...data,
       dailyProgress: {
-        plannerFieldsFilled: 0,
-        dailyQuestionAnswered: false,
+        ...data.dailyProgress,
+        plannerFieldsFilled: data.dailyProgress.plannerFieldsFilled + 1,
       },
-    };
-  }
+    }),
+    "planner"
+  );
+};
 
-  static calculateLevel(points: number): number {
-    const progress = (points / this.MAX_POINTS_PER_DAY) * 100;
+export const addDailyQuestionPoints = async (answer: string): Promise<GamificationResponse> => {
+  const today = new Date().toISOString().split("T")[0] as string;
+  const currentData = GamificationApi.getLocalData(today) || getDefaultGamificationData();
 
-    if (progress >= 83) return 6;
-    if (progress >= 66.4) return 5;
-    if (progress >= 49.8) return 4;
-    if (progress >= 33.2) return 3;
-    if (progress >= 16.6) return 2;
-    return 1;
-  }
+  const shouldAwardPoints =
+    answer.trim().length > 0 && !currentData.dailyProgress.dailyQuestionAnswered;
+  const pointsToAdd = shouldAwardPoints ? 3 : 0;
 
-  static async addPlannerPoints(hasValue: boolean): Promise<GamificationResponse> {
-    const today = new Date().toISOString().split("T")[0] as string;
-    let currentData = GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
+  return processPointUpdate(
+    pointsToAdd,
+    (data) => ({
+      ...data,
+      dailyProgress: {
+        ...data.dailyProgress,
+        dailyQuestionAnswered: true,
+      },
+    }),
+    "dailyQuestion"
+  );
+};
 
-    const pointsToAdd = hasValue ? 1 : 0;
+export const resetDailyProgress = async (): Promise<GamificationResponse> => {
+  const today = new Date().toISOString().split("T")[0] as string;
+  const defaultData = getDefaultGamificationData();
+  GamificationApi.saveLocalData(today, defaultData);
+  return { gamification: defaultData, message: "Daily progress reset" };
+};
 
-    if (pointsToAdd > 0) {
-      currentData = {
-        ...currentData,
-        points: currentData.points + pointsToAdd,
-        lastActivityDate: today,
-        dailyProgress: {
-          ...currentData.dailyProgress,
-          plannerFieldsFilled: currentData.dailyProgress.plannerFieldsFilled + 1,
-        },
-      };
-
-      currentData.level = this.calculateLevel(currentData.points);
-      GamificationApi.saveLocalData(today, currentData);
-      window.dispatchEvent(new CustomEvent("togglesSaved"));
-    }
-
-    try {
-      return await GamificationApi.updatePoints({
-        points: pointsToAdd,
-        source: "planner",
-        date: today,
-      });
-    } catch (error) {
-      console.warn("Failed to sync planner points to API, saved locally:", error);
-      return { gamification: currentData, message: "Saved locally (offline)" };
-    }
-  }
-
-  static async addDailyQuestionPoints(answer: string): Promise<GamificationResponse> {
-    const today = new Date().toISOString().split("T")[0] as string;
-    let currentData = GamificationApi.getLocalData(today) || this.getDefaultGamificationData();
-
-    const shouldAwardPoints =
-      answer.trim().length > 0 && !currentData.dailyProgress.dailyQuestionAnswered;
-    const pointsToAdd = shouldAwardPoints ? 3 : 0;
-
-    if (pointsToAdd > 0) {
-      currentData = {
-        ...currentData,
-        points: currentData.points + pointsToAdd,
-        lastActivityDate: today,
-        dailyProgress: {
-          ...currentData.dailyProgress,
-          dailyQuestionAnswered: true,
-        },
-      };
-
-      currentData.level = this.calculateLevel(currentData.points);
-      GamificationApi.saveLocalData(today, currentData);
-      window.dispatchEvent(new CustomEvent("togglesSaved"));
-    }
-
-    try {
-      return await GamificationApi.updatePoints({
-        points: pointsToAdd,
-        source: "dailyQuestion",
-        date: today,
-      });
-    } catch (error) {
-      console.warn("Failed to sync daily question points to API, saved locally:", error);
-      return { gamification: currentData, message: "Saved locally (offline)" };
-    }
-  }
-
-  static async resetDailyProgress(): Promise<GamificationResponse> {
-    const today = new Date().toISOString().split("T")[0] as string;
-    const defaultData = this.getDefaultGamificationData();
-    GamificationApi.saveLocalData(today, defaultData);
-    return { gamification: defaultData, message: "Daily progress reset" };
-  }
-}
+const GamificationService = {
+  getDefaultGamificationData,
+  addPlannerPoints,
+  addDailyQuestionPoints,
+  resetDailyProgress,
+};
 
 export default GamificationService;
