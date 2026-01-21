@@ -13,7 +13,7 @@ export interface BibleVerse {
   bibleBook: string;
   chapter: number;
   verse: number;
-  reference?: string; // Optional, in case we want to support legacy/virtual
+  reference?: string;
   date: string;
 }
 

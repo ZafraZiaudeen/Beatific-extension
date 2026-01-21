@@ -30,15 +30,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     checkAuth();
   }, [dispatch, user]);
 
-  if (isChecking || loading) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-black/50">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isChecking) {
     return <Navigate to="/sign-in" replace />;
   }
 

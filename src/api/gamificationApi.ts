@@ -89,18 +89,31 @@ const GamificationApi = {
   updatePoints: async (request: UpdatePointsRequest): Promise<GamificationResponse> => {
     const localData = GamificationApi.getLocalData(request.date) || getDefaultGamificationData();
 
+    const newPoints = Math.max(0, localData.points + request.points);
+
+    let newPlannerFieldsFilled = localData.dailyProgress.plannerFieldsFilled;
+    if (request.source === "planner") {
+      if (request.points > 0) {
+        newPlannerFieldsFilled += 1;
+      } else if (request.points < 0) {
+        newPlannerFieldsFilled = Math.max(0, newPlannerFieldsFilled - 1);
+      }
+    }
+
+    let dailyQuestionAnswered = localData.dailyProgress.dailyQuestionAnswered;
+    if (request.source === "dailyQuestion") {
+      dailyQuestionAnswered =
+        request.points > 0 ? true : request.points < 0 ? false : dailyQuestionAnswered;
+    }
+
     const updatedData: GamificationData = {
       ...localData,
-      points: localData.points + request.points,
+      points: newPoints,
       lastActivityDate: request.date,
       dailyProgress: {
         ...localData.dailyProgress,
-        plannerFieldsFilled:
-          request.source === "planner"
-            ? localData.dailyProgress.plannerFieldsFilled + 1
-            : localData.dailyProgress.plannerFieldsFilled,
-        dailyQuestionAnswered:
-          request.source === "dailyQuestion" ? true : localData.dailyProgress.dailyQuestionAnswered,
+        plannerFieldsFilled: newPlannerFieldsFilled,
+        dailyQuestionAnswered: dailyQuestionAnswered,
       },
     };
 

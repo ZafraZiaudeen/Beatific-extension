@@ -58,6 +58,7 @@ export default function MainThreeTodoUI({
 
   const handleMainThreeTodoDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
+    e.stopPropagation();
     if (planData.mainThreeTodo.length > 1) {
       const list = planData.mainThreeTodo.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("mainThreeTodo", list);
@@ -69,6 +70,7 @@ export default function MainThreeTodoUI({
 
   const handleMainThreeTodoAdd = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     const list = [
       ...planData.mainThreeTodo.map((item) => ({ ...item })),
       { _id: Date.now().toString(), text: "", checked: false },

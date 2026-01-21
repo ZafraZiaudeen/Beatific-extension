@@ -15,22 +15,13 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
 
   useEffect(() => {
     const todayStr = new Date().toISOString().split("T")[0];
-    console.log("Quotes Debug: Mounting", {
-      quoteOrBible,
-      todayStr,
-      quote,
-      bibleVerse,
-      lastFetchDate,
-    });
 
     if (quoteOrBible === "quote") {
       if (!quote || lastFetchDate !== todayStr) {
-        console.log("Quotes Debug: Fetching Quote for", todayStr);
         dispatch(fetchQuote(todayStr));
       }
     } else {
       if (!bibleVerse || lastFetchDate !== todayStr) {
-        console.log("Quotes Debug: Fetching Bible Verse for", todayStr);
         dispatch(fetchBibleVerse(todayStr));
       }
     }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useAlert } from "@/contexts/AlertContext";
 import ToggleSwitch from "./ToggleSwitch";
 import { coverColors, monthNames } from "@/constants";
 import { springs } from "@/constants/springs";
@@ -6,7 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { setFieldValue, resetForm } from "@/slices/formSlice";
 import { logoutUser } from "@/actions/authAction";
 import { updateUserProfile, updateUserPassword } from "@/actions/settingsAction";
-import { validatePassword, validateSettingEmail } from "@/utils/formValidation";
+import { validateSettingPassword, validateSettingEmail } from "@/utils/formValidation";
 import SettingsInputField from "@/components/InputField/SettingsInputField";
 import SettingsPasswordField from "@/components/InputField/SettingsPasswordField";
 import {
@@ -45,6 +46,7 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settingsBtnRef }) => {
   const dispatch = useAppDispatch();
+  const { showAlert } = useAlert();
   const { loading: authLoading } = useAppSelector((state) => state.auth);
 
   const user = useAppSelector((state) => state.auth.user);
@@ -199,14 +201,14 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
     try {
       if (newPasswordValue) {
         if (!currentPasswordValue) {
-          alert("Current password is required to set a new password");
+          showAlert("Current password is required to set a new password", true, true);
           setSaving(false);
           return;
         }
 
-        const passwordError = validatePassword(newPasswordValue);
+        const passwordError = validateSettingPassword(newPasswordValue);
         if (passwordError) {
-          alert(passwordError);
+          showAlert(passwordError, true, true);
           setSaving(false);
           return;
         }
@@ -219,7 +221,13 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
         );
 
         if (updateUserPassword.rejected.match(resultAction)) {
-          alert(resultAction.payload?.message || "Failed to update password");
+          const apiMsg = resultAction.payload?.message || "Failed to update password";
+          if (resultAction.payload?.status === 401 || /correct current password/i.test(apiMsg)) {
+            showAlert("Oops! Mind typing in the right current password for us? 😊", true, true);
+          } else {
+            showAlert(apiMsg, true, true);
+          }
+
           setSaving(false);
           return;
         }
@@ -243,17 +251,17 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
           const resultAction = await dispatch(updateUserProfile(profileData));
 
           if (updateUserProfile.rejected.match(resultAction)) {
-            alert(resultAction.payload?.message || "Failed to update profile");
+            showAlert(resultAction.payload?.message || "Failed to update profile", true, true);
             setSaving(false);
             return;
           }
         }
       }
 
-      alert("Settings saved successfully! 🎉");
+      showAlert("Settings saved successfully! 🎉", false, false);
     } catch (error) {
       console.error("Save error:", error);
-      alert("An error occurred while saving settings");
+      showAlert("An error occurred while saving settings", true, true);
     } finally {
       setSaving(false);
     }
@@ -669,6 +677,7 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
                         type="email"
                         validate={validateSettingEmail}
                         dotColor="#e765ff"
+                        disabled={true}
                       />
 
                       <div className="w-full flex items-center py-1 px-[30px] text-xs">
@@ -728,7 +737,7 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
                         form="settings"
                         name="newPassword"
                         placeholder="New Password"
-                        validate={validatePassword}
+                        validate={validateSettingPassword}
                         dotColor="#65d6ff"
                       />
 
@@ -736,7 +745,7 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
                         form="settings"
                         name="currentPassword"
                         placeholder="Current Password"
-                        validate={validatePassword}
+                        validate={validateSettingPassword}
                         dotColor="#65d6ff"
                       />
 

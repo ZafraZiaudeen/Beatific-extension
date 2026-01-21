@@ -51,7 +51,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     const reduxTheme = useAppSelector((state) => state.planner.selectedTheme);
     const isToday = useAppSelector((state) => state.planner.isToday);
     const currentDate = useAppSelector((state) => state.planner.currentDate);
-    // Get UI state from Redux
     const visible = useAppSelector((state) => state.ui.planner.visible);
     const animation = useAppSelector((state) => state.ui.planner.animation);
     const plannerCover = useAppSelector((state) => state.settings.plannerCover);
@@ -103,13 +102,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
       Dec: 31,
     };
 
-    // Initialize planner on mount
     useEffect(() => {
       dispatch(initializePlanner());
       dispatch(fetchTodayPlanner());
     }, [dispatch]);
 
-    // Track window height for spirals
     useEffect(() => {
       const handleResize = () => {
         setWinHeight(window.innerHeight);
@@ -142,9 +139,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
 
     const [mobileCalendarOpen, setMobileCalendarOpen] = useState(false);
 
-    // Debounce timer ref for saving to database
     const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    // Accumulate pending changes to save all at once
     const pendingChangesRef = useRef<Record<string, unknown>>({});
 
     const handleMobileCalendarButton = (e: React.MouseEvent) => {
@@ -153,20 +148,17 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
       setMobileCalendarOpen(!mobileCalendarOpen);
     };
 
-    // Debounced save function - waits 500ms after last change before saving to database
     const debouncedSave = useCallback(
       (dateStr: string, field: string, value: unknown) => {
-        // Accumulate changes
         pendingChangesRef.current = { ...pendingChangesRef.current, [field]: value };
 
         if (saveTimerRef.current) {
           clearTimeout(saveTimerRef.current);
         }
         saveTimerRef.current = setTimeout(() => {
-          // Save all accumulated changes at once
           const changesData = pendingChangesRef.current;
           if (Object.keys(changesData).length > 0) {
-            pendingChangesRef.current = {}; // Reset pending changes
+            pendingChangesRef.current = {};
             dispatch(savePlanner({ date: dateStr, planData: changesData }));
           }
         }, 500);
@@ -174,7 +166,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
       [dispatch]
     );
 
-    // Flush pending changes immediately (for unmount or date change)
     const flushPendingChanges = useCallback(() => {
       if (saveTimerRef.current) {
         clearTimeout(saveTimerRef.current);
@@ -183,12 +174,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
       const changesData = pendingChangesRef.current;
       if (Object.keys(changesData).length > 0) {
         const dateStr = planData.date;
-        pendingChangesRef.current = {}; // Reset pending changes
+        pendingChangesRef.current = {};
         dispatch(savePlanner({ date: dateStr, planData: changesData }));
       }
     }, [dispatch, planData.date]);
 
-    // Cleanup debounce timer and flush changes on unmount
     useEffect(() => {
       return () => {
         flushPendingChanges();
@@ -196,11 +186,10 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     }, [flushPendingChanges]);
 
     const updatePlanField = (field: string, value: unknown) => {
-      // Immediately update local Redux state (for responsive UI)
       dispatch(updatePlanDataField({ field: field as keyof typeof planData, value }));
-      // Debounce the API save to prevent excessive requests
       const dateStr = planData.date;
       debouncedSave(dateStr, field, value);
+      window.dispatchEvent(new CustomEvent("togglesSaved"));
     };
 
     const handleMainFireworks = () => {
@@ -218,7 +207,6 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     };
 
     const handleDateChange = (day: number, month: string, year: number) => {
-      // Flush any pending changes for the current date before switching
       flushPendingChanges();
 
       setFetchingPlanner(true);
@@ -542,17 +530,38 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
               currentDay={currentDay}
               setCurrentDay={(day: number) => {
                 setCurrentDay(day);
-                if (!isToday) handleDateChange(day, currentMonth, currentYear);
+                const monthIndex = Array.from(monthNames).indexOf(
+                  currentMonth as (typeof monthNames)[number]
+                );
+                const newDateStr = `${currentYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const currentPlanDate = planData.date?.split("T")[0];
+                if (newDateStr !== currentPlanDate) {
+                  handleDateChange(day, currentMonth, currentYear);
+                }
               }}
               currentMonth={currentMonth}
               setCurrentMonth={(month: string) => {
                 setCurrentMonth(month);
-                if (!isToday) handleDateChange(currentDay, month, currentYear);
+                const monthIndex = Array.from(monthNames).indexOf(
+                  month as (typeof monthNames)[number]
+                );
+                const newDateStr = `${currentYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(currentDay).padStart(2, "0")}`;
+                const currentPlanDate = planData.date?.split("T")[0];
+                if (newDateStr !== currentPlanDate) {
+                  handleDateChange(currentDay, month, currentYear);
+                }
               }}
               currentYear={currentYear}
               setCurrentYear={(year: number) => {
                 setCurrentYear(year);
-                if (!isToday) handleDateChange(currentDay, currentMonth, year);
+                const monthIndex = Array.from(monthNames).indexOf(
+                  currentMonth as (typeof monthNames)[number]
+                );
+                const newDateStr = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(currentDay).padStart(2, "0")}`;
+                const currentPlanDate = planData.date?.split("T")[0];
+                if (newDateStr !== currentPlanDate) {
+                  handleDateChange(currentDay, currentMonth, year);
+                }
               }}
               monthNames={monthNames}
               years={years}

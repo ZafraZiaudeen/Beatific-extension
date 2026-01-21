@@ -9,13 +9,25 @@ import { getPersistedUserEmail } from "@/utils/persistedAuth";
 
 const SettingsApi = {
   updateProfile: async (credentials: UpdateProfileCredentials): Promise<UpdateProfileResponse> => {
+    const email = getPersistedUserEmail() || "";
     const url = "/users/me";
     const method = "PUT";
 
-    const response = await Api.request<{ _id: string; name: string; email: string }>({
+    let dob: string | undefined;
+    if (credentials.dateOfBirth) {
+      const { day, month, year } = credentials.dateOfBirth;
+      const monthNum = isNaN(Number(month)) ? getMonthNumber(month) : Number(month);
+      dob = `${year}-${String(monthNum).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    const response = await Api.request<{ _id: string; name: string; email: string; dob?: string }>({
       url,
       method,
-      data: credentials,
+      data: {
+        email,
+        name: credentials.name || "",
+        dob,
+      },
     });
 
     return {
@@ -32,23 +44,34 @@ const SettingsApi = {
   updatePassword: async (
     credentials: UpdatePasswordCredentials
   ): Promise<UpdatePasswordResponse> => {
-    // Backend uses PUT /users for password changes
     const email = getPersistedUserEmail() || "";
-
-    const url = "/users";
+    const url = "/users/me";
     const method = "PUT";
 
-    await Api.request({
-      url,
-      method,
-      data: {
-        email,
-        name: "",
-        password: credentials.newPassword,
-      },
-    });
+    try {
+      await Api.request({
+        url,
+        method,
+        data: {
+          email,
+          name: "",
+          password: credentials.currentPassword,
+          newPassword: credentials.newPassword,
+        },
+      });
 
-    return { message: "Password updated successfully" };
+      return { message: "Password updated successfully" };
+    } catch (error: unknown) {
+      const apiError = error as { message?: string; status?: number };
+
+      if (apiError.status === 401) {
+        throw {
+          message: apiError.message || "Please enter the correct current password",
+          status: 401,
+        };
+      }
+      throw error;
+    }
   },
 
   fetchSettings: async (): Promise<Record<string, unknown>> => {
@@ -58,5 +81,23 @@ const SettingsApi = {
     return Api.request({ url, method, publicApi: true });
   },
 };
+
+function getMonthNumber(monthName: string): number {
+  const months: Record<string, number> = {
+    January: 1,
+    February: 2,
+    March: 3,
+    April: 4,
+    May: 5,
+    June: 6,
+    July: 7,
+    August: 8,
+    September: 9,
+    October: 10,
+    November: 11,
+    December: 12,
+  };
+  return months[monthName] || 1;
+}
 
 export default SettingsApi;

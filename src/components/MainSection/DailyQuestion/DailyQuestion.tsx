@@ -5,7 +5,7 @@ import QuestionLabel from "@/components/DailyQuestion/QuestionLabel";
 import AnswerInput from "@/components/DailyQuestion/AnswerInput";
 
 const DailyQuestion: React.FC = () => {
-  const { question, answer, fadedOut, isFocused, userName, updateAnswer, setFocus } =
+  const { question, answer, fadedOut, isFocused, loading, userName, updateAnswer, setFocus } =
     useDailyQuestion();
 
   return (
@@ -17,7 +17,7 @@ const DailyQuestion: React.FC = () => {
         <Greeting userName={userName} />
 
         <form className="flex flex-col items-center mt-[21.5px] gap-[46.5px] max-md:gap-[24px] max-md:mt-[16px] w-full">
-          <QuestionLabel question={question} />
+          <QuestionLabel question={question} loading={loading} />
 
           <AnswerInput
             answer={answer}

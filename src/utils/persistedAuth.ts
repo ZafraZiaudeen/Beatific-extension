@@ -62,3 +62,25 @@ export const getPersistedUserEmail = (): string | null => {
 export const clearPersistedAuth = (): void => {
   localStorage.removeItem("persist:auth");
 };
+
+export const setPersistedToken = (token: string): void => {
+  try {
+    const persistedAuth = localStorage.getItem("persist:auth");
+    if (persistedAuth) {
+      const authState = JSON.parse(persistedAuth);
+      authState.token = JSON.stringify(token);
+      localStorage.setItem("persist:auth", JSON.stringify(authState));
+    } else {
+      const newAuthState = {
+        user: JSON.stringify(null),
+        token: JSON.stringify(token),
+        isAuthenticated: JSON.stringify(true),
+        loading: JSON.stringify(false),
+        error: JSON.stringify(null),
+      };
+      localStorage.setItem("persist:auth", JSON.stringify(newAuthState));
+    }
+  } catch (error) {
+    console.error("Failed to set persisted token:", error);
+  }
+};

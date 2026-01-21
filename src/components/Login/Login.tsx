@@ -36,7 +36,11 @@ const Login: React.FC = () => {
 
     const emailError = validateEmail(emailValue);
     if (emailError) {
-      showAlert(emailError, true, true);
+      showAlert(
+        "Oops! Email misfire!😅 Please double-check and try once more for a valid email. 📧🔁",
+        true,
+        true
+      );
       return;
     }
 
@@ -47,7 +51,7 @@ const Login: React.FC = () => {
 
     const passwordError = validatePassword(passwordValue);
     if (passwordError) {
-      showAlert(passwordError, true, true);
+      showAlert("Uh-oh! Looks like the email or password is off. Give it another try!", true, true);
       return;
     }
 
@@ -59,24 +63,17 @@ const Login: React.FC = () => {
       );
 
       if (loginUser.fulfilled.match(resultAction)) {
-        showAlert(
-          `Login successful! Welcome back, ${resultAction.payload.user.email} 🎉`,
-          false,
-          false
-        );
-        console.log("Login successful:", resultAction.payload);
-
         dispatch(resetForm("login"));
-
         navigate("/");
       } else if (loginUser.rejected.match(resultAction)) {
-        const errorMessage = resultAction.payload?.message || "Login failed. Please try again.";
-        showAlert(errorMessage, true, true);
-        console.error("Login failed:", resultAction.payload);
+        showAlert(
+          "Uh-oh! Looks like the email or password is off. Give it another try!",
+          true,
+          true
+        );
       }
     } catch (err) {
       showAlert("An unexpected error occurred. Please try again.", true, true);
-      console.error("Login error:", err);
     }
   };
 
