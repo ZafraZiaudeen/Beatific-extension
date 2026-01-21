@@ -1,31 +1,26 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import ContentService from "../services/contentService";
-import type { Quote, BibleVerse } from "../api/contentApi";
-import type { ApiError } from "@/api/types";
-import { serializeError } from "@/utils/errorSerializer";
+import ContentApi, { type Quote, type BibleVerse } from "../api/contentApi";
 
-export const fetchQuote = createAsyncThunk<
-  Quote | null,
-  string | undefined,
-  { rejectValue: ApiError }
->("content/fetchQuote", async (date, { rejectWithValue }) => {
-  try {
-    const data = await ContentService.fetchQuote(date);
-    return data;
-  } catch (error) {
-    return rejectWithValue(serializeError(error));
+export const fetchQuote = createAsyncThunk<Quote | null, string | undefined>(
+  "content/fetchQuote",
+  async (date, { rejectWithValue }) => {
+    try {
+      const response = await ContentApi.fetchQuote(date);
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data || "Failed to fetch quote");
+    }
   }
-});
+);
 
-export const fetchBibleVerse = createAsyncThunk<
-  BibleVerse | null,
-  string | undefined,
-  { rejectValue: ApiError }
->("content/fetchBibleVerse", async (date, { rejectWithValue }) => {
-  try {
-    const data = await ContentService.fetchBibleVerse(date);
-    return data;
-  } catch (error) {
-    return rejectWithValue(serializeError(error));
+export const fetchBibleVerse = createAsyncThunk<BibleVerse | null, string | undefined>(
+  "content/fetchBibleVerse",
+  async (date, { rejectWithValue }) => {
+    try {
+      const response = await ContentApi.fetchBibleVerse(date);
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data || "Failed to fetch bible verse");
+    }
   }
-});
+);
