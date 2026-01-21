@@ -174,14 +174,32 @@
   }
 
   @keyframes opacity-anim {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
   }
 
   @keyframes shake {
-    0%, 100% { transform: rotate(0deg); }
-    10%, 30%, 50%, 70%, 90% { transform: rotate(-3deg); }
-    20%, 40%, 60%, 80% { transform: rotate(3deg); }
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+      transform: rotate(-3deg);
+    }
+    20%,
+    40%,
+    60%,
+    80% {
+      transform: rotate(3deg);
+    }
   }
 
   .animate-scale-in-br {
@@ -218,7 +236,9 @@
   /* Gradient border for focus states */
   .gradient-border-focus {
     background: linear-gradient(to right, var(--myColor1), var(--myColor2));
-    transition: --myColor1 0.2s, --myColor2 0.2s;
+    transition:
+      --myColor1 0.2s,
+      --myColor2 0.2s;
   }
 
   .gradient-border-focus:focus-within {

@@ -1,60 +1,60 @@
 import { useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import {
-    setThunderVolume,
-    setRainVolume,
-    setBirdsVolume,
-    setForestVolume,
-    setMasterVolume,
-    initializeVolumes,
-    muteAll,
-    volumeUpAll,
+  setThunderVolume,
+  setRainVolume,
+  setBirdsVolume,
+  setForestVolume,
+  setMasterVolume,
+  initializeVolumes,
+  muteAll,
+  volumeUpAll,
 } from "@/slices/relaxSoundsSlice";
 import { SOUND_TYPES } from "@/constants/relaxSoundsConstants";
 import type { SoundType } from "@/constants/relaxSoundsConstants";
 
 export const useRelaxSounds = () => {
-    const dispatch = useAppDispatch();
-    const { volumes } = useAppSelector((state) => state.relaxSounds);
+  const dispatch = useAppDispatch();
+  const { volumes } = useAppSelector((state) => state.relaxSounds);
 
-    useEffect(() => {
-        dispatch(initializeVolumes());
-    }, [dispatch]);
+  useEffect(() => {
+    dispatch(initializeVolumes());
+  }, [dispatch]);
 
-    const adjustVolume = (type: SoundType, volume: number) => {
-        switch (type) {
-            case SOUND_TYPES.THUNDER:
-                dispatch(setThunderVolume(volume));
-                break;
-            case SOUND_TYPES.RAIN:
-                dispatch(setRainVolume(volume));
-                break;
-            case SOUND_TYPES.BIRDS:
-                dispatch(setBirdsVolume(volume));
-                break;
-            case SOUND_TYPES.TREES:
-                dispatch(setForestVolume(volume));
-                break;
-            case SOUND_TYPES.ALL:
-                dispatch(setMasterVolume(volume));
-                break;
-            default:
-                break;
-        }
-    };
+  const adjustVolume = (type: SoundType, volume: number) => {
+    switch (type) {
+      case SOUND_TYPES.THUNDER:
+        dispatch(setThunderVolume(volume));
+        break;
+      case SOUND_TYPES.RAIN:
+        dispatch(setRainVolume(volume));
+        break;
+      case SOUND_TYPES.BIRDS:
+        dispatch(setBirdsVolume(volume));
+        break;
+      case SOUND_TYPES.TREES:
+        dispatch(setForestVolume(volume));
+        break;
+      case SOUND_TYPES.ALL:
+        dispatch(setMasterVolume(volume));
+        break;
+      default:
+        break;
+    }
+  };
 
-    const handleMuteAll = () => {
-        dispatch(muteAll());
-    };
+  const handleMuteAll = () => {
+    dispatch(muteAll());
+  };
 
-    const handleVolumeUpAll = () => {
-        dispatch(volumeUpAll());
-    };
+  const handleVolumeUpAll = () => {
+    dispatch(volumeUpAll());
+  };
 
-    return {
-        volumes,
-        adjustVolume,
-        handleMuteAll,
-        handleVolumeUpAll,
-    };
+  return {
+    volumes,
+    adjustVolume,
+    handleMuteAll,
+    handleVolumeUpAll,
+  };
 };

@@ -16,7 +16,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   useEffect(() => {
     const checkAuth = async () => {
       const token = getPersistedToken();
-      
+
       if (token && !user) {
         try {
           await dispatch(fetchUserProfile()).unwrap();

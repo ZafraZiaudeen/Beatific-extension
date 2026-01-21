@@ -1,0 +1,56 @@
+name: Release Staging
+
+on:
+  push:
+    branches:
+      - stag
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Config Git User
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump Version (Smart Patch)
+        run: node scripts/bump-version.js smart-patch
+
+      - name: Commit Version Bump
+        run: |
+          git add package.json
+          git commit -m "chore: bump version [skip ci]"
+          git push
+
+      - name: Build Extension (Production)
+        run: yarn build:prod
+
+      - name: Zip Artifact
+        run: node scripts/zip-dist.js
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Release v${{ env.VERSION }}
+          files: beatific-extension-v*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

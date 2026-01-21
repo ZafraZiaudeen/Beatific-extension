@@ -41,9 +41,15 @@ export default function ExcersiceUI({
   const meditationValue = planData.meditation || false;
   const relaxationValue = planData.relaxation || false;
 
-  const [exerciseAnim, setExerciseAnim] = useState(exercise ? "animate-scale-up-center" : "animate-scale-out-center");
-  const [meditationAnim, setMeditationAnim] = useState(meditation ? "animate-scale-up-center" : "animate-scale-out-center");
-  const [relaxationAnim, setRelaxationAnim] = useState(relaxation ? "animate-scale-up-center" : "animate-scale-out-center");
+  const [exerciseAnim, setExerciseAnim] = useState(
+    exercise ? "animate-scale-up-center" : "animate-scale-out-center"
+  );
+  const [meditationAnim, setMeditationAnim] = useState(
+    meditation ? "animate-scale-up-center" : "animate-scale-out-center"
+  );
+  const [relaxationAnim, setRelaxationAnim] = useState(
+    relaxation ? "animate-scale-up-center" : "animate-scale-out-center"
+  );
 
   const handleExerciseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updatePlanField("exercise", e.target.checked);
@@ -66,7 +72,7 @@ export default function ExcersiceUI({
   useEffect(() => {
     if (!parentElem.current) return;
     const elems = Array.from(parentElem.current.children) as HTMLElement[];
-    const visibleElems = elems.filter(e => e.getAttribute('data-valid') === 'true');
+    const visibleElems = elems.filter((e) => e.getAttribute("data-valid") === "true");
     if (visibleElems.length === 1) {
       visibleElems[0].style.justifyContent = "flex-start";
     } else if (visibleElems.length === 2) {
@@ -109,20 +115,14 @@ export default function ExcersiceUI({
             />
             <span
               className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
-    ${exerciseValue
-                  ? 'border-none bg-transparent'
-                  : 'border-2 border-[#2a3a50] bg-white'
-                }`}
+    ${exerciseValue ? "border-none bg-transparent" : "border-2 border-[#2a3a50] bg-white"}`}
             >
-              {exerciseValue && (
-                <img
-                  src={checkMark}
-                  alt="checkmark"
-                  className="w-5 h-5"
-                />
-              )}
+              {exerciseValue && <img src={checkMark} alt="checkmark" className="w-5 h-5" />}
             </span>
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span
+              className="tracking-[1px]"
+              style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}
+            >
               EXERCISE
               {exerciseHovered}
             </span>
@@ -131,7 +131,10 @@ export default function ExcersiceUI({
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>EXERCISE</div>
-                <div style={{ fontSize: "12px" }}>Track your physical activity! Mark this when you complete your workout or exercise routine.</div>
+                <div style={{ fontSize: "12px" }}>
+                  Track your physical activity! Mark this when you complete your workout or exercise
+                  routine.
+                </div>
               </div>
             }
             open={exerciseInfoOpen}
@@ -140,22 +143,22 @@ export default function ExcersiceUI({
             arrow
             PopperProps={{
               sx: {
-                '& .MuiTooltip-tooltip': {
-                  backgroundColor: '#000',
-                  color: '#fff',
-                  fontSize: '11px',
-                  maxWidth: '250px',
-                  borderRadius: '4px',
+                "& .MuiTooltip-tooltip": {
+                  backgroundColor: "#000",
+                  color: "#fff",
+                  fontSize: "11px",
+                  maxWidth: "250px",
+                  borderRadius: "4px",
                   padding: 0,
                 },
-                '& .MuiTooltip-arrow': {
-                  color: '#000',
+                "& .MuiTooltip-arrow": {
+                  color: "#000",
                 },
               },
             }}
           >
             <button
-              className={`question-icon-btn max-md:hidden ${exerciseInfoOpen ? 'active-icon' : ''}`}
+              className={`question-icon-btn max-md:hidden ${exerciseInfoOpen ? "active-icon" : ""}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();
@@ -184,20 +187,14 @@ export default function ExcersiceUI({
             />
             <span
               className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
-    ${meditationValue
-                  ? 'border-none bg-transparent'
-                  : 'border-2 border-[#2a3a50] bg-white'
-                }`}
+    ${meditationValue ? "border-none bg-transparent" : "border-2 border-[#2a3a50] bg-white"}`}
             >
-              {meditationValue && (
-                <img
-                  src={checkMark}
-                  alt="checkmark"
-                  className="w-5 h-5"
-                />
-              )}
+              {meditationValue && <img src={checkMark} alt="checkmark" className="w-5 h-5" />}
             </span>
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span
+              className="tracking-[1px]"
+              style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}
+            >
               MEDITATION
               {meditationHovered}
             </span>
@@ -206,7 +203,9 @@ export default function ExcersiceUI({
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>MEDITATION</div>
-                <div style={{ fontSize: "12px" }}>Practice mindfulness! Check this off when you complete your meditation session.</div>
+                <div style={{ fontSize: "12px" }}>
+                  Practice mindfulness! Check this off when you complete your meditation session.
+                </div>
               </div>
             }
             open={meditationInfoOpen}
@@ -215,22 +214,22 @@ export default function ExcersiceUI({
             arrow
             PopperProps={{
               sx: {
-                '& .MuiTooltip-tooltip': {
-                  backgroundColor: '#000',
-                  color: '#fff',
-                  fontSize: '11px',
-                  maxWidth: '250px',
-                  borderRadius: '4px',
+                "& .MuiTooltip-tooltip": {
+                  backgroundColor: "#000",
+                  color: "#fff",
+                  fontSize: "11px",
+                  maxWidth: "250px",
+                  borderRadius: "4px",
                   padding: 0,
                 },
-                '& .MuiTooltip-arrow': {
-                  color: '#000',
+                "& .MuiTooltip-arrow": {
+                  color: "#000",
                 },
               },
             }}
           >
             <button
-              className={`question-icon-btn max-md:hidden ${meditationInfoOpen ? 'active-icon' : ''}`}
+              className={`question-icon-btn max-md:hidden ${meditationInfoOpen ? "active-icon" : ""}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();
@@ -259,20 +258,14 @@ export default function ExcersiceUI({
             />
             <span
               className={`flex justify-center items-center w-6 h-6 rounded-full transition-all duration-200 flex-shrink-0
-    ${relaxationValue
-                  ? 'border-none bg-transparent'
-                  : 'border-2 border-[#2a3a50] bg-white'
-                }`}
+    ${relaxationValue ? "border-none bg-transparent" : "border-2 border-[#2a3a50] bg-white"}`}
             >
-              {relaxationValue && (
-                <img
-                  src={checkMark}
-                  alt="checkmark"
-                  className="w-5 h-5"
-                />
-              )}
+              {relaxationValue && <img src={checkMark} alt="checkmark" className="w-5 h-5" />}
             </span>
-            <span className="tracking-[1px]" style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}>
+            <span
+              className="tracking-[1px]"
+              style={{ color: selectedTheme.text, display: "flex", alignItems: "center" }}
+            >
               RELAXATION
               {relaxationHovered}
             </span>
@@ -281,7 +274,9 @@ export default function ExcersiceUI({
             title={
               <div style={{ padding: "8px 12px" }}>
                 <div style={{ fontWeight: 600, marginBottom: "4px" }}>RELAXATION</div>
-                <div style={{ fontSize: "12px" }}>Take time to unwind! Mark this when you engage in relaxing activities.</div>
+                <div style={{ fontSize: "12px" }}>
+                  Take time to unwind! Mark this when you engage in relaxing activities.
+                </div>
               </div>
             }
             open={relaxationInfoOpen}
@@ -290,22 +285,22 @@ export default function ExcersiceUI({
             arrow
             PopperProps={{
               sx: {
-                '& .MuiTooltip-tooltip': {
-                  backgroundColor: '#000',
-                  color: '#fff',
-                  fontSize: '11px',
-                  maxWidth: '250px',
-                  borderRadius: '4px',
+                "& .MuiTooltip-tooltip": {
+                  backgroundColor: "#000",
+                  color: "#fff",
+                  fontSize: "11px",
+                  maxWidth: "250px",
+                  borderRadius: "4px",
                   padding: 0,
                 },
-                '& .MuiTooltip-arrow': {
-                  color: '#000',
+                "& .MuiTooltip-arrow": {
+                  color: "#000",
                 },
               },
             }}
           >
             <button
-              className={`question-icon-btn max-md:hidden ${relaxationInfoOpen ? 'active-icon' : ''}`}
+              className={`question-icon-btn max-md:hidden ${relaxationInfoOpen ? "active-icon" : ""}`}
               id="doNotClose"
               onClick={(e) => {
                 e.preventDefault();

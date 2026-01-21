@@ -1,9 +1,9 @@
 export const DEFAULT_QUESTION = "What do I want to invite more of into my life?";
 
 export const STORAGE_KEYS = {
-    QUESTION: "dailyQuestion",
-    ANSWER: "dailyQuestionAnswer",
-    QUESTION_DATE: "dailyQuestionDate",
+  QUESTION: "dailyQuestion",
+  ANSWER: "dailyQuestionAnswer",
+  QUESTION_DATE: "dailyQuestionDate",
 } as const;
 
 export const FADE_TIMEOUT = 10000;
@@ -11,7 +11,7 @@ export const FADE_TIMEOUT = 10000;
 export const PLACEHOLDER_TEXT = "I...";
 
 export const ANIMATION_DURATION = {
-    FADE: 3000,
-    SCALE_IN: 200,
-    SCALE_OUT: 200,
+  FADE: 3000,
+  SCALE_IN: 200,
+  SCALE_OUT: 200,
 } as const;

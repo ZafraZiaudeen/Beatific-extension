@@ -5,15 +5,8 @@ import QuestionLabel from "@/components/DailyQuestion/QuestionLabel";
 import AnswerInput from "@/components/DailyQuestion/AnswerInput";
 
 const DailyQuestion: React.FC = () => {
-  const {
-    question,
-    answer,
-    fadedOut,
-    isFocused,
-    userName,
-    updateAnswer,
-    setFocus,
-  } = useDailyQuestion();
+  const { question, answer, fadedOut, isFocused, userName, updateAnswer, setFocus } =
+    useDailyQuestion();
 
   return (
     <div

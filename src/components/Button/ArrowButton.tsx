@@ -22,9 +22,7 @@ const ArrowButton: React.FC<ArrowButtonProps> = ({
         disabled={disabled || loading}
         className="md:hidden w-full h-[50px] rounded-full text-white font-semibold text-sm tracking-widest transition-all duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed"
         style={{
-          background: loading
-            ? "#666"
-            : "linear-gradient(90deg, #9D4EDD 0%, #3A86FF 100%)",
+          background: loading ? "#666" : "linear-gradient(90deg, #9D4EDD 0%, #3A86FF 100%)",
           boxShadow: "0px 4px 20px 0px rgba(157, 78, 221, 0.4)",
         }}
       >
@@ -46,11 +44,7 @@ const ArrowButton: React.FC<ArrowButtonProps> = ({
       {loading ? (
         <Loader />
       ) : (
-        <img
-          src={arrowForward}
-          className="ml-[-27px] mb-[-4px]"
-          alt="Next"
-        />
+        <img src={arrowForward} className="ml-[-27px] mb-[-4px]" alt="Next" />
       )}
     </button>
   );

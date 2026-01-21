@@ -35,9 +35,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   }, [dispatch]);
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch(
-      setFieldValue({ form: "forgotPassword", name: "email", value: e.target.value })
-    );
+    dispatch(setFieldValue({ form: "forgotPassword", name: "email", value: e.target.value }));
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -54,20 +52,18 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
 
       const emailError = validateEmail(emailValue);
       if (emailError) {
-        showAlert(
-          "Oh dear! 😟 Invalid email. Please double-check and retry! 📧😊",
-          true,
-          true
-        );
+        showAlert("Oh dear! 😟 Invalid email. Please double-check and retry! 📧😊", true, true);
         setLoading(false);
         return;
       }
 
       const response = await AuthApi.forgotPassword(emailValue);
-      
-      const message = response.message || (emailSent
-        ? "Please check your email again, it has been re-sent."
-        : "Great news! Your password reset instructions are waiting for you in your inbox. 🌟");
+
+      const message =
+        response.message ||
+        (emailSent
+          ? "Please check your email again, it has been re-sent."
+          : "Great news! Your password reset instructions are waiting for you in your inbox. 🌟");
 
       setMessageFromBackend(message);
       showAlert(message, false, true);
@@ -76,7 +72,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
       setLoading(false);
     } catch (error: unknown) {
       console.error("Forgot password error:", error);
-      const errorMessage = (error as { message?: string })?.message || "An error occurred. Please try again.";
+      const errorMessage =
+        (error as { message?: string })?.message || "An error occurred. Please try again.";
       showAlert(errorMessage, true, true);
       setLoading(false);
     }
@@ -111,9 +108,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
               className="w-[68px] h-[68px] object-contain"
               alt="Emoji of padlock"
             />
-            <p
-              className="mt-[83px] text-[4rem] leading-[4rem] font-canela font-normal tracking-normal text-shadow-md max-md:text-[60px] max-md:mt-[50px]"
-            >
+            <p className="mt-[83px] text-[4rem] leading-[4rem] font-canela font-normal tracking-normal text-shadow-md max-md:text-[60px] max-md:mt-[50px]">
               Forgot Password
             </p>
           </div>
@@ -128,7 +123,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
                 fontSize: "1.625rem",
               }}
             >
-              {messageFromBackend || "Great news! Your password reset instructions are waiting for you in your inbox. 🌟"}
+              {messageFromBackend ||
+                "Great news! Your password reset instructions are waiting for you in your inbox. 🌟"}
             </h2>
           ) : (
             <div className="w-full flex flex-col items-center">
@@ -144,8 +140,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
                     }}
                     onFocus={(e) => {
                       const parent = e.currentTarget;
-                      parent.style.background =
-                        "linear-gradient(to right, #ffb600, #ca27ff)";
+                      parent.style.background = "linear-gradient(to right, #ffb600, #ca27ff)";
                     }}
                     onBlur={(e) => {
                       const parent = e.currentTarget;
@@ -153,13 +148,9 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
                         "linear-gradient(to right, transparent, transparent)";
                     }}
                   >
-                        <div className="w-[663px] h-[49px] border border-white bg-white rounded-full flex items-center max-md:w-[80vw]">
+                    <div className="w-[663px] h-[49px] border border-white bg-white rounded-full flex items-center max-md:w-[80vw]">
                       <span className="w-[50px] bg-[#f2f2f2] h-full rounded-l-full flex justify-center items-center pl-2.5 pr-2.5">
-                        <img
-                          src={mail}
-                          className="w-[15.16px] h-[11.38px]"
-                          alt="mail icon"
-                        />
+                        <img src={mail} className="w-[15.16px] h-[11.38px]" alt="mail icon" />
                       </span>
                       <input
                         ref={emailRef}
@@ -208,7 +199,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
         className="fixed left-1/2 -translate-x-1/2 bottom-5 flex items-center justify-center gap-[50px] tracking-[3px] text-xs font-semibold w-full z-10 max-md:flex-col max-md:gap-3 max-md:px-4"
         style={{ textShadow: "0px 4px 36px rgba(53, 54, 54, 0.45)" }}
       >
-          <div className="flex items-center gap-[18px] max-md:flex-col max-md:gap-2">
+        <div className="flex items-center gap-[18px] max-md:flex-col max-md:gap-2">
           <p className="max-md:text-center text-white">HAVE AN ACCOUNT . LOGIN</p>
           <button
             type="button"

@@ -23,10 +23,8 @@ const Spirals: React.FC<SpiralsProps> = ({ winHeight }) => {
     const isFirstItem = index === 0;
     const isLastItem = index === spiralData.numSpirals - 1;
 
-    if (isFirstItem)
-      return springs[springIndex]?.firstItem || springs[springIndex]?.image;
-    if (isLastItem)
-      return springs[springIndex]?.lastItem || springs[springIndex]?.image;
+    if (isFirstItem) return springs[springIndex]?.firstItem || springs[springIndex]?.image;
+    if (isLastItem) return springs[springIndex]?.lastItem || springs[springIndex]?.image;
     return springs[springIndex]?.image;
   };
 

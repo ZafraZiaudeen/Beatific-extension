@@ -1,7 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import GamificationApi, {
-  type GamificationResponse,
-} from "../api/gamificationApi";
+import GamificationApi, { type GamificationResponse } from "../api/gamificationApi";
 import type { ApiError } from "@/api/types";
 import GamificationService from "../services/gamificationService";
 

@@ -65,7 +65,7 @@ const PopupBalloon: React.FC<PopupBalloonProps> = ({
     >
       <button
         className="absolute top-3 right-3 text-[10px] text-[#7c7c7c] hover:text-white transition-colors uppercase tracking-wider"
-        onClick={handleSkipButton()}
+        onClick={handleSkipButton}
       >
         Skip All
       </button>
@@ -76,15 +76,11 @@ const PopupBalloon: React.FC<PopupBalloonProps> = ({
         </span>
       )}
 
-      <div className="text-base font-['Quicksand'] font-medium">
-        {title}
-      </div>
+      <div className="text-base font-['Quicksand'] font-medium">{title}</div>
 
       <div className="w-full h-px bg-[#3a3a3a]" />
 
-      <div className="text-sm text-[#9a9a9a] font-['Quicksand'] leading-relaxed">
-        {description}
-      </div>
+      <div className="text-sm text-[#9a9a9a] font-['Quicksand'] leading-relaxed">{description}</div>
 
       <div className="flex justify-between items-center mt-2">
         {previous ? (

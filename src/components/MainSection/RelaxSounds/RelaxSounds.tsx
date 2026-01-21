@@ -9,11 +9,7 @@ import { useRelaxSounds } from "@/hooks/useRelaxSounds";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import SoundControl from "@/components/RelaxSounds/SoundControl";
 import MasterVolumeControl from "@/components/RelaxSounds/MasterVolumeControl";
-import {
-  SOUND_TYPES,
-  SOUND_COLORS,
-  AUDIO_SOURCES,
-} from "@/constants/relaxSoundsConstants";
+import { SOUND_TYPES, SOUND_COLORS, AUDIO_SOURCES } from "@/constants/relaxSoundsConstants";
 import { useAppSelector } from "@/api/hooks";
 
 interface RelaxSoundsProps {
@@ -27,12 +23,7 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle, relaxSoundsRef }) =
   const isOpen = useAppSelector((state) => state.ui.relaxSounds.visible);
   const plannerVisible = useAppSelector((state) => state.ui.planner.visible);
 
-  const {
-    volumes,
-    adjustVolume,
-    handleMuteAll,
-    handleVolumeUpAll,
-  } = useRelaxSounds();
+  const { volumes, adjustVolume, handleMuteAll, handleVolumeUpAll } = useRelaxSounds();
 
   const popupRef = useRef<HTMLDivElement>(null);
 
@@ -59,49 +50,34 @@ const RelaxSounds: React.FC<RelaxSoundsProps> = ({ onToggle, relaxSoundsRef }) =
 
   useEffect(() => {
     if (!isOpen && popupRef.current) {
-      popupRef.current.classList.remove("animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]");
-      popupRef.current.classList.add("animate-[scale-out-bl_0.2s_cubic-bezier(0.55,0.085,0.68,0.53)_both]");
+      popupRef.current.classList.remove(
+        "animate-[scale-in-bl_0.2s_cubic-bezier(0.25,0.46,0.45,0.94)_both]"
+      );
+      popupRef.current.classList.add(
+        "animate-[scale-out-bl_0.2s_cubic-bezier(0.55,0.085,0.68,0.53)_both]"
+      );
     }
   }, [isOpen]);
 
   return (
     <>
-      <audio
-        ref={thunderAudioRef}
-        src={AUDIO_SOURCES.THUNDER}
-        loop
-        className="hidden"
-      />
-      <audio
-        ref={rainAudioRef}
-        src={AUDIO_SOURCES.RAIN}
-        loop
-        className="hidden"
-      />
-      <audio
-        ref={birdsAudioRef}
-        src={AUDIO_SOURCES.BIRDS}
-        loop
-        className="hidden"
-      />
-      <audio
-        ref={forestAudioRef}
-        src={AUDIO_SOURCES.TREES}
-        loop
-        className="hidden"
-      />
+      <audio ref={thunderAudioRef} src={AUDIO_SOURCES.THUNDER} loop className="hidden" />
+      <audio ref={rainAudioRef} src={AUDIO_SOURCES.RAIN} loop className="hidden" />
+      <audio ref={birdsAudioRef} src={AUDIO_SOURCES.BIRDS} loop className="hidden" />
+      <audio ref={forestAudioRef} src={AUDIO_SOURCES.TREES} loop className="hidden" />
 
       <div
         ref={relaxSoundsRef}
-        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"} ${plannerVisible ? 'max-md:hidden' : ''}`}
+        className={`fixed bottom-[13px] left-[70px] z-[9999] transition-opacity duration-300 max-md:left-[13px] max-md:bottom-[90px] ${buttonFaded ? "opacity-[0.04]" : "opacity-100"} ${plannerVisible ? "max-md:hidden" : ""}`}
         style={{ transition: "0.3s" }}
       >
         <button
           onClick={onToggle}
-          className={`${isOpen
-            ? "border-none outline-none flex justify-center items-center rounded-full transition-all duration-300 ease-in-out"
-            : ""
-            }`}
+          className={`${
+            isOpen
+              ? "border-none outline-none flex justify-center items-center rounded-full transition-all duration-300 ease-in-out"
+              : ""
+          }`}
           id="doNotClose"
         >
           {!isOpen && (
