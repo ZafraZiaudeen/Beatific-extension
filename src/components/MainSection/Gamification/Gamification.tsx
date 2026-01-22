@@ -93,7 +93,7 @@ export default function Gamification() {
         image: seedPng,
         video: seedVid,
         text: "You've planted the seed! 🌱 Keep growing! Next up: nurturing tools!",
-        lineWidth: "10",
+        lineWidth: "5",
       },
       {
         level: 2,
@@ -241,7 +241,7 @@ export default function Gamification() {
         <div
           className={`
           flex items-end min-w-[60px] gap-1.5 w-auto mr-2
-          ${open ? "mt-[26px] text-black w-[94px]" : "text-white"}
+          ${open ? "mt-[42px] text-black w-[94px]" : "text-white"}
         `}
         >
           <span
@@ -265,7 +265,7 @@ export default function Gamification() {
           <div
             className={`
             w-px h-10 bg-black
-            ${open ? "bg-[#707070] absolute top-[44px] z-[999] left-0 m-0 h-10" : ""}
+            ${open ? "bg-[#707070] absolute top-[54px] z-[999] left-0 m-0 h-10" : ""}
           `}
           />
 
@@ -273,7 +273,7 @@ export default function Gamification() {
             className={`
             ${
               open
-                ? "w-full h-[6px] bg-[#dbdbdb] absolute top-[62px] left-0 opacity-100 overflow-hidden animate-lineAnimation animation-delay-300"
+                ? "w-full h-[6px] bg-[#dbdbdb] absolute top-[71px] left-0 opacity-100 overflow-hidden animate-lineAnimation animation-delay-300"
                 : "w-0 h-px opacity-0"
             }
           `}

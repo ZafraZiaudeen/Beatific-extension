@@ -173,7 +173,10 @@ export default function MainThreeTodoUI({
                 >
                   <div
                     className="inline-flex items-center justify-center min-w-[18px] min-h-[18px] cursor-pointer"
-                    onClick={() => handleRadioButtonChange(idx)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRadioButtonChange(idx);
+                    }}
                   >
                     {planData.mainThreeTodo[idx].checked ? (
                       <img src={checkMark} alt="checked" className="w-[18px] h-[18px]" />
