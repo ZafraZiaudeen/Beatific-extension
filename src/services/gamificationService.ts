@@ -3,20 +3,17 @@ import GamificationApi, {
   type GamificationResponse,
 } from "../api/gamificationApi";
 
-// Storage key for tracking which fields have been filled
 const FILLED_FIELDS_KEY = "gamification-filled-fields";
 
-// Base total scores for each field when enabled (from reference/getPoints.js)
-// Note: dailyTodo base is 3, but bonus points can be earned for extra items beyond the initial 3
 const totalScores: Record<string, number> = {
   excitedAbout: 1,
   sleep: 2,
   sleepMood: 1,
   mainThreeTodo: 6,
-  dailyTodo: 3, // Base score for 3 default items
+  dailyTodo: 3,
   meals: 3,
   water: 2,
-  meditaion: 2, // Keep original spelling for toggle compatibility
+  meditaion: 2,
   relaxation: 2,
   exercise: 3,
   todayHappyScale: 1,
@@ -25,10 +22,8 @@ const totalScores: Record<string, number> = {
   mainThreeFull: 2,
 };
 
-// Regex to check if text is empty
 const noTextRegex = /^\s*$/;
 
-// Helper to strip HTML tags (simplified version of html-to-text convert)
 const stripHtml = (html: string): string => {
   return html.replace(/<[^>]*>/g, "").trim();
 };
@@ -60,12 +55,7 @@ class GamificationService {
     return 1;
   }
 
-  /**
-   * Get enabled planner toggles from localStorage
-   * Returns all default toggles if none are set in localStorage
-   */
   private static getPlannerEnabled(): string[] {
-    // Default toggles (all enabled) - matches DEFAULT_TOGGLES in plannerSlice
     const DEFAULT_ENABLED = [
       "excitedAbout",
       "sleep",
@@ -497,16 +487,10 @@ class GamificationService {
         dailyQuestionAnswered,
       },
     };
-
-    // Save the recalculated data
     GamificationApi.saveLocalData(today, gamificationData);
     this.saveFilledFields(today, filledFields);
-
-    // Dispatch event to update UI
     window.dispatchEvent(new CustomEvent("togglesSaved"));
-
     return { gamification: gamificationData, message: "Recalculated from planner data" };
   }
 }
-
 export default GamificationService;
