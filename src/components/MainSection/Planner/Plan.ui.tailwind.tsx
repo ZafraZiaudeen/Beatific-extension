@@ -13,17 +13,6 @@ import {
 } from "@/slices/plannerSlice";
 import { fetchTodayPlanner, fetchPlannerByDate, savePlanner } from "@/actions/plannerAction";
 
-import plan from "@/assets/images/plan.svg";
-import TodayIconNew from "../../../assets/images/goToTodayNew.svg?react";
-import Tail from "../../../assets/images/chatArrow.svg?react";
-import CloseDefault from "../../../assets/images/defaultClose.svg?react";
-import LightModeActive from "../../../assets/images/light_mode_active.svg?react";
-import LightModeInactive from "../../../assets/images/light_mode_inactive.svg?react";
-import DarkModeActive from "../../../assets/images/dark_mode_moon_active.svg?react";
-import DarkModeInactive from "../../../assets/images/dark_mode_moon_inactive.svg?react";
-import loadingCat from "../../../assets/images/cat.gif";
-import calendarIcon from "../../../assets/images/calendar.svg";
-
 import DarkTopUI from "./plannerComponents/DarkTop.ui.tailwind";
 import DarkBottomUI from "./plannerComponents/DarkBottom.ui.tailwind";
 import MainThreeTodoUI from "./plannerComponents/MainThreeTodo.ui.tailwind";
@@ -33,10 +22,14 @@ import WaterScaleUI from "./plannerComponents/WaterScale.ui.tailwind";
 import ExcersiceUI from "./plannerComponents/Excersice.ui.tailwind";
 import DatePickerUI from "./plannerComponents/DatePicker.ui.tailwind";
 import AnimatedSection from "./plannerComponents/AnimatedSection";
-import Spirals from "./Spirals";
+
+import PlannerLoading from "./plannerComponents/PlannerLoading";
+import PlannerBinders from "./plannerComponents/PlannerBinders";
+import PlannerHeader from "./plannerComponents/PlannerHeader";
+import PlannerToggleButton from "./plannerComponents/PlannerToggleButton";
 
 import colorThemes, { type ColorTheme } from "../../../constants/themes";
-import { years, monthNames } from "../../../constants/dates";
+import { years, monthNames, daysInMonths } from "../../../constants/dates";
 
 interface PlanUIProps {
   togglePlan?: () => void;
@@ -44,7 +37,7 @@ interface PlanUIProps {
 }
 
 const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
-  ({ togglePlan = () => {}, plannerRef: externalRef }, _ref) => {
+  ({ togglePlan = () => {}, plannerRef: externalRef }, ref) => {
     const dispatch = useAppDispatch();
     const planData = useAppSelector((state) => state.planner.planData);
     const plannerToggles = useAppSelector((state) => state.planner.plannerToggles);
@@ -87,21 +80,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     );
     const [currentYear, setCurrentYear] = useState(today.getFullYear());
 
-    const daysInMonths: Record<string, number> = {
-      Jan: 31,
-      Feb: 28,
-      Mar: 31,
-      Apr: 30,
-      May: 31,
-      Jun: 30,
-      Jul: 31,
-      Aug: 31,
-      Sep: 30,
-      Oct: 31,
-      Nov: 30,
-      Dec: 31,
-    };
-
+    // Initialize planner on mount
     useEffect(() => {
       dispatch(initializePlanner());
       dispatch(fetchTodayPlanner());
@@ -242,20 +221,10 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
               right: plannerCover ? "42px" : "-40px",
               height: "calc(100% - 65px)",
             }}
-            ref={externalRef || plannerRef}
+            ref={ref || externalRef || plannerRef}
             id="planner"
           >
-            {fetchingPlanner && !isToday && (
-              <div className="absolute w-full h-full bg-white/50 flex justify-center items-center z-[9] backdrop-blur-sm rounded-[20px]">
-                <div className="flex scale-[0.4]">
-                  <img
-                    className="w-[400px] -ml-[70%] animate-scale-up-center"
-                    src={loadingCat}
-                    alt="loading"
-                  />
-                </div>
-              </div>
-            )}
+            <PlannerLoading fetchingPlanner={fetchingPlanner} isToday={isToday} />
 
             {(isLoop || isFire) && (
               <LottieErrorBoundary>
@@ -276,37 +245,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
               </LottieErrorBoundary>
             )}
 
-            {plannerCover && (
-              <>
-                <div className="absolute top-1/2 -translate-y-1/2 -right-8 h-[80%] w-[87px] z-[1] flex items-center max-md:hidden">
-                  <Spirals winHeight={winHeight} />
-                </div>
-                <div
-                  className="w-8 absolute left-[1rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
-                  style={{
-                    background: selectedTheme.previousPageThree,
-                    boxShadow: "0px 0px 11px #00000015",
-                    height: "calc(100% - 8px)",
-                  }}
-                />
-                <div
-                  className="w-8 absolute left-[2rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
-                  style={{
-                    background: selectedTheme.previousPageTwo,
-                    boxShadow: "0px 0px 11px #00000015",
-                    height: "calc(100% - 8px)",
-                  }}
-                />
-                <div
-                  className="w-8 absolute left-[3rem] top-0 rounded-l-[19px] animate-opacity max-md:hidden"
-                  style={{
-                    background: selectedTheme.background,
-                    boxShadow: "0px 0px 11px #00000015",
-                    height: "calc(100% - 8px)",
-                  }}
-                />
-              </>
-            )}
+            <PlannerBinders
+              plannerCover={plannerCover}
+              winHeight={winHeight}
+              selectedTheme={selectedTheme}
+            />
 
             <form
               id="plannerForm"
@@ -327,89 +270,14 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
               }}
               ref={plannerForm}
             >
-              <button
-                className={`hidden max-md:!flex justify-center items-center w-10 h-8 rounded-md border border-[#db5454] bg-white fixed top-[15%] z-[1000] font-semibold transition-all duration-300 ${mobileCalendarOpen ? "max-md:!right-[138px]" : "max-md:!right-0"}`}
-                onClick={handleMobileCalendarButton}
-                type="button"
-              >
-                <img src={calendarIcon} alt="calendar icon" className="w-5 h-5" />
-              </button>
-
-              <div className="flex pb-[14px] justify-between max-md:flex-row max-md:flex-wrap max-md:px-4">
-                <div
-                  className="text-[10px] ml-[51px] mt-[14px] w-[180px] h-7 rounded-full flex items-center gap-6 mb-[14px] text-white tracking-[3px] relative max-md:ml-0"
-                  style={{ background: selectedTheme.dateContainerFill }}
-                >
-                  <div
-                    className="w-[13px] h-[13px] rounded-full ml-[10px]"
-                    style={{
-                      background:
-                        "linear-gradient(0deg, hsla(21, 88%, 45%, 1) 0%, hsla(49, 76%, 64%, 1) 70%)",
-                    }}
-                  />
-                  <div className="uppercase flex items-center">
-                    {dateState.month}
-                    <span className="h-2 text-[#707070]">*</span>
-                    {dateState.day}
-                    <span className="h-2 text-[#707070]">*</span>
-                    {dateState.year}
-                  </div>
-                  {!isToday && (
-                    <button
-                      className="w-[35px] h-7 bg-transparent text-black border border-[#d9d9d9] absolute font-quicksand -right-16 text-[10px] rounded-full flex justify-center items-center tracking-[3px] outline-none transition-all duration-300 ease-in-out hover:bg-black group"
-                      onClick={handleGoToToday}
-                      id="doNotClose"
-                    >
-                      <div className="hidden opacity-0 transition-all duration-300 group-hover:opacity-100 fixed bg-black text-white -top-4 left-[340px] p-2 w-[75px] tracking-[0] rounded-tl rounded-tr rounded-bl text-left">
-                        Go to today
-                        <Tail className="transform -scale-x-100 absolute -bottom-[15px] -left-[2px] h-[15px]" />
-                      </div>
-                      <TodayIconNew
-                        id="doNotClose"
-                        className="pointer-events-none group-hover:text-white"
-                        style={{ color: selectedTheme.text }}
-                      />
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center ml-[30px] gap-4 mr-12 max-md:mr-0 max-md:ml-0">
-                  <button
-                    className="w-6 h-6 rounded-full border-none outline-none bg-transparent relative"
-                    style={{ background: "transparent" }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      changeTheme(colorThemes[0] as ColorTheme);
-                    }}
-                  >
-                    {selectedTheme.name === "white" ? (
-                      <LightModeActive className="pointer-events-none" />
-                    ) : (
-                      <LightModeInactive className="pointer-events-none" />
-                    )}
-                  </button>
-                  <button
-                    className="w-6 h-6 rounded-full border-none outline-none bg-transparent relative"
-                    style={{ background: "transparent" }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      changeTheme(colorThemes[1] as ColorTheme);
-                    }}
-                  >
-                    {selectedTheme.name === "black" ? (
-                      <DarkModeActive className="pointer-events-none" />
-                    ) : (
-                      <DarkModeInactive className="pointer-events-none" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <hr
-                className="w-full border-t-[0.5px] max-md:hidden"
-                style={{
-                  borderColor: selectedTheme.dateBorder,
-                }}
+              <PlannerHeader
+                selectedTheme={selectedTheme}
+                dateState={dateState}
+                isToday={isToday}
+                handleGoToToday={handleGoToToday}
+                changeTheme={changeTheme}
+                mobileCalendarOpen={mobileCalendarOpen}
+                handleMobileCalendarButton={handleMobileCalendarButton}
               />
 
               {((plannerToggles.excitedAbout?.value ?? true) ||
@@ -530,38 +398,17 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
               currentDay={currentDay}
               setCurrentDay={(day: number) => {
                 setCurrentDay(day);
-                const monthIndex = Array.from(monthNames).indexOf(
-                  currentMonth as (typeof monthNames)[number]
-                );
-                const newDateStr = `${currentYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-                const currentPlanDate = planData.date?.split("T")[0];
-                if (newDateStr !== currentPlanDate) {
-                  handleDateChange(day, currentMonth, currentYear);
-                }
+                handleDateChange(day, currentMonth, currentYear);
               }}
               currentMonth={currentMonth}
               setCurrentMonth={(month: string) => {
                 setCurrentMonth(month);
-                const monthIndex = Array.from(monthNames).indexOf(
-                  month as (typeof monthNames)[number]
-                );
-                const newDateStr = `${currentYear}-${String(monthIndex + 1).padStart(2, "0")}-${String(currentDay).padStart(2, "0")}`;
-                const currentPlanDate = planData.date?.split("T")[0];
-                if (newDateStr !== currentPlanDate) {
-                  handleDateChange(currentDay, month, currentYear);
-                }
+                handleDateChange(currentDay, month, currentYear);
               }}
               currentYear={currentYear}
               setCurrentYear={(year: number) => {
                 setCurrentYear(year);
-                const monthIndex = Array.from(monthNames).indexOf(
-                  currentMonth as (typeof monthNames)[number]
-                );
-                const newDateStr = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(currentDay).padStart(2, "0")}`;
-                const currentPlanDate = planData.date?.split("T")[0];
-                if (newDateStr !== currentPlanDate) {
-                  handleDateChange(currentDay, currentMonth, year);
-                }
+                handleDateChange(currentDay, currentMonth, year);
               }}
               monthNames={monthNames}
               years={years}
@@ -571,32 +418,11 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
           </div>
         )}
 
-        <button
-          className={`
-          absolute right-[15px] bottom-[5px] m-[5px] bg-none border-none cursor-pointer h-[26px] rounded-[5px]
-          ${visible ? "max-md:!absolute max-md:!top-[10px] max-md:!right-[5px] max-md:!bottom-auto max-md:!z-[10001]" : ""}
-          ${visible ? "transition-all duration-300 transform scale-100" : ""}
-        `}
-          onClick={handleToggleButton}
-          ref={plannerBtnRef}
-        >
-          {!visible && (
-            <img
-              src={plan}
-              alt="settings view toggle"
-              id="doNotClose"
-              className="h-[25.74px] w-[19px]"
-            />
-          )}
-          {visible && (
-            <div
-              className="w-6 h-6 rounded-full cursor-pointer bg-white flex justify-center items-center transition-all duration-300 hover:bg-black group shadow-md max-md:shadow-lg"
-              id="doNotClose"
-            >
-              <CloseDefault className="max-w-6 max-h-6 group-hover:text-white" id="doNotClose" />
-            </div>
-          )}
-        </button>
+        <PlannerToggleButton
+          visible={visible}
+          handleToggleButton={handleToggleButton}
+          buttonRef={plannerBtnRef}
+        />
       </div>
     );
   }
