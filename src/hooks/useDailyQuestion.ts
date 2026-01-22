@@ -12,17 +12,9 @@ import { fetchDailyQuestion, saveDailyAnswer } from "@/actions/dailyQuestionActi
 import { addDailyQuestionPoints } from "@/actions/gamificationAction";
 import { updatePlanDataField } from "@/slices/plannerSlice";
 import { FADE_TIMEOUT } from "@/constants/dailyQuestionConstants";
-import { monthNames } from "@/constants/dates";
 
-const getPlannerDateString = (plannerDate: {
-  day: number;
-  month: string;
-  year: number;
-}): string => {
-  const monthIndex = monthNames.indexOf(plannerDate.month as (typeof monthNames)[number]);
-  const month = String(monthIndex + 1).padStart(2, "0");
-  const day = String(plannerDate.day).padStart(2, "0");
-  return `${plannerDate.year}-${month}-${day}`;
+const getTodayDateString = (): string => {
+  return new Date().toISOString().split("T")[0] as string;
 };
 
 export const useDailyQuestion = () => {
@@ -40,8 +32,7 @@ export const useDailyQuestion = () => {
     lastFetchedDate,
   } = useAppSelector((state) => state.dailyQuestion);
 
-  const plannerCurrentDate = useAppSelector((state) => state.planner.currentDate);
-  const planData = useAppSelector((state) => state.planner.planData);
+  const plannerIsToday = useAppSelector((state) => state.planner.isToday);
 
   const authUser = useAppSelector((state) => state.auth.user);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
@@ -54,16 +45,17 @@ export const useDailyQuestion = () => {
     dispatch(initializeDailyQuestion());
   }, [dispatch]);
 
+  // Always use today's date for the daily question state
   useEffect(() => {
-    const plannerDateStr = getPlannerDateString(plannerCurrentDate);
+    const today = getTodayDateString();
 
-    if (plannerDateStr !== questionCurrentDate) {
-      dispatch(setCurrentDate(plannerDateStr));
+    if (today !== questionCurrentDate) {
+      dispatch(setCurrentDate(today));
     }
-  }, [dispatch, plannerCurrentDate, questionCurrentDate]);
+  }, [dispatch, questionCurrentDate]);
 
   useEffect(() => {
-    const currentDateStr = getPlannerDateString(plannerCurrentDate);
+    const today = getTodayDateString();
 
     if (loading) {
       return;
@@ -72,22 +64,12 @@ export const useDailyQuestion = () => {
       return;
     }
 
-    const shouldFetch = !question || lastFetchedDate !== currentDateStr;
+    const shouldFetch = !question || lastFetchedDate !== today;
 
     if (shouldFetch) {
-      dispatch(fetchDailyQuestion(currentDateStr));
+      dispatch(fetchDailyQuestion(today));
     }
-  }, [dispatch, question, lastFetchedDate, isAuthenticated, loading, plannerCurrentDate]);
-
-  useEffect(() => {
-    const planDailyQuestion = planData?.dailyQuestion;
-    if (planDailyQuestion && typeof planDailyQuestion === "object") {
-      const planAnswer = (planDailyQuestion as { answer?: string }).answer || "";
-      if (planAnswer !== answer) {
-        dispatch(setAnswer(planAnswer));
-      }
-    }
-  }, [planData?.dailyQuestion, dispatch, answer]);
+  }, [dispatch, question, lastFetchedDate, isAuthenticated, loading]);
 
   useEffect(() => {
     let timer: number;
@@ -119,43 +101,42 @@ export const useDailyQuestion = () => {
 
   const updateAnswer = useCallback(
     (value: string) => {
-      const currentDateStr = getPlannerDateString(plannerCurrentDate);
+      const today = getTodayDateString();
 
       dispatch(setAnswer(value));
 
       if (value && questionId) {
-        dispatch(saveDailyAnswer({ answer: value, questionId, date: currentDateStr }));
+        dispatch(saveDailyAnswer({ answer: value, questionId, date: today }));
       }
 
-      dispatch(
-        updatePlanDataField({
-          field: "dailyQuestion",
-          value: {
-            question: question,
-            answer: value,
-          },
-        })
-      );
-
-      const today = new Date().toISOString().split("T")[0] as string;
-      if (currentDateStr === today) {
-        if (gamificationTimerRef.current) {
-          clearTimeout(gamificationTimerRef.current);
-        }
-        gamificationTimerRef.current = window.setTimeout(() => {
-          dispatch(addDailyQuestionPoints({ answer: value }));
-        }, 500);
+      if (plannerIsToday) {
+        dispatch(
+          updatePlanDataField({
+            field: "dailyQuestion",
+            value: {
+              question: question,
+              answer: value,
+            },
+          })
+        );
       }
+
+      if (gamificationTimerRef.current) {
+        clearTimeout(gamificationTimerRef.current);
+      }
+      gamificationTimerRef.current = window.setTimeout(() => {
+        dispatch(addDailyQuestionPoints({ answer: value }));
+      }, 500);
     },
-    [dispatch, questionId, question, plannerCurrentDate]
+    [dispatch, questionId, question, plannerIsToday]
   );
 
   const updateQuestion = useCallback(
     (newQuestion: string, id?: string) => {
-      const currentDateStr = getPlannerDateString(plannerCurrentDate);
-      dispatch(setQuestion({ question: newQuestion, id, date: currentDateStr }));
+      const today = getTodayDateString();
+      dispatch(setQuestion({ question: newQuestion, id, date: today }));
     },
-    [dispatch, plannerCurrentDate]
+    [dispatch]
   );
 
   const setFocus = useCallback(
@@ -166,9 +147,9 @@ export const useDailyQuestion = () => {
   );
 
   const refreshQuestion = useCallback(() => {
-    const currentDateStr = getPlannerDateString(plannerCurrentDate);
-    dispatch(fetchDailyQuestion(currentDateStr));
-  }, [dispatch, plannerCurrentDate]);
+    const today = getTodayDateString();
+    dispatch(fetchDailyQuestion(today));
+  }, [dispatch]);
 
   return {
     question,

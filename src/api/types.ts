@@ -64,7 +64,6 @@ export interface SettingsPreferences {
   displayCalories?: boolean;
   twentyFourHours?: boolean;
   gamification?: boolean;
-  autoPushToTomorrow?: boolean;
   plannerCover?: boolean;
   coverColor?: string;
   springIndex?: number;

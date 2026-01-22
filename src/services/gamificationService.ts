@@ -13,7 +13,7 @@ const totalScores: Record<string, number> = {
   dailyTodo: 3,
   meals: 3,
   water: 2,
-  meditaion: 2,
+  meditation: 2,
   relaxation: 2,
   exercise: 3,
   todayHappyScale: 1,
@@ -25,7 +25,19 @@ const totalScores: Record<string, number> = {
 const noTextRegex = /^\s*$/;
 
 const stripHtml = (html: string): string => {
-  return html.replace(/<[^>]*>/g, "").trim();
+  if (!html) return "";
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, "")
+    .replace(/&lt;/g, "")
+    .replace(/&gt;/g, "")
+    .trim();
+};
+
+const isTextEmpty = (text: string | undefined): boolean => {
+  if (!text) return true;
+  const cleaned = stripHtml(text);
+  return noTextRegex.test(cleaned);
 };
 
 class GamificationService {
@@ -68,7 +80,7 @@ class GamificationService {
       "dinner",
       "water",
       "exercise",
-      "meditaion",
+      "meditation",
       "relaxation",
       "todayHappyScale",
       "todayHappyMoment",
@@ -98,13 +110,11 @@ class GamificationService {
   private static getMainTodoPoints(data: Array<{ text?: string; checked?: boolean }>): number {
     let points = 0;
     data.forEach((todo) => {
-      if (!noTextRegex.test(todo?.text?.trim() || "")) points += 1;
+      if (!isTextEmpty(todo?.text)) points += 1;
       if (todo?.checked) points += 1;
     });
 
-    const isEmpty = data.find(
-      (todo) => noTextRegex.test(todo?.text?.trim() || "") || !todo.checked
-    );
+    const isEmpty = data.find((todo) => isTextEmpty(todo?.text) || !todo.checked);
     if (!isEmpty) points += 2;
 
     return points;
@@ -113,14 +123,14 @@ class GamificationService {
   private static getTodoPoints(data: Array<{ text?: string; checked?: boolean }>): number {
     let points = 0;
     data.forEach((todo) => {
-      if (!noTextRegex.test(todo?.text?.trim() || "")) points += 0.5;
+      if (!isTextEmpty(todo?.text)) points += 0.5;
       if (todo?.checked) points += 0.5;
     });
     return points;
   }
 
   private static getMealsPoints(
-    meals: Record<string, Array<{ meal?: string }>>,
+    meals: Record<string, Array<{ meal?: string; calories?: string }>>,
     enabled: string[]
   ): number {
     let points = 0;
@@ -132,10 +142,27 @@ class GamificationService {
       const mealArray = meals[key];
       if (Array.isArray(mealArray)) {
         mealArray.forEach((item) => {
-          if (!noTextRegex.test(item?.meal?.trim() || "")) points += 1;
+          if (!isTextEmpty(item?.meal)) points += 1;
         });
       }
     });
+
+    const hasBreakfastCalories =
+      meals.breakfast &&
+      Array.isArray(meals.breakfast) &&
+      meals.breakfast.some((item) => !isTextEmpty(item?.calories));
+    const hasLunchCalories =
+      meals.lunch &&
+      Array.isArray(meals.lunch) &&
+      meals.lunch.some((item) => !isTextEmpty(item?.calories));
+    const hasDinnerCalories =
+      meals.dinner &&
+      Array.isArray(meals.dinner) &&
+      meals.dinner.some((item) => !isTextEmpty(item?.calories));
+
+    if (hasBreakfastCalories && hasLunchCalories && hasDinnerCalories) {
+      points += 1;
+    }
 
     return points;
   }
@@ -160,7 +187,7 @@ class GamificationService {
         return;
       }
 
-      if (totalScores[item as keyof typeof totalScores]) {
+      if (item !== "mainThreeFull" && totalScores[item as keyof typeof totalScores]) {
         enabledPoints += totalScores[item as keyof typeof totalScores];
       }
     });
@@ -176,13 +203,16 @@ class GamificationService {
     const dailyTodoPoints = this.getTodoPoints(
       (data.dailyToDo as Array<{ text?: string; checked?: boolean }>) || []
     );
-    let mealsData: Record<string, Array<{ meal?: string }>> = {};
+
+    let mealsData: Record<string, Array<{ meal?: string; calories?: string }>> = {};
     if (data.meals) {
-      mealsData = data.meals as Record<string, Array<{ meal?: string }>>;
+      mealsData = data.meals as Record<string, Array<{ meal?: string; calories?: string }>>;
     } else {
-      if (data.breakfast) mealsData.breakfast = data.breakfast as Array<{ meal?: string }>;
-      if (data.lunch) mealsData.lunch = data.lunch as Array<{ meal?: string }>;
-      if (data.dinner) mealsData.dinner = data.dinner as Array<{ meal?: string }>;
+      if (data.breakfast)
+        mealsData.breakfast = data.breakfast as Array<{ meal?: string; calories?: string }>;
+      if (data.lunch) mealsData.lunch = data.lunch as Array<{ meal?: string; calories?: string }>;
+      if (data.dinner)
+        mealsData.dinner = data.dinner as Array<{ meal?: string; calories?: string }>;
     }
     const mealsPoints = this.getMealsPoints(mealsData, enabled);
 
@@ -205,7 +235,13 @@ class GamificationService {
       : 0;
 
     const waterValue = (data.waterLevel as number) || (data.water as number) || 0;
-    const waterPoints = enabled.includes("water") ? (waterValue > 0 ? (2 / 8) * waterValue : 0) : 0;
+    const waterPoints = enabled.includes("water")
+      ? waterValue >= 6
+        ? 2
+        : waterValue >= 3
+          ? 1
+          : 0
+      : 0;
 
     const meditationPoints = enabled.includes("meditaion") ? (data.meditation ? 2 : 0) : 0;
 
@@ -263,7 +299,6 @@ class GamificationService {
 
     return Math.round(finalPoints);
   }
-
   private static getFilledFields(today: string): Set<string> {
     try {
       const stored = localStorage.getItem(`${FILLED_FIELDS_KEY}-${today}`);
@@ -427,13 +462,13 @@ class GamificationService {
       arr.forEach((item, index) => {
         if (typeof item === "object" && item !== null) {
           if ("text" in item) {
-            const text = (item as { text?: string }).text?.trim() || "";
-            if (text.length > 0) {
+            const text = (item as { text?: string }).text;
+            if (!isTextEmpty(text)) {
               filledFields.add(`${fieldPrefix}_${index}`);
             }
           } else if ("meal" in item) {
-            const meal = (item as { meal?: string }).meal?.trim() || "";
-            if (meal.length > 0) {
+            const meal = (item as { meal?: string }).meal;
+            if (!isTextEmpty(meal)) {
               filledFields.add(`${fieldPrefix}_${index}`);
             }
           }

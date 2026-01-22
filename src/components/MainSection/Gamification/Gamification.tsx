@@ -77,6 +77,9 @@ export default function Gamification() {
     const calculatedPoints = GamificationService.getPoints(planData as Record<string, unknown>);
     const calculatedProgress = (calculatedPoints / total) * 100;
 
+    void isToday;
+    void updateTrigger;
+
     return { points: calculatedPoints, progress: calculatedProgress };
   }, [planData, isToday, updateTrigger]);
 

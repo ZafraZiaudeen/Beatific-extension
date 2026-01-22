@@ -4,10 +4,11 @@ import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
 import TrashIcon from "@/assets/images/trashIcon.svg?react";
 import PlusIcon from "@/assets/images/plusIcon.svg?react";
+import { type ColorTheme } from "@/constants/themes";
 
 interface MainThreeTodoUIProps {
   styles?: Record<string, string>;
-  selectedTheme: any;
+  selectedTheme: ColorTheme;
   planData: {
     mainThreeTodo: Array<{ _id: string; text: string; checked: boolean }>;
     [key: string]: unknown;
@@ -30,7 +31,7 @@ export default function MainThreeTodoUI({
   const dragOverItem = useRef<number | null>(null);
   const [onHover, setOnHover] = useState(false);
 
-  const handlePaste = (e: React.ClipboardEvent) => {
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
     const text = e.clipboardData.getData("text/plain");
     document.execCommand("insertText", false, text);
@@ -50,8 +51,15 @@ export default function MainThreeTodoUI({
   };
 
   const handleMainThreeTodoChange = (e: { target: { value: string } }, idx: number) => {
+    const rawValue = e.target.value;
+    const strippedValue = rawValue
+      .replace(/<br\s*\/?>/gi, "")
+      .replace(/&nbsp;/g, "")
+      .trim();
+    const cleanedText = strippedValue === "" ? "" : rawValue;
+
     const list = planData.mainThreeTodo.map((item, i) =>
-      i === idx ? { ...item, text: e.target.value } : { ...item }
+      i === idx ? { ...item, text: cleanedText } : { ...item }
     );
     updatePlanField("mainThreeTodo", list);
   };
@@ -124,7 +132,7 @@ export default function MainThreeTodoUI({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, idx: number) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (planData.mainThreeTodo.length - 1 > idx) {
@@ -201,13 +209,13 @@ export default function MainThreeTodoUI({
                         : ""
                     }
                     disabled={false}
-                    onKeyDown={(e: any) => handleKeyDown(e as React.KeyboardEvent, idx)}
+                    onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) => handleKeyDown(e, idx)}
                     style={{
                       backgroundColor: selectedTheme.mainThreeToDoBg,
                       borderBottom: selectedTheme.borders,
                       minHeight: "29px",
                     }}
-                    onPaste={(e: any) => handlePaste(e as React.ClipboardEvent)}
+                    onPaste={(e: React.ClipboardEvent<HTMLDivElement>) => handlePaste(e)}
                     onChange={(e) => handleMainThreeTodoChange(e, idx)}
                   />
                   <button

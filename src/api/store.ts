@@ -46,6 +46,10 @@ export const store = configureStore({
     getDefaultMiddleware({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+        warnAfter: 100,
+      },
+      immutableCheck: {
+        warnAfter: 100,
       },
     }).prepend(authListenerMiddleware.middleware),
 });
