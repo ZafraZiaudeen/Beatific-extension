@@ -313,9 +313,17 @@ const plannerSlice = createSlice({
       });
 
     builder
-      .addCase(fetchPlannerByDate.pending, (state) => {
+      .addCase(fetchPlannerByDate.pending, (state, action) => {
         state.loading = true;
         state.error = null;
+
+        // Reset to initial state for the requested date immediately
+        // This clears the inputs from the previous date while fetching
+        const requestedDate = action.meta.arg;
+        state.planData = {
+          ...INITIAL_PLAN_DATA,
+          date: requestedDate,
+        };
       })
       .addCase(fetchPlannerByDate.fulfilled, (state, action) => {
         state.loading = false;
@@ -332,10 +340,13 @@ const plannerSlice = createSlice({
       .addCase(fetchPlannerByDate.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Failed to fetch planner";
-        // Keep existing data or use initial data
-        if (!state.planData.date) {
-          state.planData = INITIAL_PLAN_DATA;
-        }
+
+        // If fetch fails (e.g. 404), reset to empty plan for the requested date
+        const requestedDate = action.meta.arg;
+        state.planData = {
+          ...INITIAL_PLAN_DATA,
+          date: requestedDate,
+        };
       });
 
     builder
