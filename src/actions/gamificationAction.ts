@@ -29,8 +29,8 @@ export const addPlannerPoints = createAsyncThunk<
   GamificationResponse,
   { fieldName: string; hasValue: boolean },
   { rejectValue: ApiError }
->("gamification/addPlannerPoints", async ({ hasValue }) => {
-  return await GamificationService.addPlannerPoints(hasValue);
+>("gamification/addPlannerPoints", async ({ fieldName, hasValue }) => {
+  return await GamificationService.updatePlannerPoints(fieldName, hasValue);
 });
 
 export const addDailyQuestionPoints = createAsyncThunk<
@@ -38,7 +38,7 @@ export const addDailyQuestionPoints = createAsyncThunk<
   { answer: string },
   { rejectValue: ApiError }
 >("gamification/addDailyQuestionPoints", async ({ answer }) => {
-  return await GamificationService.addDailyQuestionPoints(answer);
+  return await GamificationService.updateDailyQuestionPoints(answer);
 });
 
 export const syncGamification = createAsyncThunk<
@@ -74,4 +74,12 @@ export const resetDailyProgress = createAsyncThunk<
   { rejectValue: ApiError }
 >("gamification/resetDaily", async () => {
   return await GamificationService.resetDailyProgress();
+});
+
+export const recalculateFromPlanner = createAsyncThunk<
+  GamificationResponse,
+  Record<string, unknown>,
+  { rejectValue: ApiError }
+>("gamification/recalculateFromPlanner", async (planData) => {
+  return GamificationService.recalculateFromPlannerData(planData);
 });

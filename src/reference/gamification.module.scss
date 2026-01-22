@@ -1,0 +1,458 @@
+.container {
+  position: fixed;
+  top: 16px;
+  left: 15px;
+  z-index: 10;
+  padding-left: 20px;
+  border-radius: 0;
+  background-color: transparent;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  column-gap: 10px;
+  transition: all 0.3s ease-in-out;
+  width: 240px;
+  opacity: 1;
+  cursor: pointer;
+
+  .hLine {
+    width: 1px;
+    height: 40px;
+    background: #fff;
+    margin-top: 12px;
+    margin-left: 12px;
+  }
+
+  .index {
+    display: none;
+  }
+
+  .levelName {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .todayLevelWrapper {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    column-gap: 2px;
+    height: auto;
+
+    .closeBtnContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #fff;
+      border-radius: 50% !important;
+      transition: 0.3s ease-in-out;
+
+      .closeBtn {
+        width: 24px;
+        height: 24px;
+        transition: 0.3s ease-in-out;
+        border-radius: 50% !important;
+
+        .closeIcon {
+          width: 24px;
+          height: 24px;
+          color: #000;
+          transition: 0.3s ease-in-out;
+        }
+      }
+
+      &:hover {
+        .closeBtn {
+          background: #000;
+
+          .closeIcon {
+            color: #fff;
+          }
+        }
+      }
+    }
+
+    .levelIconsWrapper {
+      width: 100%;
+      display: flex;
+      position: relative;
+
+      .levelIconContainer {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-left: 36px;
+      }
+    }
+
+    .line {
+      width: 0;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .todayLevel {
+      display: flex;
+      align-items: flex-end;
+      min-width: 60px;
+      column-gap: 6px;
+      width: auto;
+
+      margin-right: 8px;
+
+      span {
+        letter-spacing: 2px;
+        font-family: "Canela Light";
+      }
+
+      .separator {
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .currentLevel {
+        font-size: 24px;
+        transition: 0.3s ease-in-out;
+      }
+      .total {
+        margin-bottom: 2px;
+        transition: 0.3s ease-in-out;
+      }
+    }
+    .iconWrapper {
+      position: relative;
+
+      .visible {
+        transform: scale(1) !important;
+        width: 64px !important;
+        max-height: 64px !important;
+        background: #fff;
+        border-radius: 360px;
+        border: 1px solid #fff;
+      }
+
+      .progressbarContainer {
+        width: 0;
+        max-height: 0;
+        transform: scale(0);
+        transition: 0.3s ease-in-out;
+
+        .hidden {
+          opacity: 0;
+        }
+
+        .icon {
+          width: 32px;
+          height: 32px;
+        }
+        .videoIcon {
+          display: none;
+        }
+        .levelDone {
+          width: 20px;
+          height: 20px;
+          border: 0.3px solid #ffffff;
+          border-radius: 360px;
+          padding: 1px;
+          position: absolute;
+          top: -9px;
+          left: 50%;
+          transform: translateX(-50%);
+          background-color: #000;
+        }
+      }
+    }
+
+    .treeContainer {
+      min-width: 92px;
+      height: 92px;
+      background-color: #fff;
+      border-radius: 50%;
+      opacity: 0;
+      position: relative;
+      transition: 0.3s ease-in-out;
+
+      .fruitsContainer {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        column-gap: 4px;
+        z-index: 999;
+        width: 100%;
+        height: 100%;
+
+        .fruits {
+          width: 16px;
+          height: auto;
+          z-index: 999;
+
+          &:nth-child(1) {
+            position: absolute;
+            top: 27px;
+            left: 26px;
+          }
+          &:nth-child(2) {
+            position: absolute;
+            top: 34px;
+            right: 18px;
+          }
+          &:nth-child(3) {
+            position: absolute;
+            bottom: 19px;
+            left: 15px;
+          }
+          &:nth-child(4) {
+            position: absolute;
+            bottom: 22px;
+            right: 15px;
+          }
+        }
+      }
+
+      .tree {
+        width: 100%;
+        height: 100%;
+        max-width: 92px;
+        border: 3px solid #fff;
+        border-radius: 360px;
+      }
+      .treeOverlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    .visibleTree {
+      opacity: 1 !important;
+      position: relative;
+      transition: 0.3s ease-in-out;
+    }
+  }
+
+  .button {
+    opacity: 0;
+    transition: 0.3s ease-in-out;
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    color: #fff;
+    font-size: 12px;
+    padding: 10px 10px 10px 20px;
+    background-color: #fff;
+    text-align: left;
+    border-radius: 8px;
+    margin-top: 80px;
+    position: absolute;
+    font-family: "Quicksand";
+    font-weight: 500;
+  }
+
+  .progressBar {
+  }
+}
+
+.open {
+  opacity: 1;
+  background-color: #f8f8f8;
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+  padding: 28px 32px;
+  flex-direction: column;
+
+  .hLine {
+    width: 1px;
+    height: 40px;
+    background-color: #707070 !important;
+    position: absolute;
+    top: 44px;
+    z-index: 999;
+    left: 0;
+    margin: 0 !important;
+  }
+
+  .line {
+    width: 100% !important;
+    height: 6px !important;
+    background-color: #dbdbdb !important;
+    position: absolute;
+    top: 62px;
+    left: 0;
+    opacity: 1 !important;
+    animation-delay: 0.3s;
+    animation: lineAnimation 1s ease-in-out;
+    overflow: hidden;
+
+    .progressLine {
+      width: 0;
+      height: 100%;
+      background-color: #000;
+    }
+  }
+
+  .treeContainer {
+    opacity: 1 !important;
+    transition: 0.3s ease-in-out;
+    position: relative;
+    top: 14px;
+    left: -2px;
+
+    .tree {
+      border-width: 1px;
+      border-color: #0a0a0ab8;
+      min-width: 80px;
+    }
+  }
+
+  .todayLevel {
+    display: flex;
+    align-items: flex-end;
+    min-width: 60px;
+    column-gap: 6px;
+    width: 94px !important;
+    color: #000;
+    margin-top: 26px;
+
+    span {
+      letter-spacing: 2px;
+      font-family: "Canela Light";
+    }
+
+    .separator {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .currentLevel {
+      font-size: 26px !important;
+    }
+    .total {
+      margin-bottom: 2px;
+      font-size: 14px;
+    }
+  }
+  .iconWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    row-gap: 18px;
+
+    .visible {
+      border: none !important;
+    }
+
+    .index {
+      color: #5f5f5f;
+      font-family: "Canela Regular";
+      font-size: 16px;
+      text-align: center;
+      width: 100%;
+      margin-left: 4px; // to make it centered
+      display: block;
+    }
+
+    .activeLevelName {
+      opacity: 1 !important;
+    }
+
+    .levelName {
+      position: absolute;
+      font-size: 16px;
+      font-family: "Quicksand Regular";
+      color: #fff;
+      text-align: center;
+      margin-left: 4px;
+      opacity: 0;
+      letter-spacing: normal;
+      background: #000;
+      padding: 6px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      width: auto;
+      height: auto;
+      bottom: -58px;
+
+      .tail {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    .progressbarContainer {
+      margin: 0 6px;
+      max-height: 64px;
+      transform: scale(1) !important;
+      width: 64px !important;
+      max-height: 64px !important;
+      background-color: #fff !important;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 360px;
+
+      .icon {
+        width: 24px;
+        height: 24px;
+        color: #000;
+      }
+      .videoIcon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-9.5px, -9.5px);
+        display: flex !important;
+        width: 28px;
+        height: 28px;
+        color: #000;
+
+        scale: 1.5;
+        border-radius: 50%;
+      }
+    }
+
+    &:hover {
+      .levelName {
+        opacity: 1;
+        transition: 0.3s ease-in-out;
+      }
+    }
+  }
+
+  .button {
+    position: relative;
+    opacity: 1;
+    animation: delay 0.5s forwards;
+    color: #000;
+
+    .boldText {
+      font-weight: 700;
+    }
+  }
+}
+@keyframes delay {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes lineAnimation {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

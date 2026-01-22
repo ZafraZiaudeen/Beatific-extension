@@ -36,6 +36,23 @@ export const validatePassword = (password: string): string | undefined => {
   return undefined;
 };
 
+export const validateSettingPassword = (password: string): string | undefined => {
+  if (!password.trim()) {
+    return "Password is required";
+  }
+
+  if (password.length < 8) {
+    return "Password must contain at least 8 characters, including UPPER/lowercase and numbers!";
+  }
+
+  const complexityRegex = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/;
+  if (!complexityRegex.test(password)) {
+    return "Password must contain at least 8 characters, including UPPER/lowercase and numbers!";
+  }
+
+  return undefined;
+};
+
 export const validateRequired = (
   value: string,
   fieldName: string = "This field"

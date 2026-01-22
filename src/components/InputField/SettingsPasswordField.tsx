@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { setFieldValue, setFieldError } from "@/slices/formSlice";
+import { setFieldValue } from "@/slices/formSlice";
 import eyeOpen from "../../assets/images/eyeOpen.svg";
 import eyeClosed from "../../assets/images/eyeClosed.svg";
 
@@ -17,24 +17,17 @@ const SettingsPasswordField: React.FC<SettingsPasswordFieldProps> = ({
   form,
   name,
   placeholder = "",
-  validate,
   dotColor = "#65d6ff",
   className = "",
 }) => {
   const dispatch = useAppDispatch();
   const storedValue = useAppSelector((state) => state.form.forms[form]?.[name]);
   const value = typeof storedValue === "string" ? storedValue : "";
-  const error = useAppSelector((state) => state.form.errors[form]?.[name]);
 
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   const handleChange = (newValue: string) => {
     dispatch(setFieldValue({ form, name, value: newValue }));
-
-    if (validate) {
-      const validationError = validate(newValue);
-      dispatch(setFieldError({ form, name, error: validationError }));
-    }
   };
 
   return (
@@ -65,7 +58,6 @@ const SettingsPasswordField: React.FC<SettingsPasswordFieldProps> = ({
           </button>
         </div>
       </div>
-      {error && <div className="text-red-500 text-[10px] mt-1 ml-[51px]">{error}</div>}
     </div>
   );
 };

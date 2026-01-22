@@ -1,9 +1,8 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { CircularProgressbarWithChildren, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
-import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { fetchGamification } from "@/actions/gamificationAction";
-import { initializeFromLocalStorage } from "@/slices/gamificationSlice";
+import { useAppSelector } from "@/api/hooks";
+import GamificationService from "@/services/gamificationService";
 
 import DefaultClose from "@/assets/images/defaultClose.svg?react";
 import Rake from "@/assets/images/levels/rake.svg?react";
@@ -48,12 +47,38 @@ interface DailyLevel {
 }
 
 export default function Gamification() {
-  const dispatch = useAppDispatch();
-  const { points, progress } = useAppSelector((state) => state.gamification);
+  const planData = useAppSelector((state) => state.planner.planData);
+  const isToday = useAppSelector((state) => state.planner.isToday);
 
   const total = 30;
   const difference = 16.6;
   const [open, setOpen] = useState(false);
+  const [updateTrigger, setUpdateTrigger] = useState(0);
+
+  useEffect(() => {
+    const handleTogglesSaved = () => {
+      setUpdateTrigger((prev) => prev + 1);
+    };
+
+    window.addEventListener("togglesSaved", handleTogglesSaved);
+
+    const handleCloseAll = () => {
+      setOpen(false);
+    };
+    window.addEventListener("closeAllPanels", handleCloseAll);
+
+    return () => {
+      window.removeEventListener("togglesSaved", handleTogglesSaved);
+      window.removeEventListener("closeAllPanels", handleCloseAll);
+    };
+  }, []);
+
+  const { points, progress } = useMemo(() => {
+    const calculatedPoints = GamificationService.getPoints(planData as Record<string, unknown>);
+    const calculatedProgress = (calculatedPoints / total) * 100;
+
+    return { points: calculatedPoints, progress: calculatedProgress };
+  }, [planData, isToday, updateTrigger]);
 
   const dailyLevels: DailyLevel[] = useMemo(
     () => [
@@ -172,25 +197,6 @@ export default function Gamification() {
       currentLevel: level.level,
     };
   }, [dailyLevels, progress]);
-
-  useEffect(() => {
-    // Initialize from local storage first
-    dispatch(initializeFromLocalStorage());
-
-    // Then try to fetch from server
-    dispatch(fetchGamification());
-
-    const handleGetPoints = () => {
-      // Reinitialize when toggles are saved
-      dispatch(initializeFromLocalStorage());
-    };
-
-    window.addEventListener("togglesSaved", handleGetPoints);
-
-    return () => {
-      window.removeEventListener("togglesSaved", handleGetPoints);
-    };
-  }, [dispatch]);
 
   const handleClick = useCallback(() => {
     if (open) return;

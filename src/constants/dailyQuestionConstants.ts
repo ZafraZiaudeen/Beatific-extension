@@ -1,4 +1,4 @@
-export const DEFAULT_QUESTION = "What do I want to invite more of into my life?";
+export const DEFAULT_QUESTION = ""; // Empty - will be fetched from database
 
 export const STORAGE_KEYS = {
   QUESTION: "dailyQuestion",

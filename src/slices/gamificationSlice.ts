@@ -5,6 +5,7 @@ import {
   addDailyQuestionPoints,
   syncGamification,
   resetDailyProgress,
+  recalculateFromPlanner,
 } from "@/actions/gamificationAction";
 import type { GamificationData } from "@/api/gamificationApi";
 
@@ -179,6 +180,15 @@ const gamificationSlice = createSlice({
         state.level = gamification.level;
         state.dailyProgress = gamification.dailyProgress;
         state.progress = 0;
+      })
+
+      .addCase(recalculateFromPlanner.fulfilled, (state, action) => {
+        const { gamification } = action.payload;
+        state.points = gamification.points;
+        state.level = gamification.level;
+        state.dailyProgress = gamification.dailyProgress;
+        state.lastActivityDate = gamification.lastActivityDate;
+        state.progress = calculateProgress(gamification.points);
       });
   },
 });

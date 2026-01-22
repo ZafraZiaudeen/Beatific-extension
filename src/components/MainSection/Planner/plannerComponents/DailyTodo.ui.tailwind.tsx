@@ -60,6 +60,7 @@ export default function DailyTodoUI({
 
   const handleDelete = (e: React.MouseEvent, idx: number) => {
     e.preventDefault();
+    e.stopPropagation();
     if (planData.dailyToDo.length > 1) {
       const list = planData.dailyToDo.filter((_, i) => i !== idx).map((item) => ({ ...item }));
       updatePlanField("dailyToDo", list);
@@ -76,6 +77,7 @@ export default function DailyTodoUI({
 
   const handleAddbutton = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     const list = [
       ...planData.dailyToDo.map((item) => ({ ...item })),
       { _id: Date.now().toString(), text: "", checked: false },
