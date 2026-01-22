@@ -33,7 +33,6 @@ interface SettingsState {
   twentyFourHours: boolean;
   quoteOrBible: string;
   gamification: boolean;
-  autoPushToTomorrow: boolean;
   plannerCover: boolean;
   coverColor: string;
   springIndex: number;
@@ -92,7 +91,6 @@ const initialState: SettingsState = {
   twentyFourHours: getLocalStorageBoolean("twentyFourHours", true),
   quoteOrBible: getLocalStorageString("showQuoteOrBible", "quote"),
   gamification: getLocalStorageBoolean("gamification", true),
-  autoPushToTomorrow: getLocalStorageBoolean("autoPushToTomorrow", true),
   plannerCover: getLocalStorageBoolean("plannerCover", true),
   coverColor: getLocalStorageString("coverColor", coverColors[0]),
   springIndex: parseInt(getLocalStorageString("spring", "0")),
@@ -131,10 +129,7 @@ const settingsSlice = createSlice({
       state.gamification = action.payload;
       localStorage.setItem("gamification", JSON.stringify(action.payload));
     },
-    setAutoPushToTomorrow: (state, action: PayloadAction<boolean>) => {
-      state.autoPushToTomorrow = action.payload;
-      localStorage.setItem("autoPushToTomorrow", JSON.stringify(action.payload));
-    },
+    // setAutoPushToTomorrow removed — feature not implemented elsewhere
     setPlannerCover: (state, action: PayloadAction<boolean>) => {
       state.plannerCover = action.payload;
       localStorage.setItem("plannerCover", JSON.stringify(action.payload));
@@ -170,7 +165,6 @@ export const {
   setTwentyFourHours,
   setQuoteOrBible,
   setGamification,
-  setAutoPushToTomorrow,
   setPlannerCover,
   setPlannerToggles,
   updatePlannerToggle,

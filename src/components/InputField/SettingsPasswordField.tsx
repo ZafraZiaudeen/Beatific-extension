@@ -37,13 +37,13 @@ const SettingsPasswordField: React.FC<SettingsPasswordFieldProps> = ({
           className="h-[7px] w-[7px] min-w-[7px] rounded-full"
           style={{ backgroundColor: dotColor }}
         />
-        <div className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full flex items-center">
+        <div className="ml-[14px] w-[270px] h-[28px] border-[0.7px] border-[#ffe0e0] rounded-full flex items-center focus-within:ring-2 focus-within:ring-[#c62ef8]">
           <input
             type={passwordVisible ? "text" : "password"}
             placeholder={placeholder}
             value={value}
             onChange={(e) => handleChange(e.target.value)}
-            className="w-[270px] h-[26px] rounded-full border-none pl-[15px] text-[12px] focus:outline-[#c62ef8]"
+            className="w-[270px] h-[26px] rounded-full border-none pl-[15px] text-[12px] focus:outline-none"
           />
           <button
             onClick={() => setPasswordVisible(!passwordVisible)}

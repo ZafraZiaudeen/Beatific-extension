@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAlert } from "@/contexts/AlertContext";
+import type { User, UpdateProfileCredentials } from "@/api/types";
 import ToggleSwitch from "./ToggleSwitch";
 import { coverColors, monthNames } from "@/constants";
 import { springs } from "@/constants/springs";
@@ -17,7 +18,6 @@ import {
   setTwentyFourHours,
   setQuoteOrBible,
   setGamification,
-  setAutoPushToTomorrow,
   setPlannerCover,
   setPlannerToggles,
   setCoverColor,
@@ -36,7 +36,7 @@ import defaultCloseIcon from "@/assets/images/defaultClose.svg";
 import checkMark from "@/assets/images/checkMark.svg";
 
 interface SettingsProps {
-  setUser?: (user: any) => void;
+  setUser?: (user: User) => void;
   isLoggedIn?: boolean;
   wantToSignUp?: boolean;
   toggleSettings: () => void;
@@ -61,7 +61,6 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
   const twentyFourHours = useAppSelector((state) => state.settings.twentyFourHours);
   const quoteOrBible = useAppSelector((state) => state.settings.quoteOrBible);
   const gamification = useAppSelector((state) => state.settings.gamification);
-  const autoPushToTomorrow = useAppSelector((state) => state.settings.autoPushToTomorrow);
   const plannerCover = useAppSelector((state) => state.settings.plannerCover);
   const plannerToggles = useAppSelector((state) => state.settings.plannerToggles);
 
@@ -237,7 +236,7 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
       }
 
       if (nameValue !== user?.name || dob.day || dob.month || dob.year) {
-        const profileData: any = {};
+        const profileData: UpdateProfileCredentials = {};
 
         if (nameValue && nameValue !== user?.name) {
           profileData.name = nameValue;
@@ -634,15 +633,6 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
                       name="Farm"
                       id="gamificationSwitch"
                       dotColor="blue"
-                    />
-                    <hr className="w-[84%] border-[0.5px] border-black/10 mx-auto" />
-
-                    <ToggleSwitch
-                      checked={autoPushToTomorrow}
-                      onChange={() => dispatch(setAutoPushToTomorrow(!autoPushToTomorrow))}
-                      name="Auto push to tomorrow"
-                      id="autoPushToTomorrow"
-                      dotColor="green"
                     />
                   </div>
                 </div>
