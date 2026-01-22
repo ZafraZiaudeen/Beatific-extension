@@ -130,7 +130,7 @@ class GamificationService {
   }
 
   private static getMealsPoints(
-    meals: Record<string, Array<{ meal?: string }>>,
+    meals: Record<string, Array<{ meal?: string; calories?: string }>>,
     enabled: string[]
   ): number {
     let points = 0;
@@ -146,6 +146,23 @@ class GamificationService {
         });
       }
     });
+
+    const hasBreakfastCalories =
+      meals.breakfast &&
+      Array.isArray(meals.breakfast) &&
+      meals.breakfast.some((item) => !isTextEmpty(item?.calories));
+    const hasLunchCalories =
+      meals.lunch &&
+      Array.isArray(meals.lunch) &&
+      meals.lunch.some((item) => !isTextEmpty(item?.calories));
+    const hasDinnerCalories =
+      meals.dinner &&
+      Array.isArray(meals.dinner) &&
+      meals.dinner.some((item) => !isTextEmpty(item?.calories));
+
+    if (hasBreakfastCalories && hasLunchCalories && hasDinnerCalories) {
+      points += 1;
+    }
 
     return points;
   }
@@ -187,13 +204,15 @@ class GamificationService {
       (data.dailyToDo as Array<{ text?: string; checked?: boolean }>) || []
     );
 
-    let mealsData: Record<string, Array<{ meal?: string }>> = {};
+    let mealsData: Record<string, Array<{ meal?: string; calories?: string }>> = {};
     if (data.meals) {
-      mealsData = data.meals as Record<string, Array<{ meal?: string }>>;
+      mealsData = data.meals as Record<string, Array<{ meal?: string; calories?: string }>>;
     } else {
-      if (data.breakfast) mealsData.breakfast = data.breakfast as Array<{ meal?: string }>;
-      if (data.lunch) mealsData.lunch = data.lunch as Array<{ meal?: string }>;
-      if (data.dinner) mealsData.dinner = data.dinner as Array<{ meal?: string }>;
+      if (data.breakfast)
+        mealsData.breakfast = data.breakfast as Array<{ meal?: string; calories?: string }>;
+      if (data.lunch) mealsData.lunch = data.lunch as Array<{ meal?: string; calories?: string }>;
+      if (data.dinner)
+        mealsData.dinner = data.dinner as Array<{ meal?: string; calories?: string }>;
     }
     const mealsPoints = this.getMealsPoints(mealsData, enabled);
 
