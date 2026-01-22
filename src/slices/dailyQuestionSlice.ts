@@ -1,10 +1,24 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { fetchDailyQuestion, saveDailyAnswer } from "@/actions/dailyQuestionAction";
+import {
+  fetchDailyQuestion,
+  fetchPlannerDateQuestion,
+  saveDailyAnswer,
+} from "@/actions/dailyQuestionAction";
 import { DEFAULT_QUESTION } from "@/constants/dailyQuestionConstants";
 
 const getDateStorageKey = (date: string, suffix: string): string => {
   return `dailyQuestion_${date}_${suffix}`;
 };
+
+interface PlannerQuestionState {
+  question: string;
+  questionId?: string;
+  answer: string;
+  date: string;
+  loading: boolean;
+  error: string | null;
+  hasQuestion: boolean;
+}
 
 interface DailyQuestionState {
   question: string;
@@ -16,6 +30,7 @@ interface DailyQuestionState {
   error: string | null;
   currentDate: string;
   lastFetchedDate: string | null;
+  plannerQuestion: PlannerQuestionState;
 }
 
 const initialState: DailyQuestionState = {
@@ -28,6 +43,15 @@ const initialState: DailyQuestionState = {
   error: null,
   currentDate: new Date().toISOString().split("T")[0] as string,
   lastFetchedDate: null,
+  plannerQuestion: {
+    question: "",
+    questionId: undefined,
+    answer: "",
+    date: new Date().toISOString().split("T")[0] as string,
+    loading: false,
+    error: null,
+    hasQuestion: false,
+  },
 };
 
 const dailyQuestionSlice = createSlice({
@@ -120,6 +144,62 @@ const dailyQuestionSlice = createSlice({
       state.answer = "";
       localStorage.removeItem(getDateStorageKey(state.currentDate, "answer"));
     },
+
+    // Planner-specific reducers
+    setPlannerQuestion: (
+      state,
+      action: PayloadAction<{ question: string; id?: string; date: string }>
+    ) => {
+      const { question, id, date } = action.payload;
+      state.plannerQuestion.question = question;
+      state.plannerQuestion.questionId = id;
+      state.plannerQuestion.date = date;
+      state.plannerQuestion.hasQuestion = !!question;
+
+      localStorage.setItem(getDateStorageKey(date, "question"), question);
+      if (id) {
+        localStorage.setItem(getDateStorageKey(date, "questionId"), id);
+      }
+    },
+
+    setPlannerAnswer: (state, action: PayloadAction<{ answer: string; date: string }>) => {
+      const { answer, date } = action.payload;
+      state.plannerQuestion.answer = answer;
+      localStorage.setItem(getDateStorageKey(date, "answer"), answer);
+    },
+
+    setPlannerDate: (state, action: PayloadAction<string>) => {
+      const newDate = action.payload;
+      state.plannerQuestion.date = newDate;
+
+      const cachedQuestion = localStorage.getItem(getDateStorageKey(newDate, "question"));
+      const cachedQuestionId = localStorage.getItem(getDateStorageKey(newDate, "questionId"));
+      const cachedAnswer = localStorage.getItem(getDateStorageKey(newDate, "answer"));
+
+      if (cachedQuestion) {
+        state.plannerQuestion.question = cachedQuestion;
+        state.plannerQuestion.questionId = cachedQuestionId || undefined;
+        state.plannerQuestion.hasQuestion = true;
+      } else {
+        state.plannerQuestion.question = "";
+        state.plannerQuestion.questionId = undefined;
+        state.plannerQuestion.hasQuestion = false;
+      }
+
+      state.plannerQuestion.answer = cachedAnswer || "";
+    },
+
+    clearPlannerQuestion: (state) => {
+      state.plannerQuestion = {
+        question: "",
+        questionId: undefined,
+        answer: "",
+        date: state.plannerQuestion.date,
+        loading: false,
+        error: null,
+        hasQuestion: false,
+      };
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -158,6 +238,44 @@ const dailyQuestionSlice = createSlice({
       .addCase(saveDailyAnswer.pending, () => {})
       .addCase(saveDailyAnswer.fulfilled, () => {})
       .addCase(saveDailyAnswer.rejected, () => {});
+
+    builder
+      .addCase(fetchPlannerDateQuestion.pending, (state) => {
+        state.plannerQuestion.loading = true;
+        state.plannerQuestion.error = null;
+      })
+      .addCase(fetchPlannerDateQuestion.fulfilled, (state, action) => {
+        const { question, id, requestedDate, hasQuestion } = action.payload;
+
+        state.plannerQuestion.loading = false;
+        state.plannerQuestion.error = null;
+        state.plannerQuestion.date = requestedDate;
+        state.plannerQuestion.hasQuestion = hasQuestion;
+
+        if (hasQuestion && question) {
+          state.plannerQuestion.question = question;
+          state.plannerQuestion.questionId = id;
+
+          localStorage.setItem(getDateStorageKey(requestedDate, "question"), question);
+          if (id) {
+            localStorage.setItem(getDateStorageKey(requestedDate, "questionId"), id);
+          }
+        } else {
+          state.plannerQuestion.question = "";
+          state.plannerQuestion.questionId = undefined;
+        }
+
+        const cachedAnswer = localStorage.getItem(getDateStorageKey(requestedDate, "answer"));
+        state.plannerQuestion.answer = cachedAnswer || "";
+      })
+      .addCase(fetchPlannerDateQuestion.rejected, (state, action) => {
+        state.plannerQuestion.loading = false;
+        state.plannerQuestion.error =
+          action.payload?.message || action.error?.message || "Failed to fetch question";
+        state.plannerQuestion.hasQuestion = false;
+        state.plannerQuestion.question = "";
+        state.plannerQuestion.questionId = undefined;
+      });
   },
 });
 
@@ -170,6 +288,10 @@ export const {
   setCurrentDate,
   initializeDailyQuestion,
   clearAnswer,
+  setPlannerQuestion,
+  setPlannerAnswer,
+  setPlannerDate,
+  clearPlannerQuestion,
 } = dailyQuestionSlice.actions;
 
 export default dailyQuestionSlice.reducer;

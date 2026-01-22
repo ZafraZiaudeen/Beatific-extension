@@ -1,20 +1,20 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Tooltip } from "@mui/material";
 import ContentEditable from "react-contenteditable";
-import { useAppSelector, useAppDispatch } from "@/api/hooks";
-import { setAnswer } from "@/slices/dailyQuestionSlice";
-import { addDailyQuestionPoints } from "@/actions/gamificationAction";
+import { usePlannerDailyQuestion } from "@/hooks/usePlannerDailyQuestion";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 import happy from "../../../../assets/images/happy.png";
 import sad from "../../../../assets/images/sad.png";
 import sadGif from "../../../../assets/images/sad.gif";
 import happyGif from "../../../../assets/images/happy.gif";
 import MoonIcon from "@/assets/images/moonIcon.svg?react";
+import { type ColorTheme } from "@/constants/themes";
+import { type PlannerData } from "@/api/types";
 
 interface DarkBottomUIProps {
   styles?: Record<string, string>;
-  selectedTheme: any;
-  planData: any;
+  selectedTheme: ColorTheme;
+  planData: PlannerData;
   updatePlanField: (field: string, value: unknown) => void;
   plannerToggles: {
     todayHappyScale?: { value: boolean };
@@ -46,31 +46,17 @@ export default function DarkBottomUI({
   updatePlanField,
   plannerToggles,
 }: DarkBottomUIProps) {
-  const dispatch = useAppDispatch();
-  const dailyQuestionFromState = useAppSelector((state) => state.dailyQuestion.question);
-  const dailyAnswerFromState = useAppSelector((state) => state.dailyQuestion.answer);
-  const dailyQuestionLoading = useAppSelector((state) => state.dailyQuestion.loading);
-  const isToday = useAppSelector((state) => state.planner.isToday);
-  const gamificationTimerRef = useRef<number | null>(null);
+  // Use the planner-specific daily question hook
+  const {
+    question: plannerQuestionText,
+    answer: plannerAnswer,
+    loading: plannerQuestionLoading,
+    hasQuestion,
+    updateAnswer,
+  } = usePlannerDailyQuestion();
 
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
-
-  const [dailyQuestionValue, setDailyQuestionValue] = useState(() => {
-    if (dailyQuestionFromState?.trim()) {
-      return {
-        question: dailyQuestionFromState,
-        answer: dailyAnswerFromState || planData.dailyQuestion?.answer || "",
-      };
-    }
-    if (planData.dailyQuestion?.question?.trim()) {
-      return planData.dailyQuestion;
-    }
-    return {
-      question: "",
-      answer: planData.dailyQuestion?.answer || dailyAnswerFromState || "",
-    };
-  });
 
   const [moonColor, setMoonColor] = useState(true);
   const [happyScaleInfoOpen, setHappyScaleInfoOpen] = useState(false);
@@ -84,14 +70,6 @@ export default function DarkBottomUI({
 
   const happinessScale = plannerToggles?.todayHappyScale?.value;
   const happyMoment = plannerToggles?.todayHappyMoment?.value;
-
-  useEffect(() => {
-    return () => {
-      if (gamificationTimerRef.current) {
-        clearTimeout(gamificationTimerRef.current);
-      }
-    };
-  }, []);
 
   const handleHappyScaleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updatePlanField("happyScale", e.target.value);
@@ -109,54 +87,18 @@ export default function DarkBottomUI({
 
   const handleDailyQuestionChange = (e: { target: { value: string } }) => {
     const newAnswer = e.target.value;
-    const updatedQuestion = {
-      question: dailyQuestionValue?.question,
-      answer: newAnswer,
-    };
-    setDailyQuestionValue(updatedQuestion);
-    updatePlanField("dailyQuestion", updatedQuestion);
-
-    dispatch(setAnswer(newAnswer));
-
-    if (isToday) {
-      if (gamificationTimerRef.current) {
-        clearTimeout(gamificationTimerRef.current);
-      }
-      gamificationTimerRef.current = window.setTimeout(() => {
-        dispatch(addDailyQuestionPoints({ answer: newAnswer }));
-      }, 500);
-    }
+    updateAnswer(newAnswer);
   };
 
   useEffect(() => {
     setMoonColor(selectedTheme.name === "white");
   }, [selectedTheme]);
 
-  useEffect(() => {
-    const currentQuestion = dailyQuestionFromState?.trim()
-      ? dailyQuestionFromState
-      : planData.dailyQuestion?.question?.trim()
-        ? planData.dailyQuestion.question
-        : null;
-
-    const currentAnswer = dailyAnswerFromState || planData.dailyQuestion?.answer || "";
-
-    if (currentQuestion) {
-      setDailyQuestionValue({
-        question: currentQuestion,
-        answer: currentAnswer,
-      });
-    } else if (currentAnswer) {
-      setDailyQuestionValue((prev: { question: string | undefined; answer: string }) => ({
-        ...prev,
-        answer: currentAnswer,
-      }));
-    }
-  }, [planData.dailyQuestion, dailyQuestionFromState, dailyAnswerFromState, dailyQuestionLoading]);
-
-  const happyScaleInt = parseInt(happyScaleValue || "0", 10);
+  const happyScaleInt = parseInt(String(happyScaleValue || "0"), 10);
 
   const scaleItems = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"];
+
+  const shouldShowQuestion = plannerToggles?.todayQuestion?.value && hasQuestion;
 
   return (
     <div
@@ -352,7 +294,7 @@ export default function DarkBottomUI({
         )}
       </div>
 
-      {plannerToggles?.todayQuestion?.value && (
+      {shouldShowQuestion && (
         <div className="ml-[51px] w-[603px] max-w-[603px] pr-5 animate-scale-up-center max-md:pr-5 max-md:pl-5 max-md:ml-0 max-md:max-w-full max-md:w-full">
           <div className="relative flex items-center gap-[13px] w-fit section-name max-md:w-full max-md:pr-0">
             <Tooltip
@@ -402,17 +344,14 @@ export default function DarkBottomUI({
                 TODAY'S QUESTION -
               </span>
               <span className="tracking-[0] max-md:w-full max-md:break-words">
-                {dailyQuestionLoading ? "" : dailyQuestionValue?.question}
+                {plannerQuestionLoading ? "" : plannerQuestionText}
               </span>
             </div>
           </div>
           <ContentEditable
             id="todayQuestion"
             className="border-l-0 border-r-0 border-t-0 outline-none overflow-hidden font-sans border-b-[0.5px] border-b-[#e2e2e2] w-full max-w-full h-[22px] text-[#4e1f77] mt-[7px] p-0 min-h-[22px] inline-block overflow-y-hidden max-md:w-full"
-            html={
-              dailyQuestionValue?.answer?.replaceAll("\n", "<br>")?.replaceAll("undefined", "") ||
-              ""
-            }
+            html={plannerAnswer?.replaceAll("\n", "<br>")?.replaceAll("undefined", "") || ""}
             disabled={false}
             onChange={handleDailyQuestionChange}
             onPaste={handlePaste}

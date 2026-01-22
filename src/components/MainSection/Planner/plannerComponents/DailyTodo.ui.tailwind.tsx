@@ -5,10 +5,11 @@ import drag from "../../../../assets/images/drag.svg";
 import checkMark from "../../../../assets/images/checkMark.svg";
 import TrashIcon from "@/assets/images/trashIcon.svg?react";
 import PlusIcon from "@/assets/images/plusIcon.svg?react";
+import { type ColorTheme } from "@/constants/themes";
 
 interface DailyTodoUIProps {
   styles?: Record<string, string>;
-  selectedTheme: Record<string, any>;
+  selectedTheme: ColorTheme;
   planData: {
     dailyToDo: Array<{ _id: string; text: string; checked: boolean }>;
     [key: string]: unknown;
@@ -52,8 +53,16 @@ export default function DailyTodoUI({
   };
 
   const handleDailyTodoText = (e: { target: { value: string } }, idx: number) => {
+    // Strip HTML tags and check if the content is empty (only whitespace or <br> tags)
+    const rawValue = e.target.value;
+    const strippedValue = rawValue
+      .replace(/<br\s*\/?>/gi, "")
+      .replace(/&nbsp;/g, "")
+      .trim();
+    const cleanedText = strippedValue === "" ? "" : rawValue;
+
     const list = planData.dailyToDo.map((item, i) =>
-      i === idx ? { ...item, text: e.target.value } : { ...item }
+      i === idx ? { ...item, text: cleanedText } : { ...item }
     );
     updatePlanField("dailyToDo", list);
   };
@@ -146,7 +155,6 @@ export default function DailyTodoUI({
           borderRadius: isMainThree ? "0 0 10px 10px" : "10px",
         }}
       >
-        {/* Vertical lines - only show when connected to MainThree */}
         {isMainThree && (
           <>
             <div
