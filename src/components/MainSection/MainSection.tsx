@@ -52,8 +52,6 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
   const plannerVisible = useSelector((state: RootState) => state.ui.planner.visible);
   const settingsVisible = useSelector((state: RootState) => state.ui.settings.visible);
-  const chatVisible = useSelector((state: RootState) => state.ui.chatVisible);
-  const relaxSoundsVisible = useSelector((state: RootState) => state.ui.relaxSounds.visible);
 
   const displayQuestion = useSelector((state: RootState) => state.settings.displayQuestion);
   const quoteOrBible = useSelector((state: RootState) => state.settings.quoteOrBible);
@@ -84,17 +82,12 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
 
   const toggleChat = useCallback(() => {
     dispatch(toggleChatVisible());
-    if (!chatVisible && settingsVisible) {
-      setTimeout(() => dispatch(closeSettings()), 200);
-    }
-  }, [chatVisible, settingsVisible, dispatch]);
+  }, [dispatch]);
 
   const toggleRelaxSounds = useCallback(() => {
     dispatch(toggleRelaxSoundsVisible());
-    if (!relaxSoundsVisible && settingsVisible) {
-      setTimeout(() => dispatch(closeSettings()), 200);
-    }
-  }, [relaxSoundsVisible, settingsVisible, dispatch]);
+    // Do not auto-close Settings when opening RelaxSounds
+  }, [dispatch]);
 
   const togglePlanner = useCallback(() => {
     if (plannerVisible) {
@@ -139,6 +132,12 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
       }
 
       dispatch(closeAllPanels());
+      // Notify components that listen for global close events (e.g. Gamification)
+      try {
+        window.dispatchEvent(new CustomEvent("closeAllPanels"));
+      } catch (err) {
+        // ignore in non-browser environments
+      }
     },
     [dispatch]
   );

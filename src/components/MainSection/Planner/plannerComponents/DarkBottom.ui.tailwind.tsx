@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Tooltip } from "@mui/material";
 import ContentEditable from "react-contenteditable";
+import { useAppSelector, useAppDispatch } from "@/api/hooks";
+import { setAnswer } from "@/slices/dailyQuestionSlice";
+import { addDailyQuestionPoints } from "@/actions/gamificationAction";
 import smallPinkTick from "../../../../assets/images/smallPinkTick.svg";
 import happy from "../../../../assets/images/happy.png";
 import sad from "../../../../assets/images/sad.png";
@@ -37,36 +40,35 @@ const SCALE_COLORS: Record<string, string> = {
   "1": "#E9E9E9",
 };
 
-const RANDOM_QUESTIONS = [
-  "What made you smile today?",
-  "What are you grateful for today?",
-  "What's one thing you learned today?",
-  "What would make today even better?",
-  "What's the best part of your day so far?",
-  "What are you looking forward to tomorrow?",
-  "What's one thing you're proud of today?",
-  "How did you make someone's day better?",
-  "What challenged you today and how did you overcome it?",
-  "What inspired you today?",
-];
-
 export default function DarkBottomUI({
   selectedTheme,
   planData,
   updatePlanField,
   plannerToggles,
 }: DarkBottomUIProps) {
+  const dispatch = useAppDispatch();
+  const dailyQuestionFromState = useAppSelector((state) => state.dailyQuestion.question);
+  const dailyAnswerFromState = useAppSelector((state) => state.dailyQuestion.answer);
+  const dailyQuestionLoading = useAppSelector((state) => state.dailyQuestion.loading);
+  const isToday = useAppSelector((state) => state.planner.isToday);
+  const gamificationTimerRef = useRef<number | null>(null);
+
   const happyScaleValue = planData.happyScale || "";
   const happyMomentValue = planData.happyMoment || "";
 
   const [dailyQuestionValue, setDailyQuestionValue] = useState(() => {
+    if (dailyQuestionFromState?.trim()) {
+      return {
+        question: dailyQuestionFromState,
+        answer: dailyAnswerFromState || planData.dailyQuestion?.answer || "",
+      };
+    }
     if (planData.dailyQuestion?.question?.trim()) {
       return planData.dailyQuestion;
     }
-    const randomIndex = Math.floor(Math.random() * RANDOM_QUESTIONS.length);
     return {
-      question: RANDOM_QUESTIONS[randomIndex],
-      answer: planData.dailyQuestion?.answer || "",
+      question: "",
+      answer: planData.dailyQuestion?.answer || dailyAnswerFromState || "",
     };
   });
 
@@ -83,6 +85,14 @@ export default function DarkBottomUI({
   const happinessScale = plannerToggles?.todayHappyScale?.value;
   const happyMoment = plannerToggles?.todayHappyMoment?.value;
 
+  useEffect(() => {
+    return () => {
+      if (gamificationTimerRef.current) {
+        clearTimeout(gamificationTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleHappyScaleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updatePlanField("happyScale", e.target.value);
   };
@@ -98,12 +108,24 @@ export default function DarkBottomUI({
   };
 
   const handleDailyQuestionChange = (e: { target: { value: string } }) => {
+    const newAnswer = e.target.value;
     const updatedQuestion = {
       question: dailyQuestionValue?.question,
-      answer: e.target.value,
+      answer: newAnswer,
     };
     setDailyQuestionValue(updatedQuestion);
     updatePlanField("dailyQuestion", updatedQuestion);
+
+    dispatch(setAnswer(newAnswer));
+
+    if (isToday) {
+      if (gamificationTimerRef.current) {
+        clearTimeout(gamificationTimerRef.current);
+      }
+      gamificationTimerRef.current = window.setTimeout(() => {
+        dispatch(addDailyQuestionPoints({ answer: newAnswer }));
+      }, 500);
+    }
   };
 
   useEffect(() => {
@@ -111,10 +133,26 @@ export default function DarkBottomUI({
   }, [selectedTheme]);
 
   useEffect(() => {
-    if (planData.dailyQuestion?.question?.trim()) {
-      setDailyQuestionValue(planData.dailyQuestion);
+    const currentQuestion = dailyQuestionFromState?.trim()
+      ? dailyQuestionFromState
+      : planData.dailyQuestion?.question?.trim()
+        ? planData.dailyQuestion.question
+        : null;
+
+    const currentAnswer = dailyAnswerFromState || planData.dailyQuestion?.answer || "";
+
+    if (currentQuestion) {
+      setDailyQuestionValue({
+        question: currentQuestion,
+        answer: currentAnswer,
+      });
+    } else if (currentAnswer) {
+      setDailyQuestionValue((prev: { question: string | undefined; answer: string }) => ({
+        ...prev,
+        answer: currentAnswer,
+      }));
     }
-  }, [planData.dailyQuestion]);
+  }, [planData.dailyQuestion, dailyQuestionFromState, dailyAnswerFromState, dailyQuestionLoading]);
 
   const happyScaleInt = parseInt(happyScaleValue || "0", 10);
 
@@ -364,7 +402,7 @@ export default function DarkBottomUI({
                 TODAY'S QUESTION -
               </span>
               <span className="tracking-[0] max-md:w-full max-md:break-words">
-                {dailyQuestionValue?.question}
+                {dailyQuestionLoading ? "" : dailyQuestionValue?.question}
               </span>
             </div>
           </div>

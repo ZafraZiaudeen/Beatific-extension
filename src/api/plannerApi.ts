@@ -2,49 +2,39 @@ import Api from "./api";
 import type { PlannerData, PlannerResponse } from "./types";
 import { getPersistedUserId } from "@/utils/persistedAuth";
 
-// Format date for backend - always use full ISO format
 const formatDateForBackend = (date: string): string => {
   if (!date) {
-    // If no date provided, use today's date
     return new Date().toISOString().split("T")[0] + "T00:00:00.000Z";
   }
   if (date.includes("T")) return date;
   return `${date}T00:00:00.000Z`;
 };
 
-// Transform frontend planData to backend format
-// Frontend uses: breakfast, lunch, dinner (top-level), waterLevel
-// Backend expects: meals { breakfast, lunch, dinner }, water
 const transformToBackendFormat = (
   planData: Partial<PlannerData> & Record<string, unknown>
 ): Record<string, unknown> => {
   const transformed: Record<string, unknown> = { ...planData };
 
-  // Transform separate meal fields into meals object if they exist at top level
   const breakfast = planData.breakfast as unknown;
   const lunch = planData.lunch as unknown;
   const dinner = planData.dinner as unknown;
 
   if (breakfast !== undefined || lunch !== undefined || dinner !== undefined) {
-    // Build meals object from top-level meal fields
     transformed.meals = {
       breakfast: breakfast || [{ meal: "", calories: "" }],
       lunch: lunch || [{ meal: "", calories: "" }],
       dinner: dinner || [{ meal: "", calories: "" }],
     };
-    // Remove top-level meal fields (backend doesn't expect these)
     delete transformed.breakfast;
     delete transformed.lunch;
     delete transformed.dinner;
   }
 
-  // Transform waterLevel to water
   if (planData.waterLevel !== undefined) {
     transformed.water = planData.waterLevel;
     delete transformed.waterLevel;
   }
 
-  // Transform gratefulFor to gratefulForMorning if gratefulForMorning is not set
   if (planData.gratefulFor !== undefined && planData.gratefulForMorning === undefined) {
     transformed.gratefulForMorning = planData.gratefulFor;
     delete transformed.gratefulFor;
@@ -53,13 +43,9 @@ const transformToBackendFormat = (
   return transformed;
 };
 
-// Transform backend response to frontend format
-// Backend returns: meals { breakfast, lunch, dinner }, water
-// Frontend expects: breakfast, lunch, dinner (top-level), waterLevel
 const transformFromBackendFormat = (data: Record<string, unknown>): PlannerData => {
   const transformed: Record<string, unknown> = { ...data };
 
-  // Transform meals object to top-level meal fields
   if (data.meals && typeof data.meals === "object") {
     const meals = data.meals as { breakfast?: unknown; lunch?: unknown; dinner?: unknown };
     transformed.breakfast = meals.breakfast || [{ meal: "", calories: "" }];
@@ -68,13 +54,11 @@ const transformFromBackendFormat = (data: Record<string, unknown>): PlannerData 
     delete transformed.meals;
   }
 
-  // Transform water to waterLevel
   if (data.water !== undefined) {
     transformed.waterLevel = data.water;
     delete transformed.water;
   }
 
-  // Transform gratefulForMorning to gratefulFor if gratefulFor is not set
   if (data.gratefulForMorning !== undefined && data.gratefulFor === undefined) {
     transformed.gratefulFor = data.gratefulForMorning;
   }
@@ -111,8 +95,10 @@ const PlannerApi = {
       };
     }
 
-    // Transform backend format to frontend format
     const transformedPlanner = transformFromBackendFormat(response);
+
+    transformedPlanner.date = formattedDate;
+
     return { planner: transformedPlanner };
   },
 
@@ -125,7 +111,6 @@ const PlannerApi = {
     const userId = getPersistedUserId();
 
     if (!userId) {
-      // User not authenticated - save locally only and throw error
       const storageKey = `planner_${date}`;
       const existingData = localStorage.getItem(storageKey);
       const existing = existingData ? JSON.parse(existingData) : {};
@@ -138,7 +123,6 @@ const PlannerApi = {
     const url = `/plans/${userId}/${formattedDate}`;
     const method = "PUT";
 
-    // Transform frontend data format to backend format
     const transformedData = transformToBackendFormat(planData);
 
     const response = await Api.request<PlannerData>({
@@ -161,7 +145,6 @@ const PlannerApi = {
     const url = `/plans/${userId}/${formattedDate}`;
     const method = "POST";
 
-    // Transform frontend data format to backend format
     const transformedData = transformToBackendFormat(planData);
 
     const response = await Api.request<PlannerData>({
@@ -203,7 +186,6 @@ const PlannerApi = {
         { _id: "2", text: "", checked: false },
         { _id: "3", text: "", checked: false },
       ],
-      // Frontend format: top-level meal fields
       breakfast: [{ meal: "", calories: "" }],
       lunch: [{ meal: "", calories: "" }],
       dinner: [{ meal: "", calories: "" }],
@@ -215,7 +197,6 @@ const PlannerApi = {
       },
       excitedAbout: "",
       gratefulFor: "",
-      // Frontend uses waterLevel instead of water
       waterLevel: 0,
       meditation: false,
       relaxation: false,

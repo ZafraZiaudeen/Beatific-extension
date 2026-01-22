@@ -47,3 +47,16 @@ export const fetchUserProfile = createAsyncThunk<LoginResponse, void, { rejectVa
 export const logoutUser = createAsyncThunk<void, void>("auth/logout", async () => {
   await AuthApi.logout();
 });
+
+export const updateUserMiscs = createAsyncThunk<
+  Record<string, unknown>,
+  Record<string, unknown>,
+  { rejectValue: ApiError }
+>("auth/updateMiscs", async (miscs, { rejectWithValue }) => {
+  try {
+    await AuthApi.updateMiscs({ miscs });
+    return miscs;
+  } catch (error) {
+    return rejectWithValue(serializeError(error));
+  }
+});

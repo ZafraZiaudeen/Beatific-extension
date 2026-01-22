@@ -2,9 +2,14 @@ import React from "react";
 
 interface QuestionLabelProps {
   question: string;
+  loading?: boolean;
 }
 
-const QuestionLabel: React.FC<QuestionLabelProps> = ({ question }) => {
+const QuestionLabel: React.FC<QuestionLabelProps> = ({ question, loading }) => {
+  if (loading || !question) {
+    return null;
+  }
+
   return (
     <label
       htmlFor="answer"

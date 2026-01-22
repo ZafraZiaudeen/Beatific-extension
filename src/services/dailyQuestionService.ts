@@ -2,8 +2,8 @@ import DailyQuestionApi from "../api/dailyQuestionApi";
 import type { DailyQuestionResponse } from "@/api/types";
 
 class DailyQuestionService {
-  static async fetchDailyQuestion(): Promise<DailyQuestionResponse> {
-    return await DailyQuestionApi.fetchDailyQuestion();
+  static async fetchDailyQuestion(date?: string): Promise<DailyQuestionResponse> {
+    return await DailyQuestionApi.fetchDailyQuestion(date);
   }
 
   static async saveAnswer(answer: string, questionId?: string): Promise<void> {

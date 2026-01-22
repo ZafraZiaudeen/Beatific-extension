@@ -301,7 +301,6 @@ const plannerSlice = createSlice({
         state.error = null;
         state.lastSyncDate = new Date().toISOString();
 
-        // Sync with local storage so API layer has access to current data
         const dateStr = action.payload.planner.date;
         if (dateStr) {
           localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
@@ -331,7 +330,6 @@ const plannerSlice = createSlice({
         state.error = null;
         state.lastSyncDate = new Date().toISOString();
 
-        // Sync with local storage so API layer has access to current data
         const dateStr = action.payload.planner.date;
         if (dateStr) {
           localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
@@ -356,12 +354,9 @@ const plannerSlice = createSlice({
       })
       .addCase(savePlanner.fulfilled, (state, action) => {
         state.saving = false;
-        // Don't overwrite planData - keep local state to prevent losing user changes
-        // Only update lastSyncDate to track successful sync
         state.error = null;
         state.lastSyncDate = new Date().toISOString();
 
-        // Sync localStorage with the confirmed saved data
         const dateStr = action.payload.planner.date;
         if (dateStr) {
           localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
@@ -379,7 +374,6 @@ const plannerSlice = createSlice({
       })
       .addCase(updatePlannerField.fulfilled, (state) => {
         state.saving = false;
-        // Don't overwrite planData - keep local state to prevent losing user changes
         state.lastSyncDate = new Date().toISOString();
       })
       .addCase(updatePlannerField.rejected, (state, action) => {
@@ -393,7 +387,6 @@ const plannerSlice = createSlice({
       })
       .addCase(autoSavePlanner.fulfilled, (state) => {
         state.saving = false;
-        // Don't overwrite planData - keep local state to prevent losing user changes
         state.lastSyncDate = new Date().toISOString();
       })
       .addCase(autoSavePlanner.rejected, (state, action) => {

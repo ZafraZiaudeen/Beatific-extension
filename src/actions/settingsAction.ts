@@ -1,5 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import SettingsService from "../services/settingsService";
+import AuthApi from "../api/authApi";
 import type {
   UpdateProfileCredentials,
   UpdatePasswordCredentials,
@@ -23,13 +24,16 @@ export const updateUserProfile = createAsyncThunk<
 });
 
 export const updateUserPassword = createAsyncThunk<
-  UpdatePasswordResponse,
+  UpdatePasswordResponse & { shouldLogout: boolean },
   UpdatePasswordCredentials,
   { rejectValue: ApiError }
 >("settings/updatePassword", async (credentials, { rejectWithValue }) => {
   try {
     const data = await SettingsService.updatePassword(credentials);
-    return data;
+
+    await AuthApi.logout();
+
+    return { ...data, shouldLogout: true };
   } catch (error) {
     return rejectWithValue(serializeError(error));
   }

@@ -1,7 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-import { loginUser, registerUser, fetchUserProfile, logoutUser } from "@/actions/authAction";
+import {
+  loginUser,
+  registerUser,
+  fetchUserProfile,
+  logoutUser,
+  updateUserMiscs,
+} from "@/actions/authAction";
+import { updateUserPassword } from "@/actions/settingsAction";
 
 import type { AuthState, LoginResponse } from "@/api/types";
 
@@ -41,6 +48,7 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.error = null;
       })
+
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Login failed";
@@ -60,6 +68,7 @@ const authSlice = createSlice({
           state.isAuthenticated = true;
           state.error = null;
         })
+
         .addCase(registerUser.rejected, (state, action) => {
           state.loading = false;
           state.error = action.payload?.message || "Registration failed";
@@ -104,6 +113,20 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.error = "Logout failed, but session cleared locally";
       });
+
+    builder.addCase(updateUserPassword.fulfilled, (state) => {
+      state.loading = false;
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+      state.error = null;
+    });
+
+    builder.addCase(updateUserMiscs.fulfilled, (state, action) => {
+      if (state.user) {
+        state.user.miscs = action.payload;
+      }
+    });
   },
 });
 

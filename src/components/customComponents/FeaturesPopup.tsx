@@ -1,7 +1,9 @@
 import React, { useRef } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import { useAppDispatch } from "@/api/hooks";
 import type { RootState } from "@/api/store";
 import { updateFeaturesPopup } from "@/slices/uiSlice";
+import { updateUserMiscs } from "@/actions/authAction";
 
 import SettingsIcon from "@/assets/images/settingsIcon.svg?react";
 import MusicIcon from "@/assets/images/musicIcon.svg?react";
@@ -27,8 +29,9 @@ interface FeaturesPopupProps {
 
 const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
   const popupRef = useRef<HTMLDivElement>(null);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const getData = (): FeatureData | null => {
     switch (featuresPopupState.step) {
@@ -111,6 +114,10 @@ const FeaturesPopup: React.FC<FeaturesPopupProps> = ({ customStyle }) => {
 
   const handleClose = () => {
     dispatch(updateFeaturesPopup({ step: 0, visible: false }));
+
+    if (user?.miscs?.firstTime) {
+      dispatch(updateUserMiscs({ ...user.miscs, firstTime: false }));
+    }
   };
 
   if (featuresPopupState.step === 0 || !data) return null;

@@ -12,6 +12,14 @@ const axiosInstance = axios.create({
 
 const activeRequests = new Map<string, Promise<AxiosResponse>>();
 
+export const setAuthToken = (token: string | null): void => {
+  if (token) {
+    axiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`;
+  } else {
+    delete axiosInstance.defaults.headers.common.Authorization;
+  }
+};
+
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = getPersistedToken();
@@ -29,8 +37,16 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Clear persisted auth state on 401
-      clearPersistedAuth();
+      const errorMessage =
+        typeof error.response?.data === "string"
+          ? error.response.data
+          : error.response?.data?.message;
+
+      const isPasswordValidationError = errorMessage?.toLowerCase().includes("correct password");
+
+      if (!isPasswordValidationError) {
+        clearPersistedAuth();
+      }
     }
     return Promise.reject(error);
   }
@@ -62,8 +78,6 @@ export const request = async <TResponse, TBody = unknown>(
   const requestKey = `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 
   if (!ignoreDuplicateCheck && activeRequests.has(requestKey)) {
-    // Suppress duplicate request logs when working offline
-    // Uncomment for debugging: console.log("Duplicate request detected:", url);
     const response = await activeRequests.get(requestKey)!;
     return response.data;
   }
@@ -91,14 +105,22 @@ export const request = async <TResponse, TBody = unknown>(
     }
 
     const response = await requestPromise;
-    // Uncomment for debugging: console.log(`%c SUCCESS: ${url}`, "color: #0ffaac");
     return response.data;
   } catch (error) {
-    // Uncomment for debugging: console.log(`%c FAILED: ${url}`, "color: #FF0000");
-
     if (axios.isAxiosError(error)) {
+      let errorMessage = "Request failed";
+      if (error.response?.data) {
+        if (typeof error.response.data === "object" && error.response.data.message) {
+          errorMessage = error.response.data.message;
+        } else if (typeof error.response.data === "string") {
+          errorMessage = error.response.data;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
       const apiError: ApiError = {
-        message: error.response?.data?.message || error.message || "Request failed",
+        message: errorMessage,
         status: error.response?.status,
       };
       throw apiError;

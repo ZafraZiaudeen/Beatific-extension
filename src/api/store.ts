@@ -18,6 +18,7 @@ import plannerReducer from "../slices/plannerSlice";
 import uiReducer from "../slices/uiSlice";
 import gamificationReducer from "../slices/gamificationSlice";
 import settingsReducer from "../slices/settingsSlice";
+import { authListenerMiddleware } from "../middleware/authMiddleware";
 
 import contentReducer from "../slices/contentSlice";
 
@@ -46,7 +47,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }),
+    }).prepend(authListenerMiddleware.middleware),
 });
 
 export const persistor = persistStore(store);
