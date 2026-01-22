@@ -5,7 +5,8 @@ import { fetchQuote, fetchBibleVerse } from "@/actions/contentAction";
 
 interface QuoteOrBibleProps {
   quoteOrBible?: string;
-  user?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  user?: any;
   today?: string;
 }
 
