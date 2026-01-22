@@ -35,16 +35,7 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
   return (
     <div className="relative p-[2px] w-[1023px] max-md:w-[90vw] max-md:max-w-[90%]">
       {isFocused && (
-        <div
-          className="absolute inset-0 rounded-[32px] pointer-events-none"
-          style={{
-            padding: "2px",
-            background: "linear-gradient(45deg, #ffba39, #ba38ff)",
-            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            WebkitMaskComposite: "xor",
-            maskComposite: "exclude",
-          }}
-        />
+        <div className="absolute inset-0 rounded-[32px] pointer-events-none p-[1px] bg-[linear-gradient(45deg,#ffba39,#ba38ff)] [mask:linear-gradient(#fff_0_0)_content-box,linear-gradient(#fff_0_0)] [-webkit-mask-composite:xor] [mask-composite:exclude]" />
       )}
 
       <textarea
@@ -58,24 +49,9 @@ const AnswerInput: React.FC<AnswerInputProps> = ({
         onFocus={() => onFocusChange(true)}
         onBlur={() => onFocusChange(false)}
         rows={1}
-        className="w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform translate-y-[2px] overflow-hidden"
-        style={{
-          minHeight: "49px",
-          height: "49px",
-          fontSize: "16px",
-          paddingLeft: isFocused ? "30px" : "34px",
-          paddingTop: "14px",
-          paddingBottom: "14px",
-          paddingRight: isFocused ? "30px" : "34px",
-          backgroundColor: isFocused ? "#fff" : "#ffffff82",
-          color: "#401466",
-          letterSpacing: "0px",
-          fontWeight: 500,
-          display: "flex",
-          alignItems: "center",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
+        className={`w-full border-none outline-none resize-none font-quicksand rounded-[30px] transition-all duration-300 ease-in-out transform overflow-hidden min-h-[49px] h-[49px] text-[16px] py-[14px] text-[#401466] tracking-[0px] font-medium flex items-center [scrollbar-width:none] [-ms-overflow-style:none] ${
+          isFocused ? "px-[30px] bg-white" : "px-[34px] bg-[#ffffff82]"
+        }`}
       />
     </div>
   );

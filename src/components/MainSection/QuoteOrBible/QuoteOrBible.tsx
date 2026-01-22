@@ -5,6 +5,7 @@ import { fetchQuote, fetchBibleVerse } from "@/actions/contentAction";
 
 interface QuoteOrBibleProps {
   quoteOrBible?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   user?: any;
   today?: string;
 }
@@ -29,12 +30,11 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
 
   if (quoteOrBible === "quote" && quote) {
     const cleanText = quote.text?.replace(/^"|"$/g, "") || quote.text;
-    const cleanAuthor = quote.author?.replace(/^"|"$/g, "") || quote.author;
 
     return (
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-10 px-6 max-w-[90vw] md:max-w-[600px] lg:max-w-[700px] max-md:bottom-4 max-md:px-4">
         {" "}
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl px-8 py-6 shadow-lg border border-white/20 max-md:bg-transparent max-md:backdrop-blur-none max-md:border-none max-md:shadow-none max-md:px-4 max-md:py-3">
+        <div className="px-8 py-6 max-md:px-4 max-md:py-3 relative text-center">
           <blockquote className="text-center">
             <p
               className="text-white font-canela font-light text-lg md:text-xl leading-relaxed mb-3 max-md:text-base max-md:leading-snug max-md:mb-2"
@@ -42,9 +42,6 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
             >
               "{cleanText}"
             </p>
-            <footer className="text-white/80 font-quicksand text-sm md:text-base font-medium max-md:text-xs">
-              — {cleanAuthor}
-            </footer>
           </blockquote>
         </div>
       </div>
@@ -56,7 +53,7 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
 
     return (
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-10 px-6 max-w-[90vw] md:max-w-[600px] lg:max-w-[700px] max-md:bottom-4 max-md:px-4">
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl px-8 py-6 shadow-lg border border-white/20 max-md:bg-transparent max-md:backdrop-blur-none max-md:border-none max-md:shadow-none max-md:px-4 max-md:py-3">
+        <div className="px-8 py-6 max-md:px-4 max-md:py-3 relative text-center">
           <blockquote className="text-center">
             <p
               className="text-white font-canela font-light text-lg md:text-xl leading-relaxed mb-3 max-md:text-base max-md:leading-snug max-md:mb-2"

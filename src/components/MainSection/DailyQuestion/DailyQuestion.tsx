@@ -10,7 +10,9 @@ const DailyQuestion: React.FC = () => {
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center transition-opacity duration-[3s] px-4 max-md:px-2 max-md:pb-[120px]"
+      className={`absolute inset-0 flex items-center justify-center transition-opacity px-4 max-md:px-2 max-md:pb-[120px] ${
+        fadedOut ? "duration-[3s]" : "duration-0"
+      }`}
       style={{ opacity: fadedOut ? 0.04 : 1 }}
     >
       <div className="flex flex-col items-center w-full max-w-[1200px]">
