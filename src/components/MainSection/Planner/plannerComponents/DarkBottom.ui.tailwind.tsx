@@ -10,6 +10,7 @@ import happyGif from "../../../../assets/images/happy.gif";
 import MoonIcon from "@/assets/images/moonIcon.svg?react";
 import { type ColorTheme } from "@/constants/themes";
 import { type PlannerData } from "@/api/types";
+import { SCALE_ITEMS, SCALE_COLORS } from "@/constants/plannerConstants";
 
 interface DarkBottomUIProps {
   styles?: Record<string, string>;
@@ -26,19 +27,6 @@ interface DarkBottomUIProps {
     [key: string]: { value: boolean } | undefined;
   };
 }
-
-const SCALE_COLORS: Record<string, string> = {
-  "10": "#363636",
-  "9": "#4A4A4A",
-  "8": "#5F5F5F",
-  "7": "#727272",
-  "6": "#878787",
-  "5": "#9A9A9A",
-  "4": "#AEAEAE",
-  "3": "#C2C2C2",
-  "2": "#D6D6D6",
-  "1": "#E9E9E9",
-};
 
 export default function DarkBottomUI({
   selectedTheme,
@@ -95,8 +83,6 @@ export default function DarkBottomUI({
   }, [selectedTheme]);
 
   const happyScaleInt = parseInt(String(happyScaleValue || "0"), 10);
-
-  const scaleItems = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"];
 
   const shouldShowQuestion = plannerToggles?.todayQuestion?.value && hasQuestion;
 
@@ -162,7 +148,7 @@ export default function DarkBottomUI({
             {happyScaleInt <= 3 && <img src={happy} alt="smiley 10" className="max-w-[30px]" />}
             {happyScaleInt > 3 && <img src={happyGif} alt="smiley 10" className="max-w-[30px]" />}
 
-            {scaleItems.map((num) => {
+            {SCALE_ITEMS.map((num) => {
               const numValue = parseInt(num);
               const isActive = happyScaleInt > 0 && numValue <= happyScaleInt;
               const isSelected = happyScaleValue === num;
