@@ -3,6 +3,7 @@ import { loginUser, registerUser, fetchUserProfile, logoutUser } from "@/actions
 import { setAuthToken } from "@/api/api";
 import type { RootState } from "@/api/store";
 import { closeAllPanels } from "@/slices/uiSlice";
+import { clearPersistedAuth } from "@/utils/persistedAuth";
 
 export const authListenerMiddleware = createListenerMiddleware();
 
@@ -22,9 +23,10 @@ authListenerMiddleware.startListening({
   matcher: isAnyOf(logoutUser.fulfilled, logoutUser.rejected),
   effect: (_action, listenerApi) => {
     setAuthToken(null);
+    clearPersistedAuth();
     try {
       listenerApi.dispatch(closeAllPanels());
-    } catch (err) {
+    } catch {
       // swallow dispatch errors to avoid breaking logout flow
     }
   },

@@ -58,6 +58,7 @@ export interface RequestOptions<T = unknown> {
   data?: T;
   params?: Record<string, unknown>;
   headers?: Record<string, string>;
+  customHeaders?: Record<string, string>;
   publicApi?: boolean;
   ignoreDuplicateCheck?: boolean;
 }
@@ -71,6 +72,7 @@ export const request = async <TResponse, TBody = unknown>(
     data,
     params,
     headers: additionalHeaders,
+    customHeaders,
     publicApi = false,
     ignoreDuplicateCheck = false,
   } = options;
@@ -94,6 +96,13 @@ export const request = async <TResponse, TBody = unknown>(
     config.headers = {
       ...config.headers,
       Authorization: undefined,
+    };
+  }
+
+  if (customHeaders) {
+    config.headers = {
+      ...config.headers,
+      ...customHeaders,
     };
   }
 

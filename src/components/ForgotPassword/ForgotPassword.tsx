@@ -12,6 +12,8 @@ import arrowBtnSignUp from "@/assets/images/arrowBtnLoginTransparent.svg";
 import veniceBackground from "@/assets/images/venice-background.jpg";
 import NextButton from "@/components/Button/NextButton";
 
+const SIGNUP_URL = import.meta.env.VITE_SIGNUP_URL;
+
 interface ForgotPasswordProps {
   onLoginClick?: () => void;
 }
@@ -80,7 +82,8 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   };
 
   const openSignUp = () => {
-    navigate("/sign-up");
+    // Open team lead's hosted signup page in a new tab
+    window.open(SIGNUP_URL, "_blank");
   };
 
   const handleLoginClick = () => {

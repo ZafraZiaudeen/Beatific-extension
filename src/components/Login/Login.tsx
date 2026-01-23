@@ -14,6 +14,7 @@ import arrowBtnSignUp from "../../assets/images/arrowBtnLoginTransparent.svg";
 import NextButton from "../Button/NextButton";
 import veniceBackground from "../../assets/images/venice-background.jpg";
 
+const SIGNUP_URL = import.meta.env.VITE_SIGNUP_URL;
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
@@ -73,6 +74,7 @@ const Login: React.FC = () => {
         );
       }
     } catch (err) {
+      console.error(err);
       showAlert("An unexpected error occurred. Please try again.", true, true);
     }
   };
@@ -163,7 +165,7 @@ const Login: React.FC = () => {
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button
             onClick={() => {
-              navigate("/sign-up");
+              window.open(SIGNUP_URL);
             }}
             className="w-[89px] h-[30px] rounded-full flex justify-center items-center transition-colors duration-300 ease-in-out hover:bg-[#55b72e] hover:cursor-pointer flex-shrink-0"
             style={{

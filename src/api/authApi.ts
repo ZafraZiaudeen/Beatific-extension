@@ -155,6 +155,26 @@ const AuthApi = {
     });
   },
 
+  changePasswordWithToken: async (
+    email: string,
+    password: string,
+    confirmPassword: string,
+    token: string
+  ): Promise<{ success: boolean; message: string }> => {
+    const url = "/users/resetPassword";
+    const method = "POST";
+
+    return Api.request({
+      url,
+      method,
+      data: { email, password, confirmPassword },
+      customHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+      publicApi: true,
+    });
+  },
+
   changePassword: async (
     email: string,
     password: string,
