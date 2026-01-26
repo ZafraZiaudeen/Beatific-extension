@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useBackgroundImage } from "@/hooks/useBackgroundImage";
 
 import Settings from "./Settings/Settings";
 import DailyQuestion from "./DailyQuestion/DailyQuestion";
@@ -52,11 +53,13 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
   const featuresPopupState = useSelector((state: RootState) => state.ui.featuresPopup);
   const plannerVisible = useSelector((state: RootState) => state.ui.planner.visible);
   const settingsVisible = useSelector((state: RootState) => state.ui.settings.visible);
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const displayQuestion = useSelector((state: RootState) => state.settings.displayQuestion);
   const quoteOrBible = useSelector((state: RootState) => state.settings.quoteOrBible);
   const gamification = useSelector((state: RootState) => state.settings.gamification);
 
+  const { bgImage } = useBackgroundImage({ token: user?.token, autoRefresh: true });
   const [progressBarVisible, setProgressBarVisible] = useState(false);
   const [hide, setHide] = useState(false);
 
@@ -67,8 +70,6 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
   const settingsBtnRef = useRef<HTMLDivElement>(null);
   const plannerBtnRef = useRef<HTMLButtonElement>(null);
   const resendText = useRef<HTMLSpanElement>(null);
-
-  const user = useSelector((state: RootState) => state.auth.user);
 
   const [resendAnimating, setResendAnimating] = useState(false);
 
@@ -135,7 +136,7 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
       // Notify components that listen for global close events (e.g. Gamification)
       try {
         window.dispatchEvent(new CustomEvent("closeAllPanels"));
-      } catch (err) {
+      } catch {
         // ignore in non-browser environments
       }
     },
@@ -234,10 +235,10 @@ const MainSection: React.FC<MainSectionProps> = ({ setUser, isLoggedIn, wantToSi
     <div
       className="w-full h-screen max-h-screen max-w-screen fixed flex bg-cover bg-center bg-no-repeat"
       style={{
-        backgroundImage:
-          "url(https://www.bing.com/th?id=OHR.NuukGreenland_ZH-CN2414771686_1920x1080.jpg)",
+        backgroundImage: `url(${bgImage})`,
       }}
     >
+      <div className="bg-overlay" />
       {gamification && <Gamification />}
 
       <Settings

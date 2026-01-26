@@ -5,11 +5,11 @@ import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { setFieldValue } from "@/slices/formSlice";
 import { validateEmail } from "@/utils/formValidation";
 import AuthApi from "@/api/authApi";
+import { useBackgroundImage } from "@/hooks/useBackgroundImage";
 
 import locked from "@/assets/images/locked.png";
 import mail from "@/assets/images/482947.svg";
 import arrowBtnSignUp from "@/assets/images/arrowBtnLoginTransparent.svg";
-import veniceBackground from "@/assets/images/venice-background.jpg";
 import NextButton from "@/components/Button/NextButton";
 
 const SIGNUP_URL = import.meta.env.VITE_SIGNUP_URL;
@@ -22,6 +22,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
+  const { bgImage } = useBackgroundImage();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [messageFromBackend, setMessageFromBackend] = useState("");
@@ -82,8 +83,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   };
 
   const openSignUp = () => {
-    // Open team lead's hosted signup page in a new tab
-    window.open(SIGNUP_URL, "_blank");
+    window.open(SIGNUP_URL);
   };
 
   const handleLoginClick = () => {
@@ -97,9 +97,9 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   return (
     <main
       className="fixed w-full h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: `url(${veniceBackground})` }}
+      style={{ backgroundImage: `url(${bgImage})` }}
     >
-      <div className="absolute inset-0 bg-black/20 z-0" />
+      <div className="bg-overlay" />
 
       <section className="relative z-10 text-white w-full max-w-[95vw] mx-auto">
         <div className="min-h-[445px] max-md:min-h-0 flex flex-col items-center">
