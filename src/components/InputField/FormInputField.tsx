@@ -33,6 +33,7 @@ const FormInputField: React.FC<FormInputFieldProps> = ({
   const value = typeof storedValue === "string" ? storedValue : "";
 
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [focused, setFocused] = useState(type === "email");
 
   const handlePasswordToggle = () => {
     setPasswordVisible(!passwordVisible);
@@ -46,7 +47,13 @@ const FormInputField: React.FC<FormInputFieldProps> = ({
 
   return (
     <div className="relative max-md:w-full isolate">
-      <div className="w-[315px] h-[49px] rounded-full p-[2px] bg-gradient-to-r from-[#ffd93b] to-[#cc29f8] relative max-md:w-full">
+      <div
+        className={`w-[315px] h-[49px] rounded-full p-[2px] relative max-md:w-full transition-all duration-150 ${
+          focused && (type === "email" || type === "password")
+            ? "bg-gradient-to-r from-[#ffd93b] to-[#cc29f8]"
+            : "bg-transparent"
+        }`}
+      >
         <div className="w-full h-full bg-white rounded-full text-lg flex items-center relative overflow-hidden">
           <span className="w-[50px] bg-gray-100 pl-2.5 pr-2.5 h-full rounded-l-full flex justify-center items-center min-w-[50px] max-md:min-w-[50px]">
             <img src={icon} className={iconClassName} alt={iconAlt} />
@@ -58,6 +65,8 @@ const FormInputField: React.FC<FormInputFieldProps> = ({
             id={id || name}
             placeholder={placeholder}
             onChange={(e) => handleChange(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             value={value}
             autoComplete={
               autoComplete ||

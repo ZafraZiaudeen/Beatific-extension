@@ -264,8 +264,7 @@ export default function Gamification() {
         <div className="w-full flex relative items-center ml-3">
           <div
             className={`
-            w-px h-10 bg-black
-            ${open ? "bg-[#707070] absolute top-[54px] z-[999] left-0 m-0 h-10" : ""}
+            w-px h-10 ${open ? "bg-black absolute top-[54px] z-[999] left-0 m-0 h-10" : "bg-white"}
           `}
           />
 

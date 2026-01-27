@@ -32,6 +32,7 @@
     "@mui/material": "^7.3.6",
     "@reduxjs/toolkit": "^2.11.2",
     "axios": "^1.13.2",
+    "dexie": "^4.2.1",
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.562.0",
     "moment": "^2.30.1",

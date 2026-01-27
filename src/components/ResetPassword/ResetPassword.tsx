@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAlert } from "@/contexts/AlertContext";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { setFieldValue } from "@/slices/formSlice";
@@ -18,7 +18,16 @@ import locked from "../../assets/images/locked.png";
 
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
-  const { email: emailParam, token: tokenParam } = useParams<{ email?: string; token?: string }>();
+
+  const { email: emailPathParam, token: tokenPathParam } = useParams<{
+    email?: string;
+    token?: string;
+  }>();
+  const [searchParams] = useSearchParams();
+
+  const emailParam = searchParams.get("email") || emailPathParam;
+  const tokenParam = searchParams.get("token") || tokenPathParam;
+
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState(false);
@@ -31,6 +40,13 @@ const ResetPassword: React.FC = () => {
 
   const password1Value = typeof password1Val === "string" ? password1Val : "";
   const password2Value = typeof password2Val === "string" ? password2Val : "";
+
+  useEffect(() => {
+    if (!emailParam || !tokenParam) {
+      showAlert("Invalid reset link. Please request a new password reset.", true, true);
+      setTimeout(() => navigate("/forgot-password"), 3000);
+    }
+  }, [emailParam, tokenParam, navigate, showAlert]);
 
   useEffect(() => {
     dispatch(setFieldValue({ form: "resetPassword", name: "password1", value: "" }));
@@ -53,7 +69,7 @@ const ResetPassword: React.FC = () => {
     }
 
     if (password1Value !== password2Value) {
-      showAlert("Both passwords must match!", true, true);
+      showAlert("Passwords doesn't match", true, true);
       return;
     }
 
@@ -66,22 +82,30 @@ const ResetPassword: React.FC = () => {
     try {
       setLoading(true);
 
-      // If we have email and token from URL, use change-password API
-      if (emailParam && tokenParam) {
-        await AuthApi.changePassword(emailParam, password1Value, tokenParam);
-      } else {
-        // Otherwise use the resetPassword API (requires email to be passed somehow)
+      if (!emailParam || !tokenParam) {
         showAlert("Invalid reset link. Please request a new password reset.", true, true);
         setLoading(false);
         return;
       }
 
-      showAlert("Password reset successfully! 🎉", false, false);
-      setLoading(false);
+      const result = await AuthApi.changePasswordWithToken(
+        emailParam,
+        password1Value,
+        password2Value,
+        tokenParam
+      );
 
-      setTimeout(() => {
-        navigate("/sign-in");
-      }, 2000);
+      if (result?.success) {
+        showAlert("Yeeeees! You just changed your password! 😃", false, false);
+        setLoading(false);
+
+        setTimeout(() => {
+          navigate("/sign-in");
+        }, 3000);
+      } else {
+        showAlert(result?.message || "Failed to reset password. Please try again.", true, true);
+        setLoading(false);
+      }
     } catch (error: unknown) {
       console.error("Reset password error:", error);
       const errorMessage =

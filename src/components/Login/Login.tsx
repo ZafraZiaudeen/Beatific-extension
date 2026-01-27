@@ -6,19 +6,21 @@ import { clearError } from "@/slices/authSlice";
 import { resetForm } from "@/slices/formSlice";
 import { validateEmail, validatePassword } from "@/utils/formValidation";
 import FormInputField from "@/components/InputField/FormInputField";
+import { useBackgroundImage } from "@/hooks/useBackgroundImage";
 
 import smile from "../../assets/images/520464@2x.png";
 import mail from "../../assets/images/482947.svg";
 import lock from "../../assets/images/2886699.svg";
 import arrowBtnSignUp from "../../assets/images/arrowBtnLoginTransparent.svg";
 import NextButton from "../Button/NextButton";
-import veniceBackground from "../../assets/images/venice-background.jpg";
 
+const SIGNUP_URL = import.meta.env.VITE_SIGNUP_URL;
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.auth);
+  const { bgImage } = useBackgroundImage();
 
   const email = useAppSelector((state) => state.form.forms.login?.email);
   const password = useAppSelector((state) => state.form.forms.login?.password);
@@ -73,6 +75,7 @@ const Login: React.FC = () => {
         );
       }
     } catch (err) {
+      console.error(err);
       showAlert("An unexpected error occurred. Please try again.", true, true);
     }
   };
@@ -81,10 +84,10 @@ const Login: React.FC = () => {
     <main
       className="fixed w-full h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
       style={{
-        backgroundImage: `url(${veniceBackground})`,
+        backgroundImage: `url(${bgImage})`,
       }}
     >
-      <div className="absolute inset-0 bg-black/20 z-0" />
+      <div className="bg-overlay" />
       <section className="relative z-10 mt-8 max-md:mt-4 text-black max-w-[90vw] mx-auto">
         <div className="min-h-[445px] max-md:min-h-0">
           <div className="flex justify-center mb-6">
@@ -109,19 +112,21 @@ const Login: React.FC = () => {
           </h2>
 
           <form
+            noValidate
             className="relative flex gap-6 items-center justify-center min-h-[80px] mt-[42px] mb-[42px] max-md:flex-col max-md:gap-4 max-md:items-center max-md:mt-8 max-md:mb-8"
             onSubmit={handleSubmit}
           >
             <FormInputField
               form="login"
               name="email"
-              type="text"
+              type="email"
               icon={mail}
               iconAlt="mail icon"
               iconClassName="w-[15.16px] h-[11.38px]"
               placeholder="email"
               validate={validateEmail}
               id="email"
+              autoComplete="email"
             />
 
             <FormInputField
@@ -163,7 +168,7 @@ const Login: React.FC = () => {
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button
             onClick={() => {
-              navigate("/sign-up");
+              window.open(SIGNUP_URL);
             }}
             className="w-[89px] h-[30px] rounded-full flex justify-center items-center transition-colors duration-300 ease-in-out hover:bg-[#55b72e] hover:cursor-pointer flex-shrink-0"
             style={{
