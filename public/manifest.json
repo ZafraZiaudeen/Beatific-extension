@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Beatific Extension",
+  "name": "Beatific Joyful Planner",
   "version": "1.0.0",
-  "description": "A simple Chrome extension built with React, TypeScript, and Tailwind CSS",
+  "description": "Plan and organize your day with a task list, hydration tracker, new tab theme, and mood tracker",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "action": {
-    "default_title": "Beatific Extension"
+    "default_title": "Beatific Joyful Planner"
   },
   "background": {
     "service_worker": "src/background/index.ts",
