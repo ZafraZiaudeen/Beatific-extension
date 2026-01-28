@@ -10,8 +10,17 @@ import {
   setSelectedTheme as setThemeAction,
   setCurrentDate,
   goToToday as goToTodayAction,
+  setOfflineStatus,
+  setPendingChangesCount,
 } from "@/slices/plannerSlice";
-import { fetchTodayPlanner, fetchPlannerByDate, savePlanner } from "@/actions/plannerAction";
+import {
+  fetchTodayPlanner,
+  fetchPlannerByDate,
+  savePlanner,
+  syncPendingChanges,
+  initializeOfflineSync,
+} from "@/actions/plannerAction";
+import PlannerService from "@/services/plannerService";
 
 import DarkTopUI from "./plannerComponents/DarkTop.ui.tailwind";
 import DarkBottomUI from "./plannerComponents/DarkBottom.ui.tailwind";
@@ -80,10 +89,31 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     );
     const [currentYear, setCurrentYear] = useState(today.getFullYear());
 
-    // Initialize planner on mount
     useEffect(() => {
       dispatch(initializePlanner());
       dispatch(fetchTodayPlanner());
+
+      dispatch(
+        initializeOfflineSync({
+          onOnline: () => {
+            console.log("[Plan] Device back online, syncing...");
+            dispatch(setOfflineStatus(false));
+            dispatch(syncPendingChanges()).then(() => {
+              dispatch(fetchTodayPlanner());
+            });
+          },
+          onOffline: () => {
+            console.log("[Plan] Device went offline");
+            dispatch(setOfflineStatus(true));
+          },
+        })
+      );
+
+      dispatch(setPendingChangesCount(PlannerService.getPendingChangesCount()));
+
+      return () => {
+        PlannerService.cleanup();
+      };
     }, [dispatch]);
 
     useEffect(() => {
@@ -263,6 +293,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
             `}
               style={{
                 background: selectedTheme.background,
+                color: selectedTheme.text,
                 boxShadow: "0px 0px 11px #00000015",
                 wordSpacing: "1px",
                 height: "calc(100% - 8px)",

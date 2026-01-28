@@ -142,6 +142,8 @@ export interface PlannerData {
   happyMoment: string;
   gratefulFor: string;
   dailyQuestion: PlannerDailyQuestion;
+  updatedAt?: string;
+  createdAt?: string;
 }
 
 export interface PlannerToggles {

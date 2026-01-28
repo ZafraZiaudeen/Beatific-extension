@@ -13,5 +13,10 @@
     "service_worker": "src/background/index.ts",
     "type": "module"
   },
-  "permissions": ["storage", "tabs"]
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "http://localhost:9000/*",
+    "https://bing.biturl.top/*",
+    "https://signup-p4se08703-zafraziaudeen-gmailcoms-projects.vercel.app/*"
+  ]
 }

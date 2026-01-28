@@ -1,6 +1,18 @@
 import Api from "./api";
 import type { PlannerData, PlannerResponse } from "./types";
-import { getPersistedUserId } from "@/utils/persistedAuth";
+import {
+  isOnline,
+  savePendingChanges,
+  getPendingChanges,
+  clearPendingChanges,
+  getFieldTimestamps,
+  saveFieldTimestamp,
+  prepareSyncPayload,
+  updateLastSyncTimestamp,
+  hasPendingChanges,
+  normalizeDate,
+} from "@/utils/offlineSync";
+import { getPersistedUserId } from "../utils/persistedAuth";
 
 const formatDateForBackend = (date: string): string => {
   if (!date) {
@@ -69,37 +81,73 @@ const transformFromBackendFormat = (data: Record<string, unknown>): PlannerData 
 const PlannerApi = {
   fetchByDate: async (date: string): Promise<PlannerResponse> => {
     const userId = getPersistedUserId();
+    const localData = PlannerApi.getLocalData(date);
     if (!userId) {
-      const localData = PlannerApi.getLocalData(date);
       if (localData) {
+        console.error("Fetch failed, using local data: User not authenticated");
         return { planner: localData, message: "Loaded from local storage" };
       }
       throw { message: "User not authenticated" };
     }
 
-    const formattedDate = formatDateForBackend(date);
-    const localTime = new Date().toISOString();
-    const url = `/plans/${userId}/${formattedDate}`;
-    const method = "GET";
-
-    const response = await Api.request<Record<string, unknown> | null>({
-      url,
-      method,
-      params: { localTime },
-    });
-
-    if (!response) {
+    if (!isOnline()) {
+      console.log("[PlannerApi] Offline - returning local data");
+      if (localData) {
+        return { planner: localData, message: "Loaded from local storage (offline)" };
+      }
       return {
         planner: PlannerApi.getDefaultPlanData(date),
-        message: "No plan found, using defaults",
+        message: "Using default data (offline)",
       };
     }
 
-    const transformedPlanner = transformFromBackendFormat(response);
+    try {
+      const formattedDate = formatDateForBackend(date);
+      const localTime = new Date().toISOString();
+      const url = `/plans/${userId}/${formattedDate}`;
+      const method = "GET";
 
-    transformedPlanner.date = formattedDate;
+      const response = await Api.request<Record<string, unknown> | null>({
+        url,
+        method,
+        params: { localTime },
+      });
 
-    return { planner: transformedPlanner };
+      let serverData: PlannerData;
+      if (!response) {
+        serverData = PlannerApi.getDefaultPlanData(date);
+      } else {
+        serverData = transformFromBackendFormat(response);
+        serverData.date = formattedDate;
+      }
+
+      if (hasPendingChanges(date) && localData) {
+        console.log("[PlannerApi] Found pending offline changes, merging...");
+        const fieldTimestamps = getFieldTimestamps(date);
+        const mergedData = prepareSyncPayload(serverData, localData, fieldTimestamps);
+        try {
+          const syncResponse = await PlannerApi.syncToServer(date, mergedData);
+          clearPendingChanges(date);
+          updateLastSyncTimestamp();
+          console.log("Offline changes synced successfully");
+          return syncResponse;
+        } catch (syncError) {
+          console.error("Failed to sync offline changes:", syncError);
+          PlannerApi.saveLocalData(date, mergedData);
+          return { planner: mergedData, message: "Merged data, sync pending" };
+        }
+      }
+
+      PlannerApi.saveLocalData(date, serverData);
+      updateLastSyncTimestamp();
+      return { planner: serverData };
+    } catch (error) {
+      console.error("Fetch failed, using local data:", error);
+      if (localData) {
+        return { planner: localData, message: "Loaded from local storage (error fallback)" };
+      }
+      throw error;
+    }
   },
 
   fetchToday: async (): Promise<PlannerResponse> => {
@@ -109,14 +157,44 @@ const PlannerApi = {
 
   save: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
     const userId = getPersistedUserId();
+    const formattedDate = formatDateForBackend(date);
+
+    const existingLocal = PlannerApi.getLocalData(date);
+    const mergedLocalData = { ...existingLocal, ...planData, date: formattedDate } as PlannerData;
+
+    PlannerApi.saveLocalData(date, mergedLocalData);
+
+    Object.keys(planData).forEach((field) => {
+      saveFieldTimestamp(date, field);
+    });
 
     if (!userId) {
-      const storageKey = `planner_${date}`;
-      const existingData = localStorage.getItem(storageKey);
-      const existing = existingData ? JSON.parse(existingData) : {};
-      const merged = { ...existing, ...planData, date };
-      localStorage.setItem(storageKey, JSON.stringify(merged));
+      savePendingChanges(date, planData, getFieldTimestamps(date));
       throw { message: "User not authenticated - saved locally only", status: 401 };
+    }
+
+    if (!isOnline()) {
+      console.log("Offline - saving locally and queuing for sync");
+      savePendingChanges(date, planData, getFieldTimestamps(date));
+      return { planner: mergedLocalData, message: "Saved locally (offline)" };
+    }
+
+    try {
+      const response = await PlannerApi.syncToServer(date, mergedLocalData);
+      clearPendingChanges(date);
+      updateLastSyncTimestamp();
+      return response;
+    } catch (error) {
+      console.error(" Save failed, queuing for later sync:", error);
+      savePendingChanges(date, planData, getFieldTimestamps(date));
+      throw error;
+    }
+  },
+
+  syncToServer: async (date: string, planData: PlannerData): Promise<PlannerResponse> => {
+    const userId = getPersistedUserId();
+    if (!userId) {
+      throw { message: "User not authenticated", status: 401 };
     }
 
     const formattedDate = formatDateForBackend(date);
@@ -131,7 +209,64 @@ const PlannerApi = {
       data: { ...transformedData, date: formattedDate, user: userId },
     });
 
-    return { planner: response };
+    const transformedResponse = transformFromBackendFormat(response as Record<string, unknown>);
+    PlannerApi.saveLocalData(date, transformedResponse);
+
+    return { planner: transformedResponse };
+  },
+
+  syncPendingChanges: async (): Promise<{ success: string[]; failed: string[] }> => {
+    const pending = getPendingChanges();
+    const results = { success: [] as string[], failed: [] as string[] };
+
+    if (!isOnline() || pending.length === 0) {
+      return results;
+    }
+
+    console.log(`[PlannerApi] Syncing ${pending.length} pending changes...`);
+
+    for (const change of pending) {
+      try {
+        const localData = PlannerApi.getLocalData(change.date);
+        if (localData) {
+          const userId = getPersistedUserId();
+          if (!userId) continue;
+
+          const formattedDate = formatDateForBackend(change.date);
+          const url = `/plans/${userId}/${formattedDate}`;
+
+          let serverData: PlannerData | null = null;
+          try {
+            const serverResponse = await Api.request<Record<string, unknown> | null>({
+              url,
+              method: "GET",
+              params: { localTime: new Date().toISOString() },
+            });
+            if (serverResponse) {
+              serverData = transformFromBackendFormat(serverResponse);
+            }
+          } catch {
+            serverData = null;
+          }
+
+          const mergedData = prepareSyncPayload(serverData, localData, change.fieldTimestamps);
+
+          await PlannerApi.syncToServer(change.date, mergedData);
+          clearPendingChanges(change.date);
+          results.success.push(change.date);
+          console.log(`[PlannerApi] Synced changes for ${change.date}`);
+        }
+      } catch (error) {
+        console.error(`[PlannerApi] Failed to sync ${change.date}:`, error);
+        results.failed.push(change.date);
+      }
+    }
+
+    if (results.success.length > 0) {
+      updateLastSyncTimestamp();
+    }
+
+    return results;
   },
 
   create: async (date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> => {
@@ -159,17 +294,22 @@ const PlannerApi = {
   updateField: async (date: string, field: string, value: unknown): Promise<PlannerResponse> => {
     const existingLocal = PlannerApi.getLocalData(date) || PlannerApi.getDefaultPlanData(date);
     const updatedData = { ...existingLocal, [field]: value };
+
+    saveFieldTimestamp(date, field);
+
     return PlannerApi.save(date, updatedData);
   },
 
   getLocalData: (date: string): PlannerData | null => {
-    const storageKey = `planner_${date}`;
+    const normalizedDateStr = normalizeDate(date);
+    const storageKey = `planner_${normalizedDateStr}`;
     const data = localStorage.getItem(storageKey);
     return data ? JSON.parse(data) : null;
   },
 
   saveLocalData: (date: string, planData: PlannerData): void => {
-    const storageKey = `planner_${date}`;
+    const normalizedDateStr = normalizeDate(date);
+    const storageKey = `planner_${normalizedDateStr}`;
     localStorage.setItem(storageKey, JSON.stringify(planData));
   },
 
@@ -206,6 +346,17 @@ const PlannerApi = {
       gratefulForTonight: "",
       dailyQuestion: { question: "", answer: "" },
     }) as unknown as PlannerData,
+
+  hasPendingChanges: (date?: string): boolean => {
+    if (date) {
+      return hasPendingChanges(date);
+    }
+    return getPendingChanges().length > 0;
+  },
+
+  getPendingChangesCount: (): number => {
+    return getPendingChanges().length;
+  },
 };
 
 export default PlannerApi;

@@ -61,6 +61,7 @@ const PlannerHeader: React.FC<PlannerHeaderProps> = ({
               className="w-[35px] h-7 bg-transparent text-black border border-[#d9d9d9] absolute font-quicksand -right-16 text-[10px] rounded-full flex justify-center items-center tracking-[3px] outline-none transition-all duration-300 ease-in-out hover:bg-black group"
               onClick={handleGoToToday}
               id="doNotClose"
+              style={{ color: selectedTheme.text }}
             >
               <div className="hidden opacity-0 transition-all duration-300 group-hover:opacity-100 fixed bg-black text-white -top-4 left-[340px] p-2 w-[75px] tracking-[0] rounded-tl rounded-tr rounded-bl text-left">
                 Go to today
@@ -69,7 +70,6 @@ const PlannerHeader: React.FC<PlannerHeaderProps> = ({
               <TodayIconNew
                 id="doNotClose"
                 className="pointer-events-none group-hover:text-white"
-                style={{ color: selectedTheme.text }}
               />
             </button>
           )}

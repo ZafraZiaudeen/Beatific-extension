@@ -42,10 +42,20 @@ axiosInstance.interceptors.response.use(
           ? error.response.data
           : error.response?.data?.message;
 
-      const isPasswordValidationError = errorMessage?.toLowerCase().includes("correct password");
+      const lowerMsg = (errorMessage || "").toString().toLowerCase();
 
-      if (!isPasswordValidationError) {
+      const isTokenIssue =
+        lowerMsg.includes("token") ||
+        lowerMsg.includes("expired") ||
+        lowerMsg.includes("invalid") ||
+        lowerMsg.includes("unauthorized");
+
+      const isPasswordValidationError = lowerMsg.includes("correct password");
+
+      if (!isPasswordValidationError && isTokenIssue) {
         clearPersistedAuth();
+      } else {
+        console.warn("Received 401 but not clearing persisted auth:", errorMessage);
       }
     }
     return Promise.reject(error);
