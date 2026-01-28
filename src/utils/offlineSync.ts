@@ -187,7 +187,8 @@ const mergeArrayFields = (
   serverArray: unknown[],
   localArray: unknown[],
   fieldName: keyof PlannerData,
-  localTimestamp?: number
+  localTimestamp?: number,
+  serverTimestamp?: number
 ): unknown[] => {
   if (fieldName === "mainThreeTodo" || fieldName === "dailyToDo") {
     const isMainThree = fieldName === "mainThreeTodo";
@@ -195,7 +196,8 @@ const mergeArrayFields = (
       serverArray as PlannerTodo[],
       localArray as PlannerTodo[],
       isMainThree,
-      localTimestamp
+      localTimestamp,
+      serverTimestamp
     );
   }
 
@@ -210,11 +212,30 @@ export const mergeTodoArrays = (
   serverTodos: PlannerTodo[],
   localTodos: PlannerTodo[],
   isMainThree: boolean = false,
-  localTimestamp?: number
+  localTimestamp?: number,
+  serverTimestamp?: number
 ): PlannerTodo[] => {
   const serverContentTodos = (serverTodos || []).filter(isTodoWithContent);
-
   const localContentTodos = (localTodos || []).filter(isTodoWithContent);
+
+  if (isMainThree && serverContentTodos.length === 3 && localContentTodos.length === 3) {
+    const serverTime = serverTimestamp || 0;
+    const localTime = localTimestamp || 0;
+
+    if (localTime > serverTime) {
+      const result = localContentTodos.map((todo) => ({
+        ...todo,
+        _id: todo._id || generateTodoId(),
+      }));
+      return result;
+    } else {
+      const result = serverContentTodos.map((todo) => ({
+        ...todo,
+        _id: todo._id || generateTodoId(),
+      }));
+      return result;
+    }
+  }
 
   const newLocalTodos = localContentTodos.filter(
     (localTodo) =>
@@ -233,13 +254,13 @@ export const mergeTodoArrays = (
 
       return {
         ...todo,
-        _timestamp: isLocalTodo && localTimestamp ? localTimestamp : 0,
+        _timestamp: isLocalTodo && localTimestamp ? localTimestamp : serverTimestamp || 0,
       };
     });
 
     todosWithTimestamps.sort((a, b) => (b._timestamp || 0) - (a._timestamp || 0));
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    mergedContentTodos = todosWithTimestamps.slice(0, 3).map(({ _timestamp: _, ...todo }) => todo);
+    mergedContentTodos = [todosWithTimestamps[0]].map(({ _timestamp: _, ...todo }) => todo);
   }
 
   const result = mergedContentTodos.map((todo) => ({
@@ -327,7 +348,8 @@ export const mergeServerAndLocalData = (
         serverArray || [],
         localArray,
         field,
-        fieldTimestamp
+        fieldTimestamp,
+        serverTimestamp
       );
     }
   }
