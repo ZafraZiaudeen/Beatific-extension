@@ -16,17 +16,21 @@ const STORAGE_KEYS = {
   THEME: "plannerTheme",
 } as const;
 
-const INITIAL_PLAN_DATA: PlannerData = {
+const generateUniqueId = (): string => {
+  return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+};
+
+const createInitialPlanData = (): PlannerData => ({
   date: new Date().toISOString().split("T")[0] as string,
   mainThreeTodo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
+    { _id: `main_1_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `main_2_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `main_3_${generateUniqueId()}`, text: "", checked: false },
   ],
   dailyToDo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
+    { _id: `daily_1_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `daily_2_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `daily_3_${generateUniqueId()}`, text: "", checked: false },
   ],
   excitedAbout: "",
   sleep: { hours: "", mood: "" },
@@ -45,7 +49,7 @@ const INITIAL_PLAN_DATA: PlannerData = {
     question: "",
     answer: "",
   },
-};
+});
 
 const DEFAULT_TOGGLES: PlannerToggles = {
   excitedAbout: { value: true },
@@ -89,7 +93,7 @@ interface PlannerSliceState {
 
 const today = new Date();
 const initialState: PlannerSliceState = {
-  planData: INITIAL_PLAN_DATA,
+  planData: createInitialPlanData(),
   plannerToggles: DEFAULT_TOGGLES,
   selectedTheme: "white",
   currentDate: {
@@ -133,7 +137,7 @@ const plannerSlice = createSlice({
         try {
           state.planData = JSON.parse(savedPlanData);
         } catch {
-          state.planData = INITIAL_PLAN_DATA;
+          state.planData = createInitialPlanData();
         }
       }
 
@@ -199,8 +203,7 @@ const plannerSlice = createSlice({
     },
 
     addDailyTodo: (state) => {
-      const maxId = Math.max(0, ...state.planData.dailyToDo.map((t) => parseInt(t._id, 10) || 0));
-      const newId = String(maxId + 1);
+      const newId = `daily_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       state.planData.dailyToDo.push({ _id: newId, text: "", checked: false });
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
@@ -345,8 +348,9 @@ const plannerSlice = createSlice({
     },
 
     resetPlannerData: (state) => {
+      const initialData = createInitialPlanData();
       state.planData = {
-        ...INITIAL_PLAN_DATA,
+        ...initialData,
         date: state.planData.date,
       };
     },
@@ -396,8 +400,9 @@ const plannerSlice = createSlice({
         state.error = null;
 
         const requestedDate = action.meta.arg;
+        const initialData = createInitialPlanData();
         state.planData = {
-          ...INITIAL_PLAN_DATA,
+          ...initialData,
           date: requestedDate,
         };
       })
@@ -421,8 +426,9 @@ const plannerSlice = createSlice({
         state.error = action.payload?.message || "Failed to fetch planner";
 
         const requestedDate = action.meta.arg;
+        const initialData = createInitialPlanData();
         state.planData = {
-          ...INITIAL_PLAN_DATA,
+          ...initialData,
           date: requestedDate,
         };
       });

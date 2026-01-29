@@ -13,7 +13,7 @@ interface MainThreeTodoUIProps {
     mainThreeTodo: Array<{ _id: string; text: string; checked: boolean }>;
     [key: string]: unknown;
   };
-  updatePlanField: (field: string, value: unknown) => void;
+  updatePlanField: (field: string, value: unknown, immediate?: boolean) => void;
   handleMainFireworks: () => void;
   setIsFire: (value: boolean) => void;
   customClass?: string;
@@ -69,19 +69,20 @@ export default function MainThreeTodoUI({
     e.stopPropagation();
     if (planData.mainThreeTodo.length > 1) {
       const list = planData.mainThreeTodo.filter((_, i) => i !== idx).map((item) => ({ ...item }));
-      updatePlanField("mainThreeTodo", list);
+      updatePlanField("mainThreeTodo", list, true);
     } else {
       const list = [{ ...planData.mainThreeTodo[0], text: "", checked: false }];
-      updatePlanField("mainThreeTodo", list);
+      updatePlanField("mainThreeTodo", list, true);
     }
   };
 
   const handleMainThreeTodoAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const uniqueId = `main_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const list = [
       ...planData.mainThreeTodo.map((item) => ({ ...item })),
-      { _id: Date.now().toString(), text: "", checked: false },
+      { _id: uniqueId, text: "", checked: false },
     ];
     updatePlanField("mainThreeTodo", list);
 
