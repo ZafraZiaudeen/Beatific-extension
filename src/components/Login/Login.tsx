@@ -168,7 +168,7 @@ const Login: React.FC = () => {
           <p className="max-md:text-[11px]">CREATE AN ACCOUNT</p>
           <button
             onClick={() => {
-              window.open(SIGNUP_URL);
+              window.location.href = SIGNUP_URL;
             }}
             className="w-[89px] h-[30px] rounded-full flex justify-center items-center transition-colors duration-300 ease-in-out hover:bg-[#55b72e] hover:cursor-pointer flex-shrink-0"
             style={{

@@ -228,7 +228,8 @@ export default function MealsUI({
                 className="w-[45px] transition-opacity duration-300 ease-in-out"
                 style={{ color: selectedTheme.text }}
               >
-                CAL
+                <span className="cal-short">CAL</span>
+                <span className="cal-full hidden">Calories</span>
               </label>
             )}
           </div>
@@ -340,7 +341,8 @@ export default function MealsUI({
                 className="w-[45px] transition-opacity duration-300 ease-in-out"
                 style={{ color: selectedTheme.text }}
               >
-                CAL
+                <span className="cal-short">CAL</span>
+                <span className="cal-full hidden">Calories</span>
               </label>
             )}
           </div>
@@ -451,7 +453,8 @@ export default function MealsUI({
                 className="w-[45px] transition-opacity duration-300 ease-in-out"
                 style={{ color: selectedTheme.text }}
               >
-                CAL
+                <span className="cal-short">CAL</span>
+                <span className="cal-full hidden">Calories</span>
               </label>
             )}
           </div>

@@ -61,3 +61,27 @@ export const autoSavePlanner = createAsyncThunk<
     return rejectWithValue(serializeError(error));
   }
 });
+
+export const syncPendingChanges = createAsyncThunk<
+  { success: string[]; failed: string[] },
+  void,
+  { rejectValue: ApiError }
+>("planner/syncPendingChanges", async (_, { rejectWithValue }) => {
+  try {
+    return await PlannerService.syncPendingChanges();
+  } catch (error) {
+    return rejectWithValue(serializeError(error));
+  }
+});
+
+export const initializeOfflineSync = createAsyncThunk<
+  void,
+  { onOnline?: () => void; onOffline?: () => void },
+  { rejectValue: ApiError }
+>("planner/initializeOfflineSync", async ({ onOnline, onOffline }, { rejectWithValue }) => {
+  try {
+    await PlannerService.initializeSync(onOnline, onOffline);
+  } catch (error) {
+    return rejectWithValue(serializeError(error));
+  }
+});

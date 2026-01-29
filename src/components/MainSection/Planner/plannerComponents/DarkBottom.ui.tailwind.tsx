@@ -104,7 +104,9 @@ export default function DarkBottomUI({
             {moonColor && (
               <MoonIcon style={{ fill: "black", opacity: 0, width: "15px", height: "15px" }} />
             )}
-            <span className="pl-5 tracking-[1px]">TODAY'S HAPPY SCALE</span>
+            <span className="pl-5 tracking-[1px]" style={{ color: selectedTheme.text }}>
+              TODAY'S HAPPY SCALE
+            </span>
             <Tooltip
               title={
                 <div style={{ padding: "8px 12px" }}>

@@ -3,11 +3,21 @@
   "name": "Beatific Joyful Planner",
   "version": "1.0.0",
   "description": "Plan and organize your day with a task list, hydration tracker, new tab theme, and mood tracker",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "action": {
-    "default_title": "Beatific Joyful Planner"
+    "default_title": "Beatific Joyful Planner",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
   },
   "background": {
     "service_worker": "src/background/index.ts",

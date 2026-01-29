@@ -1,7 +1,56 @@
 import PlannerApi from "../api/plannerApi";
 import type { PlannerData, PlannerResponse } from "@/api/types";
+import {
+  isOnline,
+  initializeOfflineSync,
+  getFieldTimestamps,
+  saveFieldTimestamp,
+} from "@/utils/offlineSync";
 
 class PlannerService {
+  private static onlineCallback: (() => void) | null = null;
+  private static offlineCallback: (() => void) | null = null;
+  private static cleanupFn: (() => void) | null = null;
+
+  static initializeSync(onOnline?: () => void, onOffline?: () => void): () => void {
+    PlannerService.onlineCallback = onOnline || null;
+    PlannerService.offlineCallback = onOffline || null;
+
+    const cleanup = initializeOfflineSync(
+      () => {
+        console.log("Device back online, triggering sync...");
+        PlannerService.syncPendingChanges()
+          .then((results) => {
+            console.log("Sync results:", results);
+          })
+          .catch((error) => {
+            console.error("Sync failed:", error);
+          })
+          .finally(() => {
+            if (PlannerService.onlineCallback) {
+              PlannerService.onlineCallback();
+            }
+          });
+      },
+      () => {
+        console.log(" Device went offline");
+        if (PlannerService.offlineCallback) {
+          PlannerService.offlineCallback();
+        }
+      }
+    );
+
+    PlannerService.cleanupFn = cleanup;
+    return cleanup;
+  }
+
+  static cleanup(): void {
+    if (PlannerService.cleanupFn) {
+      PlannerService.cleanupFn();
+      PlannerService.cleanupFn = null;
+    }
+  }
+
   static async fetchToday(): Promise<PlannerResponse> {
     try {
       const data = await PlannerApi.fetchToday();
@@ -30,42 +79,61 @@ class PlannerService {
   }
 
   static async save(date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> {
-    // Get existing local data and merge with new changes
+    Object.keys(planData).forEach((field) => {
+      saveFieldTimestamp(date, field);
+    });
+
     const existingLocal = PlannerApi.getLocalData(date);
     const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
 
-    // Always save locally first (optimistic update)
     PlannerApi.saveLocalData(date, mergedData);
 
-    // Send the full merged data to the API
     const data = await PlannerApi.save(date, mergedData);
     return data;
   }
-
   static async updateField(date: string, field: string, value: unknown): Promise<PlannerResponse> {
-    // Get existing local data and update the field
+    saveFieldTimestamp(date, field);
+
     const existingLocal = PlannerApi.getLocalData(date) || ({} as PlannerData);
     Object.assign(existingLocal, { [field]: value });
 
-    // Save locally first (optimistic update)
     PlannerApi.saveLocalData(date, existingLocal);
 
-    // Send to API
     const data = await PlannerApi.updateField(date, field, value);
     return data;
   }
 
   static async autoSave(date: string, planData: Partial<PlannerData>): Promise<PlannerResponse> {
-    // Get existing local data and merge with new changes
+    Object.keys(planData).forEach((field) => {
+      saveFieldTimestamp(date, field);
+    });
+
     const existingLocal = PlannerApi.getLocalData(date);
     const mergedData = { ...existingLocal, ...planData, date } as PlannerData;
-
-    // Always save locally first (optimistic update)
     PlannerApi.saveLocalData(date, mergedData);
 
-    // Send the full merged data to the API
     const data = await PlannerApi.save(date, mergedData);
     return data;
+  }
+
+  static async syncPendingChanges(): Promise<{ success: string[]; failed: string[] }> {
+    return PlannerApi.syncPendingChanges();
+  }
+
+  static hasPendingChanges(date?: string): boolean {
+    return PlannerApi.hasPendingChanges(date);
+  }
+
+  static getPendingChangesCount(): number {
+    return PlannerApi.getPendingChangesCount();
+  }
+
+  static isOnline(): boolean {
+    return isOnline();
+  }
+
+  static getFieldTimestamps(date: string): Record<string, number> {
+    return getFieldTimestamps(date);
   }
 }
 

@@ -20,8 +20,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       if (token && !user) {
         try {
           await dispatch(fetchUserProfile()).unwrap();
-        } catch {
-          // Token is invalid, will redirect to login
+        } catch (error) {
+          console.log(" Profile check failed:", error);
         }
       }
       setIsChecking(false);

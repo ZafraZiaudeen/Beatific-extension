@@ -5,9 +5,11 @@ import {
   savePlanner,
   updatePlannerField,
   autoSavePlanner,
+  syncPendingChanges,
 } from "@/actions/plannerAction";
 import type { PlannerData, PlannerToggles, PlannerTodo, PlannerMeal } from "@/api/types";
 import { monthNames, type MonthName } from "@/constants/dates";
+import { saveFieldTimestamp, normalizeDate, isOfflineMode } from "@/utils/offlineSync";
 
 const STORAGE_KEYS = {
   TOGGLES: "plannerToggles",
@@ -79,6 +81,10 @@ interface PlannerSliceState {
   saving: boolean;
   error: string | null;
   lastSyncDate: string | null;
+  isOffline: boolean;
+  pendingChangesCount: number;
+  syncStatus: "idle" | "syncing" | "success" | "failed";
+  syncError: string | null;
 }
 
 const today = new Date();
@@ -96,6 +102,10 @@ const initialState: PlannerSliceState = {
   saving: false,
   error: null,
   lastSyncDate: null,
+  isOffline: !navigator.onLine,
+  pendingChangesCount: 0,
+  syncStatus: "idle",
+  syncError: null,
 };
 
 const plannerSlice = createSlice({
@@ -126,6 +136,8 @@ const plannerSlice = createSlice({
           state.planData = INITIAL_PLAN_DATA;
         }
       }
+
+      state.isOffline = !navigator.onLine;
     },
 
     setPlanData: (state, action: PayloadAction<PlannerData>) => {
@@ -140,7 +152,12 @@ const plannerSlice = createSlice({
       (state.planData as Record<string, unknown>)[field] = value;
 
       const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(dateStr);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, field as string);
+      }
     },
 
     updateMainThreeTodo: (
@@ -154,8 +171,12 @@ const plannerSlice = createSlice({
           ...todo,
         };
       }
-      const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, "mainThreeTodo");
+      }
     },
 
     updateDailyTodo: (
@@ -169,17 +190,33 @@ const plannerSlice = createSlice({
           ...todo,
         };
       }
-      const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
+      }
     },
 
     addDailyTodo: (state) => {
-      const newId = String(state.planData.dailyToDo.length + 1);
+      const maxId = Math.max(0, ...state.planData.dailyToDo.map((t) => parseInt(t._id, 10) || 0));
+      const newId = String(maxId + 1);
       state.planData.dailyToDo.push({ _id: newId, text: "", checked: false });
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
+      }
     },
 
     removeDailyTodo: (state, action: PayloadAction<number>) => {
       state.planData.dailyToDo.splice(action.payload, 1);
+
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
+      }
     },
 
     updateMeal: (
@@ -197,8 +234,12 @@ const plannerSlice = createSlice({
           ...meal,
         };
       }
-      const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, mealType);
+      }
     },
 
     addMealItem: (state, action: PayloadAction<"breakfast" | "lunch" | "dinner">) => {
@@ -206,6 +247,12 @@ const plannerSlice = createSlice({
         meal: "",
         calories: "",
       });
+
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, action.payload);
+      }
     },
 
     removeMealItem: (
@@ -217,18 +264,32 @@ const plannerSlice = createSlice({
     ) => {
       const { mealType, index } = action.payload;
       (state.planData[mealType] as PlannerMeal[]).splice(index, 1);
+
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, mealType);
+      }
     },
 
     setWaterLevel: (state, action: PayloadAction<number>) => {
       state.planData.waterLevel = action.payload;
-      const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, "waterLevel");
+      }
     },
 
     toggleActivity: (state, action: PayloadAction<"exercise" | "meditation" | "relaxation">) => {
       state.planData[action.payload] = !state.planData[action.payload];
-      const dateStr = state.planData.date;
-      localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+      const normalizedDateStr = normalizeDate(state.planData.date);
+      localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
+
+      if (isOfflineMode()) {
+        saveFieldTimestamp(normalizedDateStr, action.payload);
+      }
     },
 
     updatePlannerToggles: (state, action: PayloadAction<Partial<PlannerToggles>>) => {
@@ -280,6 +341,7 @@ const plannerSlice = createSlice({
 
     clearError: (state) => {
       state.error = null;
+      state.syncError = null;
     },
 
     resetPlannerData: (state) => {
@@ -287,6 +349,19 @@ const plannerSlice = createSlice({
         ...INITIAL_PLAN_DATA,
         date: state.planData.date,
       };
+    },
+
+    setOfflineStatus: (state, action: PayloadAction<boolean>) => {
+      state.isOffline = action.payload;
+    },
+
+    setPendingChangesCount: (state, action: PayloadAction<number>) => {
+      state.pendingChangesCount = action.payload;
+    },
+
+    clearSyncStatus: (state) => {
+      state.syncStatus = "idle";
+      state.syncError = null;
     },
   },
   extraReducers: (builder) => {
@@ -303,7 +378,11 @@ const plannerSlice = createSlice({
 
         const dateStr = action.payload.planner.date;
         if (dateStr) {
-          localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
+          const normalizedDateStr = normalizeDate(dateStr);
+          localStorage.setItem(
+            `planner_${normalizedDateStr}`,
+            JSON.stringify(action.payload.planner)
+          );
         }
       })
       .addCase(fetchTodayPlanner.rejected, (state, action) => {
@@ -316,8 +395,6 @@ const plannerSlice = createSlice({
         state.loading = true;
         state.error = null;
 
-        // Reset to initial state for the requested date immediately
-        // This clears the inputs from the previous date while fetching
         const requestedDate = action.meta.arg;
         state.planData = {
           ...INITIAL_PLAN_DATA,
@@ -332,14 +409,17 @@ const plannerSlice = createSlice({
 
         const dateStr = action.payload.planner.date;
         if (dateStr) {
-          localStorage.setItem(`planner_${dateStr}`, JSON.stringify(action.payload.planner));
+          const normalizedDateStr = normalizeDate(dateStr);
+          localStorage.setItem(
+            `planner_${normalizedDateStr}`,
+            JSON.stringify(action.payload.planner)
+          );
         }
       })
       .addCase(fetchPlannerByDate.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Failed to fetch planner";
 
-        // If fetch fails (e.g. 404), reset to empty plan for the requested date
         const requestedDate = action.meta.arg;
         state.planData = {
           ...INITIAL_PLAN_DATA,
@@ -359,12 +439,15 @@ const plannerSlice = createSlice({
 
         const dateStr = action.payload.planner.date;
         if (dateStr) {
-          localStorage.setItem(`planner_${dateStr}`, JSON.stringify(state.planData));
+          const normalizedDateStr = normalizeDate(dateStr);
+          localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
         }
       })
       .addCase(savePlanner.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload?.message || "Failed to save planner";
+        if (action.payload?.status !== 401) {
+          state.error = action.payload?.message || "Failed to save planner";
+        }
         console.error("Failed to save planner to database:", action.payload);
       });
 
@@ -393,6 +476,25 @@ const plannerSlice = createSlice({
         state.saving = false;
         console.error("Auto-save failed:", action.payload);
       });
+
+    builder
+      .addCase(syncPendingChanges.pending, (state) => {
+        state.syncStatus = "syncing";
+        state.syncError = null;
+      })
+      .addCase(syncPendingChanges.fulfilled, (state, action) => {
+        state.syncStatus = action.payload.failed.length > 0 ? "failed" : "success";
+        state.pendingChangesCount = action.payload.failed.length;
+        state.lastSyncDate = new Date().toISOString();
+
+        if (action.payload.failed.length > 0) {
+          state.syncError = `Failed to sync ${action.payload.failed.length} item(s)`;
+        }
+      })
+      .addCase(syncPendingChanges.rejected, (state, action) => {
+        state.syncStatus = "failed";
+        state.syncError = action.payload?.message || "Sync failed";
+      });
   },
 });
 
@@ -416,6 +518,9 @@ export const {
   goToToday,
   clearError,
   resetPlannerData,
+  setOfflineStatus,
+  setPendingChangesCount,
+  clearSyncStatus,
 } = plannerSlice.actions;
 
 export default plannerSlice.reducer;

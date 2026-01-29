@@ -91,8 +91,12 @@ const authSlice = createSlice({
       .addCase(fetchUserProfile.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Failed to load profile";
-        state.isAuthenticated = false;
-        state.token = null;
+
+        if (action.payload?.status === 401) {
+          state.isAuthenticated = false;
+          state.token = null;
+          state.user = null;
+        }
       });
 
     builder

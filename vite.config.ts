@@ -7,13 +7,11 @@ import path from "path";
 import manifest from "./public/manifest.json";
 import packageJson from "./package.json";
 
-export default defineConfig(({ mode }) => {
-  const isDev = mode === "development";
-
+export default defineConfig(() => {
   const modifiedManifest = {
     ...manifest,
     version: packageJson.version,
-    name: isDev ? "Beatific Extension (Dev)" : "Beatific Extension",
+    name: manifest.name,
   };
 
   return {
