@@ -130,7 +130,6 @@ export const getFieldTimestamps = (date: string): FieldTimestamps => {
 };
 
 export const saveFieldTimestamp = (date: string, field: string): void => {
-  // Always save field timestamps so the backend can determine which data is newer
   const normalizedInputDate = normalizeDate(date);
   const timestamps = getFieldTimestamps(normalizedInputDate);
   timestamps[field] = Date.now();
@@ -138,6 +137,11 @@ export const saveFieldTimestamp = (date: string, field: string): void => {
     `${OFFLINE_SYNC_KEYS.FIELD_TIMESTAMPS}_${normalizedInputDate}`,
     JSON.stringify(timestamps)
   );
+};
+
+export const clearFieldTimestamps = (date: string): void => {
+  const normalizedInputDate = normalizeDate(date);
+  localStorage.removeItem(`${OFFLINE_SYNC_KEYS.FIELD_TIMESTAMPS}_${normalizedInputDate}`);
 };
 
 const mergeLocalData = (
@@ -199,7 +203,12 @@ const mergeArrayFields = (
   }
 
   if (fieldName === "breakfast" || fieldName === "lunch" || fieldName === "dinner") {
-    return mergeMealArrays(serverArray as PlannerMeal[], localArray as PlannerMeal[]);
+    return mergeMealArrays(
+      serverArray as PlannerMeal[],
+      localArray as PlannerMeal[],
+      localTimestamp,
+      serverTimestamp
+    );
   }
 
   return localArray;
@@ -273,28 +282,33 @@ export const mergeTodoArrays = (
 
 export const mergeMealArrays = (
   serverMeals: PlannerMeal[],
-  localMeals: PlannerMeal[]
+  localMeals: PlannerMeal[],
+  localTimestamp?: number,
+  serverTimestamp?: number
 ): PlannerMeal[] => {
-  const serverContentMeals = (serverMeals || []).filter(isMealWithContent);
+  const serverTime = serverTimestamp || 0;
+  const localTime = localTimestamp || 0;
 
-  const localContentMeals = (localMeals || []).filter(isMealWithContent);
-
-  const newLocalMeals = localContentMeals.filter(
-    (localMeal) =>
-      !serverContentMeals.some(
-        (serverMeal) =>
-          serverMeal.meal.trim().toLowerCase() === localMeal.meal.trim().toLowerCase() &&
-          serverMeal.calories === localMeal.calories
-      )
-  );
-
-  const mergedMeals = [...serverContentMeals, ...newLocalMeals];
-
-  if (mergedMeals.length === 0) {
-    mergedMeals.push({ meal: "", calories: "" });
+  if (localTime > serverTime) {
+    const localContentMeals = (localMeals || []).filter(isMealWithContent);
+    if (localContentMeals.length === 0) {
+      return [{ meal: "", calories: "" }];
+    }
+    return localContentMeals;
   }
 
-  return mergedMeals;
+  const serverContentMeals = (serverMeals || []).filter(isMealWithContent);
+  const localContentMeals = (localMeals || []).filter(isMealWithContent);
+
+  if (serverContentMeals.length > 0) {
+    return serverContentMeals;
+  }
+
+  if (localContentMeals.length > 0) {
+    return localContentMeals;
+  }
+
+  return [{ meal: "", calories: "" }];
 };
 
 export const mergeScalarField = <T>(
@@ -442,6 +456,7 @@ export default {
   clearAllPendingChanges,
   getFieldTimestamps,
   saveFieldTimestamp,
+  clearFieldTimestamps,
   mergeTodoArrays,
   mergeMealArrays,
   mergeScalarField,

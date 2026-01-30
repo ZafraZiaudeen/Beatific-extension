@@ -7,6 +7,7 @@ import {
   clearPendingChanges,
   getFieldTimestamps,
   saveFieldTimestamp,
+  clearFieldTimestamps,
   prepareSyncPayload,
   updateLastSyncTimestamp,
   hasPendingChanges,
@@ -248,6 +249,8 @@ const PlannerApi = {
 
     const transformedResponse = transformFromBackendFormat(response as Record<string, unknown>);
     PlannerApi.saveLocalData(date, transformedResponse);
+
+    clearFieldTimestamps(date);
 
     return { planner: transformedResponse };
   },
