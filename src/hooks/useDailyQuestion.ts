@@ -64,7 +64,7 @@ export const useDailyQuestion = () => {
       return;
     }
 
-    const shouldFetch = !question || lastFetchedDate !== today;
+    const shouldFetch = lastFetchedDate !== today;
 
     if (shouldFetch) {
       dispatch(fetchDailyQuestion(today));

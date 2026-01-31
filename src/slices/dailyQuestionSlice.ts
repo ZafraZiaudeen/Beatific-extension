@@ -232,6 +232,7 @@ const dailyQuestionSlice = createSlice({
         state.loading = false;
         state.error =
           action.payload?.message || action.error?.message || "Failed to fetch question";
+        state.lastFetchedDate = action.meta.arg || new Date().toISOString().split("T")[0];
       });
 
     builder
