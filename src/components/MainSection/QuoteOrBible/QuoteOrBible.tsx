@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "@/api/store";
 import { fetchQuote, fetchBibleVerse } from "@/actions/contentAction";
@@ -13,6 +13,7 @@ interface QuoteOrBibleProps {
 const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { quote, bibleVerse, lastFetchDate } = useSelector((state: RootState) => state.content);
+  const [fadedOut, setFadedOut] = useState(false);
 
   useEffect(() => {
     const todayStr = new Date().toISOString().split("T")[0];
@@ -28,22 +29,42 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
     }
   }, [quoteOrBible, dispatch, lastFetchDate, quote, bibleVerse]);
 
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const whenMouseMoves = () => {
+      setFadedOut(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setFadedOut(true), 10000);
+    };
+    whenMouseMoves();
+    window.addEventListener("mousemove", whenMouseMoves);
+    window.addEventListener("keydown", whenMouseMoves);
+
+    return () => {
+      window.removeEventListener("mousemove", whenMouseMoves);
+      window.removeEventListener("keydown", whenMouseMoves);
+      clearTimeout(timer);
+    };
+  }, []);
+
   if (quoteOrBible === "quote" && quote) {
     const cleanText = quote.text?.replace(/^"|"$/g, "") || quote.text;
 
     return (
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-10 px-6 max-w-[90vw] md:max-w-[600px] lg:max-w-[700px] max-md:bottom-4 max-md:px-4">
-        {" "}
-        <div className="px-8 py-6 max-md:px-4 max-md:py-3 relative text-center">
-          <blockquote className="text-center">
-            <p
-              className="text-white font-canela font-light text-lg md:text-xl leading-relaxed mb-3 max-md:text-base max-md:leading-snug max-md:mb-2"
-              style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
-            >
-              "{cleanText}"
-            </p>
-          </blockquote>
-        </div>
+      <div
+        className="absolute bottom-[15px] left-0 right-0 mx-auto w-screen flex justify-center transition-opacity duration-[3000ms]"
+        style={fadedOut ? { opacity: 0.04 } : { opacity: 1 }}
+      >
+        <p
+          className="text-white text-center max-w-[70%]"
+          style={{
+            fontSize: "20px",
+            letterSpacing: "0px",
+            textShadow: "0 4px 36px rgb(53 54 54 / 68%)",
+          }}
+        >
+          {`"${cleanText}"`}
+        </p>
       </div>
     );
   }
@@ -52,20 +73,20 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
     const cleanText = bibleVerse.text?.replace(/^"|"$/g, "") || bibleVerse.text;
 
     return (
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-10 px-6 max-w-[90vw] md:max-w-[600px] lg:max-w-[700px] max-md:bottom-4 max-md:px-4">
-        <div className="px-8 py-6 max-md:px-4 max-md:py-3 relative text-center">
-          <blockquote className="text-center">
-            <p
-              className="text-white font-canela font-light text-lg md:text-xl leading-relaxed mb-3 max-md:text-base max-md:leading-snug max-md:mb-2"
-              style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}
-            >
-              "{cleanText}"
-            </p>
-            <footer className="text-white/80 font-quicksand text-sm md:text-base font-medium max-md:text-xs">
-              — {bibleVerse.bibleBook} {bibleVerse.chapter}:{bibleVerse.verse}
-            </footer>
-          </blockquote>
-        </div>
+      <div
+        className="absolute bottom-[15px] left-0 right-0 mx-auto w-screen flex justify-center transition-opacity duration-[3000ms]"
+        style={fadedOut ? { opacity: 0.04 } : { opacity: 1 }}
+      >
+        <p
+          className="text-white text-center max-w-[70%]"
+          style={{
+            fontSize: "20px",
+            letterSpacing: "0px",
+            textShadow: "0 4px 36px rgb(53 54 54 / 68%)",
+          }}
+        >
+          {`"${cleanText}"`}
+        </p>
       </div>
     );
   }

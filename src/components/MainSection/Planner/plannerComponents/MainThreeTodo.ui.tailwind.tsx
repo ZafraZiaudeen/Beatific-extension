@@ -148,7 +148,7 @@ export default function MainThreeTodoUI({
   };
 
   return (
-    <div className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus relative z-[1] max-md:w-[98%] max-md:ml-0">
+    <div className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus relative z-[1] max-md:w-[98%] max-md:ml-[1%]">
       <div
         className={`z-[9] border border-[#a0b59d] p-[15px_20px_27px_20px] w-full min-h-[163px] rounded-[10px] focus-within:border-transparent ${customClass || ""}`}
         style={{ background: selectedTheme.mainThreeToDoBg }}
