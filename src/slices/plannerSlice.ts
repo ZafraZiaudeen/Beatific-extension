@@ -9,24 +9,33 @@ import {
 } from "@/actions/plannerAction";
 import type { PlannerData, PlannerToggles, PlannerTodo, PlannerMeal } from "@/api/types";
 import { monthNames, type MonthName } from "@/constants/dates";
-import { saveFieldTimestamp, normalizeDate, isOfflineMode } from "@/utils/offlineSync";
+import {
+  saveFieldTimestamp,
+  normalizeDate,
+  getFieldTimestamps,
+  mergeServerAndLocalData,
+} from "@/utils/offlineSync";
 
 const STORAGE_KEYS = {
   TOGGLES: "plannerToggles",
   THEME: "plannerTheme",
 } as const;
 
-const INITIAL_PLAN_DATA: PlannerData = {
+const generateUniqueId = (): string => {
+  return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+};
+
+const createInitialPlanData = (): PlannerData => ({
   date: new Date().toISOString().split("T")[0] as string,
   mainThreeTodo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
+    { _id: `main_1_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `main_2_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `main_3_${generateUniqueId()}`, text: "", checked: false },
   ],
   dailyToDo: [
-    { _id: "1", text: "", checked: false },
-    { _id: "2", text: "", checked: false },
-    { _id: "3", text: "", checked: false },
+    { _id: `daily_1_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `daily_2_${generateUniqueId()}`, text: "", checked: false },
+    { _id: `daily_3_${generateUniqueId()}`, text: "", checked: false },
   ],
   excitedAbout: "",
   sleep: { hours: "", mood: "" },
@@ -45,7 +54,7 @@ const INITIAL_PLAN_DATA: PlannerData = {
     question: "",
     answer: "",
   },
-};
+});
 
 const DEFAULT_TOGGLES: PlannerToggles = {
   excitedAbout: { value: true },
@@ -89,7 +98,7 @@ interface PlannerSliceState {
 
 const today = new Date();
 const initialState: PlannerSliceState = {
-  planData: INITIAL_PLAN_DATA,
+  planData: createInitialPlanData(),
   plannerToggles: DEFAULT_TOGGLES,
   selectedTheme: "white",
   currentDate: {
@@ -133,7 +142,7 @@ const plannerSlice = createSlice({
         try {
           state.planData = JSON.parse(savedPlanData);
         } catch {
-          state.planData = INITIAL_PLAN_DATA;
+          state.planData = createInitialPlanData();
         }
       }
 
@@ -155,9 +164,7 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(dateStr);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, field as string);
-      }
+      saveFieldTimestamp(normalizedDateStr, field as string);
     },
 
     updateMainThreeTodo: (
@@ -174,9 +181,7 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, "mainThreeTodo");
-      }
+      saveFieldTimestamp(normalizedDateStr, "mainThreeTodo");
     },
 
     updateDailyTodo: (
@@ -193,20 +198,15 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
-      }
+      saveFieldTimestamp(normalizedDateStr, "dailyToDo");
     },
 
     addDailyTodo: (state) => {
-      const maxId = Math.max(0, ...state.planData.dailyToDo.map((t) => parseInt(t._id, 10) || 0));
-      const newId = String(maxId + 1);
+      const newId = `daily_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       state.planData.dailyToDo.push({ _id: newId, text: "", checked: false });
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
-      }
+      saveFieldTimestamp(normalizedDateStr, "dailyToDo");
     },
 
     removeDailyTodo: (state, action: PayloadAction<number>) => {
@@ -214,9 +214,7 @@ const plannerSlice = createSlice({
 
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, "dailyToDo");
-      }
+      saveFieldTimestamp(normalizedDateStr, "dailyToDo");
     },
 
     updateMeal: (
@@ -237,9 +235,7 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, mealType);
-      }
+      saveFieldTimestamp(normalizedDateStr, mealType);
     },
 
     addMealItem: (state, action: PayloadAction<"breakfast" | "lunch" | "dinner">) => {
@@ -250,9 +246,7 @@ const plannerSlice = createSlice({
 
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, action.payload);
-      }
+      saveFieldTimestamp(normalizedDateStr, action.payload);
     },
 
     removeMealItem: (
@@ -267,9 +261,7 @@ const plannerSlice = createSlice({
 
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, mealType);
-      }
+      saveFieldTimestamp(normalizedDateStr, mealType);
     },
 
     setWaterLevel: (state, action: PayloadAction<number>) => {
@@ -277,9 +269,7 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, "waterLevel");
-      }
+      saveFieldTimestamp(normalizedDateStr, "waterLevel");
     },
 
     toggleActivity: (state, action: PayloadAction<"exercise" | "meditation" | "relaxation">) => {
@@ -287,9 +277,7 @@ const plannerSlice = createSlice({
       const normalizedDateStr = normalizeDate(state.planData.date);
       localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(state.planData));
 
-      if (isOfflineMode()) {
-        saveFieldTimestamp(normalizedDateStr, action.payload);
-      }
+      saveFieldTimestamp(normalizedDateStr, action.payload);
     },
 
     updatePlannerToggles: (state, action: PayloadAction<Partial<PlannerToggles>>) => {
@@ -345,8 +333,9 @@ const plannerSlice = createSlice({
     },
 
     resetPlannerData: (state) => {
+      const initialData = createInitialPlanData();
       state.planData = {
-        ...INITIAL_PLAN_DATA,
+        ...initialData,
         date: state.planData.date,
       };
     },
@@ -372,17 +361,37 @@ const plannerSlice = createSlice({
       })
       .addCase(fetchTodayPlanner.fulfilled, (state, action) => {
         state.loading = false;
-        state.planData = action.payload.planner;
         state.error = null;
         state.lastSyncDate = new Date().toISOString();
 
-        const dateStr = action.payload.planner.date;
-        if (dateStr) {
-          const normalizedDateStr = normalizeDate(dateStr);
-          localStorage.setItem(
-            `planner_${normalizedDateStr}`,
-            JSON.stringify(action.payload.planner)
+        const serverData = action.payload.planner;
+        const dateStr = serverData.date;
+        const normalizedDateStr = dateStr
+          ? normalizeDate(dateStr)
+          : normalizeDate(new Date().toISOString().split("T")[0] as string);
+
+        const localDataStr = localStorage.getItem(`planner_${normalizedDateStr}`);
+        const localData = localDataStr ? (JSON.parse(localDataStr) as PlannerData) : null;
+        const fieldTimestamps = getFieldTimestamps(normalizedDateStr);
+
+        const serverTimestamp = serverData.updatedAt
+          ? new Date(serverData.updatedAt as unknown as string).getTime()
+          : Date.now() - 1000;
+
+        if (localData && Object.keys(fieldTimestamps).length > 0) {
+          const mergedData = mergeServerAndLocalData(
+            serverData,
+            localData,
+            serverTimestamp,
+            fieldTimestamps
           );
+          state.planData = mergedData;
+          localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(mergedData));
+        } else {
+          state.planData = serverData;
+          if (dateStr) {
+            localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(serverData));
+          }
         }
       })
       .addCase(fetchTodayPlanner.rejected, (state, action) => {
@@ -396,24 +405,43 @@ const plannerSlice = createSlice({
         state.error = null;
 
         const requestedDate = action.meta.arg;
+        const initialData = createInitialPlanData();
         state.planData = {
-          ...INITIAL_PLAN_DATA,
+          ...initialData,
           date: requestedDate,
         };
       })
       .addCase(fetchPlannerByDate.fulfilled, (state, action) => {
         state.loading = false;
-        state.planData = action.payload.planner;
         state.error = null;
         state.lastSyncDate = new Date().toISOString();
 
-        const dateStr = action.payload.planner.date;
-        if (dateStr) {
-          const normalizedDateStr = normalizeDate(dateStr);
-          localStorage.setItem(
-            `planner_${normalizedDateStr}`,
-            JSON.stringify(action.payload.planner)
+        const serverData = action.payload.planner;
+        const dateStr = serverData.date;
+        const normalizedDateStr = dateStr ? normalizeDate(dateStr) : normalizeDate(action.meta.arg);
+
+        const localDataStr = localStorage.getItem(`planner_${normalizedDateStr}`);
+        const localData = localDataStr ? (JSON.parse(localDataStr) as PlannerData) : null;
+        const fieldTimestamps = getFieldTimestamps(normalizedDateStr);
+
+        const serverTimestamp = serverData.updatedAt
+          ? new Date(serverData.updatedAt as unknown as string).getTime()
+          : Date.now() - 1000;
+
+        if (localData && Object.keys(fieldTimestamps).length > 0) {
+          const mergedData = mergeServerAndLocalData(
+            serverData,
+            localData,
+            serverTimestamp,
+            fieldTimestamps
           );
+          state.planData = mergedData;
+          localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(mergedData));
+        } else {
+          state.planData = serverData;
+          if (dateStr) {
+            localStorage.setItem(`planner_${normalizedDateStr}`, JSON.stringify(serverData));
+          }
         }
       })
       .addCase(fetchPlannerByDate.rejected, (state, action) => {
@@ -421,8 +449,9 @@ const plannerSlice = createSlice({
         state.error = action.payload?.message || "Failed to fetch planner";
 
         const requestedDate = action.meta.arg;
+        const initialData = createInitialPlanData();
         state.planData = {
-          ...INITIAL_PLAN_DATA,
+          ...initialData,
           date: requestedDate,
         };
       });

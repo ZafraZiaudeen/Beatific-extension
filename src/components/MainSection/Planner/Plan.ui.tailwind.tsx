@@ -158,12 +158,22 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
     };
 
     const debouncedSave = useCallback(
-      (dateStr: string, field: string, value: unknown) => {
+      (dateStr: string, field: string, value: unknown, immediate: boolean = false) => {
         pendingChangesRef.current = { ...pendingChangesRef.current, [field]: value };
 
         if (saveTimerRef.current) {
           clearTimeout(saveTimerRef.current);
         }
+
+        if (immediate) {
+          const changesData = pendingChangesRef.current;
+          if (Object.keys(changesData).length > 0) {
+            pendingChangesRef.current = {};
+            dispatch(savePlanner({ date: dateStr, planData: changesData }));
+          }
+          return;
+        }
+
         saveTimerRef.current = setTimeout(() => {
           const changesData = pendingChangesRef.current;
           if (Object.keys(changesData).length > 0) {
@@ -194,10 +204,10 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
       };
     }, [flushPendingChanges]);
 
-    const updatePlanField = (field: string, value: unknown) => {
+    const updatePlanField = (field: string, value: unknown, immediate: boolean = false) => {
       dispatch(updatePlanDataField({ field: field as keyof typeof planData, value }));
       const dateStr = planData.date;
-      debouncedSave(dateStr, field, value);
+      debouncedSave(dateStr, field, value, immediate);
       window.dispatchEvent(new CustomEvent("togglesSaved"));
     };
 
@@ -354,6 +364,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
                     updatePlanField={updatePlanField}
                     handleDailyFireworks={handleDailyFireworks}
                     customClass="animate-scale-up-center"
+                    plannerToggles={plannerToggles}
                   />
                 </AnimatedSection>
               </div>

@@ -7,6 +7,7 @@ import {
   clearPendingChanges,
   getFieldTimestamps,
   saveFieldTimestamp,
+  clearFieldTimestamps,
   prepareSyncPayload,
   updateLastSyncTimestamp,
   hasPendingChanges,
@@ -55,6 +56,28 @@ const transformToBackendFormat = (
   return transformed;
 };
 
+const generateUniqueId = (prefix: string, index: number): string =>
+  `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}_${index}`;
+
+const ensureTodoIds = (
+  todos: Array<{ _id?: string; text?: string; checked?: boolean }>,
+  prefix: string
+): Array<{ _id: string; text: string; checked: boolean }> => {
+  const seenIds = new Set<string>();
+  return todos.map((todo, index) => {
+    let id = todo._id;
+    if (!id || seenIds.has(id)) {
+      id = generateUniqueId(prefix, index);
+    }
+    seenIds.add(id);
+    return {
+      _id: id,
+      text: todo.text || "",
+      checked: todo.checked || false,
+    };
+  });
+};
+
 const transformFromBackendFormat = (data: Record<string, unknown>): PlannerData => {
   const transformed: Record<string, unknown> = { ...data };
 
@@ -73,6 +96,19 @@ const transformFromBackendFormat = (data: Record<string, unknown>): PlannerData 
 
   if (data.gratefulForMorning !== undefined && data.gratefulFor === undefined) {
     transformed.gratefulFor = data.gratefulForMorning;
+  }
+
+  if (Array.isArray(transformed.mainThreeTodo)) {
+    transformed.mainThreeTodo = ensureTodoIds(
+      transformed.mainThreeTodo as Array<{ _id?: string; text?: string; checked?: boolean }>,
+      "main"
+    );
+  }
+  if (Array.isArray(transformed.dailyToDo)) {
+    transformed.dailyToDo = ensureTodoIds(
+      transformed.dailyToDo as Array<{ _id?: string; text?: string; checked?: boolean }>,
+      "daily"
+    );
   }
 
   return transformed as PlannerData;
@@ -203,14 +239,18 @@ const PlannerApi = {
 
     const transformedData = transformToBackendFormat(planData);
 
+    const fieldTimestamps = getFieldTimestamps(date);
+
     const response = await Api.request<PlannerData>({
       url,
       method,
-      data: { ...transformedData, date: formattedDate, user: userId },
+      data: { ...transformedData, date: formattedDate, user: userId, fieldTimestamps },
     });
 
     const transformedResponse = transformFromBackendFormat(response as Record<string, unknown>);
     PlannerApi.saveLocalData(date, transformedResponse);
+
+    clearFieldTimestamps(date);
 
     return { planner: transformedResponse };
   },
@@ -313,18 +353,18 @@ const PlannerApi = {
     localStorage.setItem(storageKey, JSON.stringify(planData));
   },
 
-  getDefaultPlanData: (date: string): PlannerData =>
-    ({
+  getDefaultPlanData: (date: string): PlannerData => {
+    return {
       date: formatDateForBackend(date),
       mainThreeTodo: [
-        { _id: "1", text: "", checked: false },
-        { _id: "2", text: "", checked: false },
-        { _id: "3", text: "", checked: false },
+        { _id: generateUniqueId("main", 0), text: "", checked: false },
+        { _id: generateUniqueId("main", 1), text: "", checked: false },
+        { _id: generateUniqueId("main", 2), text: "", checked: false },
       ],
       dailyToDo: [
-        { _id: "1", text: "", checked: false },
-        { _id: "2", text: "", checked: false },
-        { _id: "3", text: "", checked: false },
+        { _id: generateUniqueId("daily", 0), text: "", checked: false },
+        { _id: generateUniqueId("daily", 1), text: "", checked: false },
+        { _id: generateUniqueId("daily", 2), text: "", checked: false },
       ],
       breakfast: [{ meal: "", calories: "" }],
       lunch: [{ meal: "", calories: "" }],
@@ -345,7 +385,8 @@ const PlannerApi = {
       happyMoment: "",
       gratefulForTonight: "",
       dailyQuestion: { question: "", answer: "" },
-    }) as unknown as PlannerData,
+    } as unknown as PlannerData;
+  },
 
   hasPendingChanges: (date?: string): boolean => {
     if (date) {

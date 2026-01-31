@@ -14,7 +14,7 @@ interface DailyTodoUIProps {
     dailyToDo: Array<{ _id: string; text: string; checked: boolean }>;
     [key: string]: unknown;
   };
-  updatePlanField: (field: string, value: unknown) => void;
+  updatePlanField: (field: string, value: unknown, immediate?: boolean) => void;
   handleDailyFireworks: () => void;
   customClass?: string;
   plannerToggles?: {
@@ -72,10 +72,10 @@ export default function DailyTodoUI({
     e.stopPropagation();
     if (planData.dailyToDo.length > 1) {
       const list = planData.dailyToDo.filter((_, i) => i !== idx).map((item) => ({ ...item }));
-      updatePlanField("dailyToDo", list);
+      updatePlanField("dailyToDo", list, true);
     } else {
       const list = [{ ...planData.dailyToDo[0], text: "", checked: false }];
-      updatePlanField("dailyToDo", list);
+      updatePlanField("dailyToDo", list, true);
     }
 
     setTimeout(() => {
@@ -87,9 +87,10 @@ export default function DailyTodoUI({
   const handleAddbutton = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const uniqueId = `daily_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const list = [
       ...planData.dailyToDo.map((item) => ({ ...item })),
-      { _id: Date.now().toString(), text: "", checked: false },
+      { _id: uniqueId, text: "", checked: false },
     ];
     updatePlanField("dailyToDo", list);
   };

@@ -130,10 +130,6 @@ export const getFieldTimestamps = (date: string): FieldTimestamps => {
 };
 
 export const saveFieldTimestamp = (date: string, field: string): void => {
-  if (isOnline() && !isOfflineMode()) {
-    return;
-  }
-
   const normalizedInputDate = normalizeDate(date);
   const timestamps = getFieldTimestamps(normalizedInputDate);
   timestamps[field] = Date.now();
@@ -141,6 +137,11 @@ export const saveFieldTimestamp = (date: string, field: string): void => {
     `${OFFLINE_SYNC_KEYS.FIELD_TIMESTAMPS}_${normalizedInputDate}`,
     JSON.stringify(timestamps)
   );
+};
+
+export const clearFieldTimestamps = (date: string): void => {
+  const normalizedInputDate = normalizeDate(date);
+  localStorage.removeItem(`${OFFLINE_SYNC_KEYS.FIELD_TIMESTAMPS}_${normalizedInputDate}`);
 };
 
 const mergeLocalData = (
@@ -202,7 +203,12 @@ const mergeArrayFields = (
   }
 
   if (fieldName === "breakfast" || fieldName === "lunch" || fieldName === "dinner") {
-    return mergeMealArrays(serverArray as PlannerMeal[], localArray as PlannerMeal[]);
+    return mergeMealArrays(
+      serverArray as PlannerMeal[],
+      localArray as PlannerMeal[],
+      localTimestamp,
+      serverTimestamp
+    );
   }
 
   return localArray;
@@ -215,95 +221,94 @@ export const mergeTodoArrays = (
   localTimestamp?: number,
   serverTimestamp?: number
 ): PlannerTodo[] => {
-  const serverContentTodos = (serverTodos || []).filter(isTodoWithContent);
-  const localContentTodos = (localTodos || []).filter(isTodoWithContent);
+  const serverTime = serverTimestamp || 0;
+  const localTime = localTimestamp || 0;
 
-  if (isMainThree && serverContentTodos.length === 3 && localContentTodos.length === 3) {
-    const serverTime = serverTimestamp || 0;
-    const localTime = localTimestamp || 0;
-
-    if (localTime > serverTime) {
-      const result = localContentTodos.map((todo) => ({
-        ...todo,
-        _id: todo._id || generateTodoId(),
-      }));
-      return result;
-    } else {
-      const result = serverContentTodos.map((todo) => ({
-        ...todo,
-        _id: todo._id || generateTodoId(),
-      }));
-      return result;
-    }
-  }
-
-  const newLocalTodos = localContentTodos.filter(
-    (localTodo) =>
-      !serverContentTodos.some(
-        (serverTodo) => serverTodo.text.trim().toLowerCase() === localTodo.text.trim().toLowerCase()
-      )
-  );
-
-  let mergedContentTodos = [...serverContentTodos, ...newLocalTodos];
-
-  if (isMainThree && mergedContentTodos.length > 3) {
-    const todosWithTimestamps = mergedContentTodos.map((todo) => {
-      const isLocalTodo = localContentTodos.some(
-        (lt) => lt.text.trim().toLowerCase() === todo.text.trim().toLowerCase()
-      );
-
-      return {
-        ...todo,
-        _timestamp: isLocalTodo && localTimestamp ? localTimestamp : serverTimestamp || 0,
-      };
+  const ensureUniqueIds = (todos: PlannerTodo[]): PlannerTodo[] => {
+    const seenIds = new Set<string>();
+    return todos.map((todo, index) => {
+      let id = todo._id;
+      if (!id || seenIds.has(id)) {
+        id = `${generateTodoId()}_${index}`;
+      }
+      seenIds.add(id);
+      return { ...todo, _id: id };
     });
+  };
 
-    todosWithTimestamps.sort((a, b) => (b._timestamp || 0) - (a._timestamp || 0));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    mergedContentTodos = [todosWithTimestamps[0]].map(({ _timestamp: _, ...todo }) => todo);
-  }
+  if (localTime > serverTime) {
+    const result = ensureUniqueIds(localTodos || []);
 
-  const result = mergedContentTodos.map((todo) => ({
-    ...todo,
-    _id: todo._id || generateTodoId(),
-  }));
-
-  if (isMainThree) {
-    while (result.length < 3) {
+    if (result.length === 0) {
       result.push({
         _id: generateTodoId(),
         text: "",
         checked: false,
       });
     }
+
+    return result;
   }
+
+  const serverContentTodos = (serverTodos || []).filter(isTodoWithContent);
+  if (serverContentTodos.length > 0) {
+    const result = ensureUniqueIds(serverContentTodos);
+
+    if (isMainThree) {
+      while (result.length < 3) {
+        result.push({
+          _id: generateTodoId(),
+          text: "",
+          checked: false,
+        });
+      }
+    }
+
+    return result;
+  }
+
+  const result = ensureUniqueIds(localTodos || []);
+
+  if (result.length === 0) {
+    result.push({
+      _id: generateTodoId(),
+      text: "",
+      checked: false,
+    });
+  }
+
   return result;
 };
 
 export const mergeMealArrays = (
   serverMeals: PlannerMeal[],
-  localMeals: PlannerMeal[]
+  localMeals: PlannerMeal[],
+  localTimestamp?: number,
+  serverTimestamp?: number
 ): PlannerMeal[] => {
-  const serverContentMeals = (serverMeals || []).filter(isMealWithContent);
+  const serverTime = serverTimestamp || 0;
+  const localTime = localTimestamp || 0;
 
-  const localContentMeals = (localMeals || []).filter(isMealWithContent);
-
-  const newLocalMeals = localContentMeals.filter(
-    (localMeal) =>
-      !serverContentMeals.some(
-        (serverMeal) =>
-          serverMeal.meal.trim().toLowerCase() === localMeal.meal.trim().toLowerCase() &&
-          serverMeal.calories === localMeal.calories
-      )
-  );
-
-  const mergedMeals = [...serverContentMeals, ...newLocalMeals];
-
-  if (mergedMeals.length === 0) {
-    mergedMeals.push({ meal: "", calories: "" });
+  if (localTime > serverTime) {
+    const localContentMeals = (localMeals || []).filter(isMealWithContent);
+    if (localContentMeals.length === 0) {
+      return [{ meal: "", calories: "" }];
+    }
+    return localContentMeals;
   }
 
-  return mergedMeals;
+  const serverContentMeals = (serverMeals || []).filter(isMealWithContent);
+  const localContentMeals = (localMeals || []).filter(isMealWithContent);
+
+  if (serverContentMeals.length > 0) {
+    return serverContentMeals;
+  }
+
+  if (localContentMeals.length > 0) {
+    return localContentMeals;
+  }
+
+  return [{ meal: "", calories: "" }];
 };
 
 export const mergeScalarField = <T>(
@@ -451,6 +456,7 @@ export default {
   clearAllPendingChanges,
   getFieldTimestamps,
   saveFieldTimestamp,
+  clearFieldTimestamps,
   mergeTodoArrays,
   mergeMealArrays,
   mergeScalarField,
