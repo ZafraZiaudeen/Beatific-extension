@@ -63,7 +63,7 @@ const QuoteOrBible: React.FC<QuoteOrBibleProps> = ({ quoteOrBible = "quote" }) =
             textShadow: "0 4px 36px rgb(53 54 54 / 68%)",
           }}
         >
-          {`"${cleanText}"`}
+          {`${cleanText}`}
         </p>
       </div>
     );
