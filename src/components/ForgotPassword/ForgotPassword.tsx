@@ -83,7 +83,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
   };
 
   const openSignUp = () => {
-    window.open(SIGNUP_URL);
+    window.location.href = SIGNUP_URL;
   };
 
   const handleLoginClick = () => {
