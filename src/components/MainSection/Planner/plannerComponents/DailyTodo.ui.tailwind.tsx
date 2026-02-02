@@ -138,7 +138,7 @@ export default function DailyTodoUI({
 
   return (
     <div
-      className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus max-md:w-[98%] max-md:ml-0"
+      className="p-[1px] w-[603px] rounded-[11px] ml-[51px] gradient-border-focus max-md:w-[98%] max-md:ml-[1%]"
       style={{ marginTop: isMainThree ? -5 : 0 }}
     >
       <div
@@ -223,7 +223,10 @@ export default function DailyTodoUI({
               >
                 <div
                   className="inline-flex items-center justify-center min-w-[18px] min-h-[18px] cursor-pointer ml-2"
-                  onClick={() => handleDailyTodoRadio(idx)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDailyTodoRadio(idx);
+                  }}
                 >
                   {planData.dailyToDo[idx].checked ? (
                     <img src={checkMark} alt="checked" className="w-[18px] h-[18px]" />
@@ -241,7 +244,10 @@ export default function DailyTodoUI({
                   name="dailyToDoCheck"
                   id={`dailyToDoCheck${idx}`}
                   checked={planData.dailyToDo[idx].checked}
-                  onChange={() => handleDailyTodoRadio(idx)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    handleDailyTodoRadio(idx);
+                  }}
                   className="hidden"
                 />
                 <ContentEditable

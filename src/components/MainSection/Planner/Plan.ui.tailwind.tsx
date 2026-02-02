@@ -343,7 +343,7 @@ const PlanUI = forwardRef<HTMLDivElement, PlanUIProps>(
                 </AnimatedSection>
               )}
 
-              <div className="h-auto max-md:flex max-md:flex-col max-md:justify-center max-md:items-center">
+              <div className="h-auto max-md:flex max-md:flex-col max-md:justify-center max-md:items-stretch max-md:w-full">
                 <AnimatedSection isVisible={plannerToggles.mainThreeTodo?.value ?? true}>
                   <MainThreeTodoUI
                     styles={styles}
