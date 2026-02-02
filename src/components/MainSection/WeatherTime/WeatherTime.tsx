@@ -53,7 +53,7 @@ const WeatherTime: React.FC = () => {
     "50n": { icon: mistDay, title: "Mist" },
   };
 
-  const openWeatherAPIKey = "76090957e5a6635e8f6f6dec898ba58d";
+  const openWeatherAPIKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
 
   const fetchWeather = () => {
     if ("geolocation" in navigator) {
