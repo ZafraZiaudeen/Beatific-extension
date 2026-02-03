@@ -15,6 +15,7 @@ import {
   setDisplayTime,
   setDisplayWeather,
   setDisplayQuestion,
+  setDisplayCalories,
   setTwentyFourHours,
   setQuoteOrBible,
   setGamification,
@@ -176,6 +177,10 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
       value: newValue,
     };
 
+    if (key === "calories") {
+      dispatch(setDisplayCalories(newValue));
+    }
+
     if ((key === "breakfast" || key === "lunch" || key === "dinner") && newValue === false) {
       const remainingMeals =
         (key !== "breakfast" && updatedToggles.breakfast?.value) ||
@@ -187,6 +192,8 @@ const Settings: React.FC<SettingsProps> = ({ toggleSettings, settingsRef, settin
           text: updatedToggles.calories.text || labelFallback.calories || "Calories",
           value: false,
         };
+        // Also update displayCalories when auto-disabling
+        dispatch(setDisplayCalories(false));
       }
     }
 
