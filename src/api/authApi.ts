@@ -64,7 +64,7 @@ const AuthApi = {
       method,
       data: {
         name: credentials.name,
-        email: credentials.email,
+        email: credentials.email.toLowerCase(),
         password: credentials.password,
       },
       publicApi: true,
@@ -85,7 +85,7 @@ const AuthApi = {
     const url = "/users/send-confirm-email";
     const method = "POST";
 
-    return Api.request({ url, method, data: { email }, publicApi: true });
+    return Api.request({ url, method, data: { email: email.toLowerCase() }, publicApi: true });
   },
 
   verifyEmailCode: async (
@@ -95,7 +95,12 @@ const AuthApi = {
     const url = "/users/verify-email-code";
     const method = "POST";
 
-    return Api.request({ url, method, data: { email, code }, publicApi: true });
+    return Api.request({
+      url,
+      method,
+      data: { email: email.toLowerCase(), code },
+      publicApi: true,
+    });
   },
 
   fetchProfile: async (): Promise<LoginResponse> => {
@@ -133,7 +138,7 @@ const AuthApi = {
   },
 
   forgotPassword: async (email: string): Promise<{ message: string }> => {
-    const url = `/common/reset-password/${encodeURIComponent(email)}`;
+    const url = `/common/reset-password/${encodeURIComponent(email.toLowerCase())}`;
     const method = "POST";
 
     return Api.request({ url, method, publicApi: true });
@@ -150,7 +155,7 @@ const AuthApi = {
     return Api.request({
       url,
       method,
-      data: { email, password, confirmPassword },
+      data: { email: email.toLowerCase(), password, confirmPassword },
       publicApi: true,
     });
   },
@@ -167,7 +172,7 @@ const AuthApi = {
     return Api.request({
       url,
       method,
-      data: { email, password, confirmPassword },
+      data: { email: email.toLowerCase(), password, confirmPassword },
       customHeaders: {
         Authorization: `Bearer ${token}`,
       },
@@ -183,14 +188,19 @@ const AuthApi = {
     const url = "/common/change-password";
     const method = "POST";
 
-    return Api.request({ url, method, data: { email, password, token }, publicApi: true });
+    return Api.request({
+      url,
+      method,
+      data: { email: email.toLowerCase(), password, token },
+      publicApi: true,
+    });
   },
 
   checkAccount: async (email: string): Promise<{ message: string; emailVerified?: boolean }> => {
     const url = "/common/check-account";
     const method = "POST";
 
-    return Api.request({ url, method, data: { email }, publicApi: true });
+    return Api.request({ url, method, data: { email: email.toLowerCase() }, publicApi: true });
   },
 };
 
