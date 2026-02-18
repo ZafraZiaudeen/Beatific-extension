@@ -61,7 +61,7 @@ const Login: React.FC = () => {
 
     try {
       const resultAction = await dispatch(
-        loginUser({ email: emailValue, password: passwordValue })
+        loginUser({ email: emailValue.toLowerCase(), password: passwordValue })
       );
 
       if (loginUser.fulfilled.match(resultAction)) {

@@ -60,7 +60,7 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ onLoginClick }) => {
         return;
       }
 
-      const response = await AuthApi.forgotPassword(emailValue);
+      const response = await AuthApi.forgotPassword(emailValue.toLowerCase());
 
       const message =
         response.message ||
